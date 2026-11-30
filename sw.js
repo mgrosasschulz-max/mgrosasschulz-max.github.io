@@ -1,6 +1,6 @@
 // Cambia este número cada vez que subas una versión nueva de index.html
-const CACHE='munin-v26';
-const BASE=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png','./privacidad.html'];
+const CACHE='munin-v27';
+const BASE=['./','./index.html','./manifest.webmanifest','./munin-192.png','./munin-512.png','./privacidad.html'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(BASE)));self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==CACHE).map(x=>caches.delete(x)))));self.clients.claim()});
 self.addEventListener('fetch',e=>{
