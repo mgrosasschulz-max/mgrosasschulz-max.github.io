@@ -8,6 +8,7 @@ on:
       - 'index.html'
       - 'privacidad.html'
       - 'munin-*.png'
+      - 'est/**'
       - 'app-android/**'
       - '.github/workflows/android-apk.yml'
   workflow_dispatch:

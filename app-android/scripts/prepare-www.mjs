@@ -16,6 +16,7 @@ for (const f of ['privacidad.html', 'manifest.webmanifest', 'munin-192.png', 'mu
   cpSync(join(root, f), join(www, f));
 }
 cpSync(join(app, 'native.js'), join(www, 'native.js'));
+cpSync(join(root, 'est'), join(www, 'est'), { recursive: true }); // fondos de los estilos
 
 let html = readFileSync(join(root, 'index.html'), 'utf8');
 // Dentro del APK no hace falta el service worker: la app ya viaja adentro.
