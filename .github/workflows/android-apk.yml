@@ -1,0 +1,54 @@
+name: APK de Munin (Android)
+
+# Compila la app Android con Capacitor y deja el APK para descargar.
+# Corre sola cuando cambia la app, o a mano desde Actions > "APK de Munin" > Run workflow.
+on:
+  push:
+    paths:
+      - 'index.html'
+      - 'privacidad.html'
+      - 'munin-*.png'
+      - 'app-android/**'
+      - '.github/workflows/android-apk.yml'
+  workflow_dispatch:
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: app-android
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: app-android/package-lock.json
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: android-actions/setup-android@v3
+
+      - name: Instalar dependencias
+        run: npm ci
+
+      - name: Copiar la app web al proyecto Android
+        run: npm run sync
+
+      - name: Compilar APK
+        working-directory: app-android/android
+        run: ./gradlew assembleDebug --no-daemon
+
+      - name: Renombrar
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk Munin-debug.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Munin-apk
+          path: app-android/Munin-debug.apk
+          retention-days: 30

@@ -639,6 +639,7 @@ function tourHtml(){if(U.tour===null||U.tour===undefined)return '';const i=U.tou
 function toast(t){try{const d=document.createElement('div');d.className='toast';d.setAttribute('role','status');d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),4200)}catch(e){}}
 async function saveFile(name,text,mime){
   const blob=new Blob([text],{type:mime});
+  if(window.MuninNative&&MuninNative.saveFile){try{await MuninNative.saveFile(name,blob);return}catch(e){}}
   try{if(window.claude&&claude.use){const d=await claude.use('downloads');if(d){try{await d.save({filename:name,data:blob});toast('Archivo listo: '+name);return}catch(e){if(e&&e.code==='declined')return}}}}catch(e){}
   try{const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),3000);toast('Descargando '+name)}catch(e){toast('No se pudo descargar el archivo en este navegador.')}}
 function runRec(){let ch=false;const cm=today.slice(0,7);(S.rec||[]).forEach(r=>{const a=S.acc.find(x=>x.id===r.ac);if(!a)return;

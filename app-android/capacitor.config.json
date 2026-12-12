@@ -1,0 +1,9 @@
+{
+  "appId": "io.github.mgrosasschulz_max.munin",
+  "appName": "Munin",
+  "webDir": "www",
+  "backgroundColor": "#000000",
+  "android": {
+    "backgroundColor": "#000000"
+  }
+}
