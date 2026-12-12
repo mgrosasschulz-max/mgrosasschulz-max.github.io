@@ -25,6 +25,8 @@ Cada vez que cambia `index.html` (o algo de esta carpeta), GitHub vuelve a compi
 ## Qué cambia respecto de la web
 
 - Exportar CSV o calendario abre el menú **Compartir** de Android (Drive, WhatsApp, mail, Archivos).
+- **Desbloqueo con huella:** en Ajustes > Seguridad, con un PIN creado, tocá *Desbloquear con huella > Activar*.
+  Desde ahí, Finanzas, el patrimonio de Hoy y el borrado de datos aceptan la huella. El PIN sigue sirviendo siempre.
 - Todavía no funcionan dentro del APK: dictado por voz, lectura en voz alta y notificaciones.
   Se agregan con plugins nativos en un paso siguiente.
 

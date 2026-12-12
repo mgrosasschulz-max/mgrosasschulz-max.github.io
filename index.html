@@ -369,7 +369,7 @@ function balance(list){return list.reduce((a,x)=>a+(x.k==='in'?x.a:-x.a),0)}
 
 const GEAR='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>';
 function wipeHtml(){const set=pinSet();
- const pn=U.wp?`<div class="scrim" data-a="wx"></div><div class="panel float" role="dialog" aria-modal="true" aria-label="Borrar todos los datos"><button class="x cl" data-a="wx" aria-label="Cerrar">×</button><h2>Borrar todos los datos</h2>${set?`<div class="empty" style="padding:0 0 8px">Se van a borrar tareas, hábitos, cuentas y movimientos de este dispositivo. No se puede deshacer. Si quieres conservarlos, genera antes un respaldo. Ingresa tu PIN para confirmar.</div><form class="add" data-f="pw"><input type="password" name="p" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="PIN" required autofocus aria-label="PIN"><button class="main" style="background:var(--neg);color:#000">Borrar todo</button><button type="button" class="chip" data-a="wx">Cancelar</button></form>${U.pm?`<div class="empty" style="padding:6px 0 0">${esc(U.pm)}</div>`:''}`:`<div class="empty" style="padding:0 0 8px">Para poder borrar los datos primero hay que crear un PIN. Solo quien lo conozca va a poder hacerlo.</div><div class="dots" style="gap:8px"><button class="chip on" data-a="wn">Crear PIN ahora</button><button class="chip" data-a="wx">Cancelar</button></div>`}</div>`:'';
+ const pn=U.wp?`<div class="scrim" data-a="wx"></div><div class="panel float" role="dialog" aria-modal="true" aria-label="Borrar todos los datos"><button class="x cl" data-a="wx" aria-label="Cerrar">×</button><h2>Borrar todos los datos</h2>${set?`<div class="empty" style="padding:0 0 8px">Se van a borrar tareas, hábitos, cuentas y movimientos de este dispositivo. No se puede deshacer. Si quieres conservarlos, genera antes un respaldo. Ingresa tu PIN para confirmar.</div><form class="add" data-f="pw"><input type="password" name="p" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="PIN" required autofocus aria-label="PIN"><button class="main" style="background:var(--neg);color:#000">Borrar todo</button>${bioBtn('w')}<button type="button" class="chip" data-a="wx">Cancelar</button></form>${U.pm?`<div class="empty" style="padding:6px 0 0">${esc(U.pm)}</div>`:''}`:`<div class="empty" style="padding:0 0 8px">Para poder borrar los datos primero hay que crear un PIN. Solo quien lo conozca va a poder hacerlo.</div><div class="dots" style="gap:8px"><button class="chip on" data-a="wn">Crear PIN ahora</button><button class="chip" data-a="wx">Cancelar</button></div>`}</div>`:'';
  return `<h2>Borrar datos</h2><div class="empty" style="padding:0 0 8px">Elimina todo lo guardado en este dispositivo. Requiere el PIN.</div><div class="dots" style="gap:8px"><button class="chip" data-a="wp" style="border-color:var(--neg);color:var(--neg)">Borrar todos los datos</button></div>${U.msg&&!U.bk&&/borraron/.test(U.msg)?`<div class="empty" style="padding:6px 0 0">${esc(U.msg)}</div>`:''}${pn}`}
 function aprHtml(){const {t,a}=prefs(),bt=(k,v,l,on)=>`<button class="chip${on?' on':''}" data-a="${k}" data-v="${v}">${l}</button>`,np=typeof Notification!=='undefined'?Notification.permission:'na';
   return `<h2>Apariencia</h2><div class="dots" style="gap:8px;flex-wrap:wrap">${bt('th','dark','Oscuro',t==='dark')}${bt('th','light','Claro',t==='light')}${bt('th','auto','Automático',t==='auto')}</div><div class="dots" style="gap:8px;flex-wrap:wrap;margin-top:8px"><small style="align-self:center">Pastel:</small>${Object.keys(TONOS).map(k=>bt('th',k,`<span class="sw" style="background:${TONOS[k]};border:1px solid var(--line)"></span>${cap(k)}`,t===k)).join('')}</div><div class="dots" style="gap:8px;flex-wrap:wrap;margin-top:8px"><small style="align-self:center">Color:</small>${Object.keys(ACENT).map(k=>bt('ac',k,`<span class="sw" style="background:${ACENT[k]?ACENT[k][0]:'#999'}"></span>${cap(k)}`,a===k)).join('')}</div>
@@ -378,21 +378,34 @@ function vCfg(){return `<button class="chip" data-a="cb">‹ Volver</button>${se
 const lockMs=()=>{try{const m=+localStorage.getItem('rumbo-lockmin');return [5,10,15].includes(m)?m*60000:300000}catch(e){return 300000}},LOCK='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
 const pinSet=()=>{try{return !!localStorage.getItem('rumbo-pin')}catch(e){return false}};
 const locked=()=>pinSet()&&!(U.unl&&Date.now()-U.last<=lockMs());
-const lockNow=()=>{U.unl=false;U.bk='';U.pp=false};
+const lockNow=()=>{U.unl=false;U.bk='';U.pp=false;U.bauto=false};
+const bioCan=()=>!!(window.MuninNative&&MuninNative.bioVerify)&&U.bav===true;
+const bioOn=()=>{if(!bioCan()||!pinSet())return false;try{return localStorage.getItem('rumbo-bio')==='1'}catch(e){return false}};
+async function bioGo(k){
+  if(U.bbusy)return;U.bbusy=true;let ok=false;
+  try{await MuninNative.bioVerify(k==='w'?'Confirmá para borrar todos los datos':k==='on'?'Confirmá tu huella para activarla':'Desbloquear Munin');ok=true}catch(e){}
+  U.bbusy=false;
+  if(!ok){U.pm=k==='on'?'No se activó la huella.':'No se pudo verificar la huella. Usá tu PIN.';return render()}
+  if(k==='on'){try{localStorage.setItem('rumbo-bio','1')}catch(e){}U.pm='Huella activada.'}
+  else if(k==='w')wipeAll();
+  else{U.unl=true;U.last=Date.now();U.pm='';U.pp=false}
+  render()}
+const bioBtn=m=>bioOn()?`<button type="button" class="chip" data-a="bio" data-m="${m}">Usar huella</button>`:'';
 async function pinHash(pin,salt){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(salt+':'+pin));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
 async function tryPin(pin){
   if(Date.now()<(U.until||0))return 'wait';
   try{const o=JSON.parse(localStorage.getItem('rumbo-pin'));if(o&&await pinHash(String(pin||''),o.s)===o.h){U.fails=0;return true}}catch(e){}
   U.fails=(U.fails||0)+1;if(U.fails>=5){U.until=Date.now()+30000;U.fails=0}return false}
+function wipeAll(){S={tasks:[],habits:[],tx:[],acc:[]};mig();save();IMG.clear();U.wp=false;U.bk='';U.rc=false;U.nc=U.nm=U.nf=false;U.hn=null;U.rn=U.on=false;U.ed=null;U.fa=null;U.pm='';U.msg='Se borraron todos los datos de este dispositivo.'}
 async function pinSubmit(k,d){
   const bad=r=>r==='wait'?'Demasiados intentos. Espera 30 segundos.':'PIN incorrecto.';
   try{
     if(k==='pw'){const r=await tryPin(d.get('p'));if(r!==true){U.pm=bad(r);return render()}
-      S={tasks:[],habits:[],tx:[],acc:[]};mig();save();IMG.clear();U.wp=false;U.bk='';U.rc=false;U.nc=U.nm=U.nf=false;U.hn=null;U.rn=U.on=false;U.ed=null;U.fa=null;U.pm='';U.msg='Se borraron todos los datos de este dispositivo.'}
+      wipeAll()}
     else if(k==='pu'){const r=await tryPin(d.get('p'));if(r===true){U.unl=true;U.last=Date.now();U.pm='';U.pp=false}else U.pm=bad(r)}
     else{const m=U.sp;
       if(m!=='new'){const r=await tryPin(d.get('o'));if(r!==true){U.pm=bad(r);return render()}}
-      if(m==='del'){localStorage.removeItem('rumbo-pin');lockNow();U.sp=null;U.pm='PIN eliminado.'}
+      if(m==='del'){localStorage.removeItem('rumbo-pin');localStorage.removeItem('rumbo-bio');lockNow();U.sp=null;U.pm='PIN eliminado.'}
       else{const a=d.get('a')||'',b=d.get('b')||'';
         if(!/^\d{4,8}$/.test(a)){U.pm='El PIN debe tener de 4 a 8 números.';return render()}
         if(a!==b){U.pm='Los PIN no coinciden.';return render()}
@@ -400,11 +413,11 @@ async function pinSubmit(k,d){
         U.unl=true;U.last=Date.now();U.sp=null;U.pm='PIN guardado.'}}
   }catch(e){U.pm='No se pudo guardar el PIN en este navegador.'}
   render()}
-function pinForm(){return `<form class="add" data-f="pu"><input type="password" name="p" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="PIN" required autofocus aria-label="PIN"><button class="main">Desbloquear</button></form>${U.pm?`<div class="empty" style="padding:6px 0 0">${esc(U.pm)}</div>`:''}`}
-function lockHtml(){return `<div class="panel" style="margin-top:12px"><h2>Finanzas protegido</h2><div class="empty" style="padding:0 0 8px">Ingresa tu PIN para continuar.</div>${pinForm()}</div>`}
+function pinForm(){return `<form class="add" data-f="pu"><input type="password" name="p" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="PIN" required autofocus aria-label="PIN"><button class="main">Desbloquear</button>${bioBtn('u')}</form>${U.pm?`<div class="empty" style="padding:6px 0 0">${esc(U.pm)}</div>`:''}`}
+function lockHtml(){if(bioOn()&&!U.bauto){U.bauto=true;setTimeout(()=>bioGo('u'),300)}return `<div class="panel" style="margin-top:12px"><h2>Finanzas protegido</h2><div class="empty" style="padding:0 0 8px">Ingresa tu PIN para continuar.</div>${pinForm()}</div>`}
 function secHtml(){const set=pinSet(),m=U.sp,pi=(n,ph)=>`<input type="password" name="${n}" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="${ph}" required aria-label="${ph}">`;
  const f=m?`<div class="scrim" data-a="sx"></div><div class="panel float" role="dialog" aria-modal="true" aria-label="PIN"><button class="x cl" data-a="sx" aria-label="Cerrar">×</button><h2>${m==='new'?'Crear PIN':m==='chg'?'Cambiar PIN':'Quitar PIN'}</h2><form class="add" data-f="pn">${m!=='new'?pi('o','PIN actual'):''}${m!=='del'?pi('a','Nuevo PIN (4 a 8 números)')+pi('b','Repite el PIN'):''}<button class="main">${m==='del'?'Quitar':'Guardar'}</button><button type="button" class="chip" data-a="sx">Cancelar</button></form>${U.pm?`<div class="empty" style="padding:6px 0 0">${esc(U.pm)}</div>`:''}</div>`:'';
- return `<h2>Seguridad</h2><div class="empty" style="padding:0 0 8px">${set?`PIN activo: protege Finanzas, el patrimonio de Hoy, los movimientos del Calendario y el respaldo. Se bloquea tras ${lockMs()/60000} minutos sin usar la app, también si la dejas en segundo plano.`:'Protege Finanzas y el patrimonio con un PIN. Se guarda solo en este dispositivo.'}${U.pm&&!m?' '+esc(U.pm):''}</div>${f}<div class="dots" style="gap:8px">${set?`<button class="chip" data-a="sp" data-m="chg">Cambiar PIN</button><button class="chip" data-a="sp" data-m="del">Quitar PIN</button>${locked()?'':'<button class="chip" data-a="pk">Bloquear ahora</button>'}`:'<button class="chip" data-a="sp" data-m="new">Crear PIN</button>'}</div>${set?`<div class="dots" style="gap:8px;margin-top:10px"><small style="align-self:center">Bloqueo automático:</small>${[5,10,15].map(n=>`<button class="chip${lockMs()===n*60000?' on':''}" data-a="lm" data-m="${n}">${n} min</button>`).join('')}</div>`:''}`}
+ return `<h2>Seguridad</h2><div class="empty" style="padding:0 0 8px">${set?`PIN activo: protege Finanzas, el patrimonio de Hoy, los movimientos del Calendario y el respaldo. Se bloquea tras ${lockMs()/60000} minutos sin usar la app, también si la dejas en segundo plano.`:'Protege Finanzas y el patrimonio con un PIN. Se guarda solo en este dispositivo.'}${U.pm&&!m?' '+esc(U.pm):''}</div>${f}<div class="dots" style="gap:8px">${set?`<button class="chip" data-a="sp" data-m="chg">Cambiar PIN</button><button class="chip" data-a="sp" data-m="del">Quitar PIN</button>${locked()?'':'<button class="chip" data-a="pk">Bloquear ahora</button>'}`:'<button class="chip" data-a="sp" data-m="new">Crear PIN</button>'}</div>${set?`<div class="dots" style="gap:8px;margin-top:10px"><small style="align-self:center">Bloqueo automático:</small>${[5,10,15].map(n=>`<button class="chip${lockMs()===n*60000?' on':''}" data-a="lm" data-m="${n}">${n} min</button>`).join('')}</div>`:''}${bioCan()?(set?`<div class="dots" style="gap:8px;margin-top:10px"><small style="align-self:center">Desbloquear con huella:</small><button class="chip${bioOn()?' on':''}" data-a="bt" aria-pressed="${bioOn()}">${bioOn()?'Activada':'Activar'}</button></div>`:'<div class="empty" style="padding:8px 0 0">Creá un PIN para poder desbloquear también con tu huella.</div>'):''}`}
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&U.qm){U.qm=false;render();return}if(e.key==='Escape'&&U.as&&U.as.open){U.as.open=false}if(e.key==='Escape'&&(U.tour!==null&&U.tour!==undefined)){U.tour=null;tourDone();render();return}if(e.key==='Escape'&&(U.nc||U.nm||U.nf||U.gn||U.hn||U.rn||U.on||U.ed||U.sp||U.pp||U.wp)){U.gn=false;U.wp=false;U.nc=U.nm=U.nf=false;U.hn=null;U.rn=U.on=false;U.ed=null;U.sp=null;U.pp=false;render()}});
 document.addEventListener('scroll',e=>{if(e.target&&e.target.classList&&e.target.classList.contains('gw'))U.gsx=e.target.scrollLeft},true);
 function dayChk(){if(iso(new Date())!==today)location.reload()}
@@ -1132,6 +1145,8 @@ document.addEventListener('click',e=>{
   else if(a==='wx'){U.wp=false;U.pm=''}
   else if(a==='wn'){U.wp=false;U.sp='new';U.pm=''}
   else if(a==='pk')lockNow();
+  else if(a==='bio')bioGo(b.dataset.m);
+  else if(a==='bt'){if(bioOn()){try{localStorage.removeItem('rumbo-bio')}catch(x){}U.pm='Huella desactivada.'}else bioGo('on')}
   else if(a==='pl'){U.pp=!U.pp;U.pm=''}
   else if(a==='fo')U.fo=!U.fo;
   else if(a==='cl'){U.gn=false;U.dw=false;U.nc=U.nm=U.nf=false;U.hn=null;U.rn=U.on=false;U.ed=null}
@@ -1240,6 +1255,7 @@ document.addEventListener('submit',e=>{
   save();render();
 });
 mig();runRec();render();imgGC();
+if(window.MuninNative&&MuninNative.bioAvail)MuninNative.bioAvail().then(v=>{U.bav=!!v;render()}).catch(()=>{});
 </script>
 <script>if('serviceWorker' in navigator&&location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
 </body>

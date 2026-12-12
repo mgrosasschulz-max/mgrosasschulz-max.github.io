@@ -17,6 +17,19 @@
       if (!fs || !sh) throw new Error('sin plugins');
       var w = await fs.writeFile({ path: name, data: await b64(blob), directory: 'CACHE' });
       await sh.share({ title: name, files: [w.uri], dialogTitle: 'Guardar ' + name });
+    },
+    // ¿El celular tiene huella (u otra biometría) configurada?
+    bioAvail: async function () {
+      var b = P().NativeBiometric;
+      if (!b) return false;
+      var r = await b.isAvailable({ useFallback: false });
+      return !!(r && r.isAvailable);
+    },
+    // Muestra el lector de huella de Android. Se resuelve si la huella es válida y falla si no.
+    bioVerify: async function (why) {
+      var b = P().NativeBiometric;
+      if (!b) throw new Error('sin biometría');
+      await b.verifyIdentity({ title: 'Munin', subtitle: why || 'Desbloquear', negativeButtonText: 'Usar PIN' });
     }
   };
 })();
