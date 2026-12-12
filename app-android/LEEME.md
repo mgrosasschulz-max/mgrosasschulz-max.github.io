@@ -17,6 +17,7 @@ Cada vez que cambia `index.html` (o algo de esta carpeta), GitHub vuelve a compi
 - **Es una app distinta de la web.** Los datos no pasan solos: en la versión web usá
   Ajustes > Respaldo > Generar y Copiar, y en el APK, Ajustes > Respaldo > Restaurar.
 - Si tenés instalado el APK de PWABuilder, desinstalalo antes: usan otro ID y no se pisan, pero evita confusiones.
+- Los APK nuevos se instalan **encima** del anterior y conservan los datos (usan siempre la misma llave de prueba, `android/app/debug-prueba.keystore`).
 - Este APK está firmado con una llave de **prueba** (debug). Sirve para tu celular y para testers.
   Para Play Store hace falta una llave propia y un `.aab`; eso es el paso siguiente.
 - ID de la app: `io.github.mgrosasschulz_max.munin` (en `capacitor.config.json`). Se puede cambiar
