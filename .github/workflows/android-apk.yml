@@ -12,6 +12,9 @@ on:
       - '.github/workflows/android-apk.yml'
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   apk:
     runs-on: ubuntu-latest
@@ -27,7 +30,7 @@ jobs:
           cache: npm
           cache-dependency-path: app-android/package-lock.json
 
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: 21
@@ -51,3 +54,17 @@ jobs:
           name: Munin-apk
           path: app-android/Munin-debug.apk
           retention-days: 30
+
+      # Deja el APK en Releases > "APK de prueba", con un enlace directo para bajarlo desde el celular.
+      - name: Publicar en Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG=apk-prueba
+          NOTES="APK de prueba de Munin, compilado desde ${GITHUB_REF_NAME} (${GITHUB_SHA::7}). Firmado con llave de prueba: no es para Play Store."
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" Munin-debug.apk --clobber
+            gh release edit "$TAG" --notes "$NOTES"
+          else
+            gh release create "$TAG" Munin-debug.apk --prerelease --target "$GITHUB_SHA" --title "Munin - APK de prueba" --notes "$NOTES"
+          fi
