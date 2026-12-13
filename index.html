@@ -9,9 +9,9 @@
 <link rel="apple-touch-icon" href="munin-192.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Munin">
+<meta name="apple-mobile-web-app-title" content="Rumbo">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>Munin</title>
+<title>Rumbo</title>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{--hc-g:#5EE08F;--hc-b:#7DB7FF;--hc-y:#FFC24D;--hc-r:#FF6B6B;--hc-p:#C0A8FF;--hc-k:#FF8FD0;--hc-c:#4DD6D6;--hc-o:#FFA05A;--bg:#000;--surf:#171717;--surf2:#2B2B2B;--line:#555;--ink:#FFF;--mut:#D2D2D2;--dis:#8E8E8E;--acc:#FFF;--on:#000;--pos:#5EE08F;--neg:#FF6B6B;--sun:#D2D2D2;--blue:#7DB7FF;--r:8px;--glass:linear-gradient(135deg,rgba(255,255,255,.12),rgba(255,255,255,.03) 50%,rgba(255,255,255,.07));--gl-b:rgba(255,255,255,.15);
@@ -442,8 +442,8 @@ function poHtml(){
   <div class="dots" style="gap:8px;flex-wrap:wrap"><button class="main" data-a="ps">${U.por?'Pausar':U.pol<U.pow*60&&U.pom==='w'?'Continuar':'Iniciar'}</button><button class="chip" data-a="pr">Reiniciar</button>${[15,25,50].map(m=>`<button class="chip${U.pow===m?' on':''}" data-a="pd" data-m="${m}">${m} min</button>`).join('')}</div></div>`:''}`}
 function poBeep(){try{const C=window.AudioContext||window.webkitAudioContext,a=new C();[0,.35,.7].forEach(t=>{const o=a.createOscillator(),g=a.createGain();o.frequency.value=880;g.gain.setValueAtTime(.2,a.currentTime+t);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+t+.25);o.connect(g);g.connect(a.destination);o.start(a.currentTime+t);o.stop(a.currentTime+t+.3)});setTimeout(()=>{try{a.close()}catch(e){}},1500)}catch(e){}try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}}
 function notify(msg){try{if(typeof Notification==='undefined'||Notification.permission!=='granted')return;
-  const fb=()=>{try{new Notification('Munin',{body:msg})}catch(e){}};
-  if(navigator.serviceWorker&&navigator.serviceWorker.getRegistration)navigator.serviceWorker.getRegistration().then(r=>r&&r.showNotification?r.showNotification('Munin',{body:msg,icon:'munin-192.png'}):fb()).catch(fb);else fb()}catch(e){}}
+  const fb=()=>{try{new Notification('Rumbo',{body:msg})}catch(e){}};
+  if(navigator.serviceWorker&&navigator.serviceWorker.getRegistration)navigator.serviceWorker.getRegistration().then(r=>r&&r.showNotification?r.showNotification('Rumbo',{body:msg,icon:'munin-192.png'}):fb()).catch(fb);else fb()}catch(e){}}
 function poDone(){U.por=false;
   if(U.pom==='w'){S.focus.push({d:today,m:U.pow,t:U.pot||''});const t=S.tasks.find(x=>x.id===U.pot);if(t)t.pm=(t.pm||0)+1;U.pom='b';U.pol=poBreak()*60;toast('¡Bloque de enfoque terminado! Toca descansar.');notify('Bloque de enfoque terminado. Descansa '+poBreak()+' min.')}
   else{U.pom='w';U.pol=U.pow*60;toast('Descanso terminado.');notify('Descanso terminado.')}
@@ -532,7 +532,7 @@ function cfgSecs(){const set=pinSet(),{t}=prefs(),np=typeof Notification!=='unde
 const CFG_BODY={sec:()=>secHtml(),apr:()=>aprHtml(),av:()=>avHtml(),drv:()=>window.driveHtml?window.driveHtml():'',bk:()=>bkHtml(),del:()=>wipeHtml()};
 function vCfg(){const k=U.cs;
  if(k&&CFG_BODY[k])return `<button class="chip" data-a="cs" data-m="">‹ Ajustes</button><div class="cfgsub">${CFG_BODY[k]()}</div>`;
- return `<button class="chip" data-a="cb">‹ Volver</button><div class="sg cfgme"><img src="munin-192.png" alt="" width="52" height="52"><div><b>Munin</b><small>Tus datos se guardan en este dispositivo</small></div></div>${cfgSecs().map(g=>`<div class="sg">${g.map(([id,l,d])=>`<button class="si" data-a="cs" data-m="${id}">${cfgIc(id)}<span class="st"><b>${l}</b><small>${esc(d)}</small></span><span class="chev" aria-hidden="true">›</span></button>`).join('')}</div>`).join('')}`}
+ return `<button class="chip" data-a="cb">‹ Volver</button><div class="sg cfgme"><img src="munin-192.png" alt="" width="52" height="52"><div><b>Rumbo</b><small>Tus datos se guardan en este dispositivo</small></div></div>${cfgSecs().map(g=>`<div class="sg">${g.map(([id,l,d])=>`<button class="si" data-a="cs" data-m="${id}">${cfgIc(id)}<span class="st"><b>${l}</b><small>${esc(d)}</small></span><span class="chev" aria-hidden="true">›</span></button>`).join('')}</div>`).join('')}`}
 const lockMs=()=>{try{const m=+localStorage.getItem('rumbo-lockmin');return [5,10,15].includes(m)?m*60000:300000}catch(e){return 300000}},LOCK='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
 const pinSet=()=>{try{return !!localStorage.getItem('rumbo-pin')}catch(e){return false}};
 const locked=()=>pinSet()&&!(U.unl&&Date.now()-U.last<=lockMs());
@@ -541,7 +541,7 @@ const bioCan=()=>!!(window.MuninNative&&MuninNative.bioVerify)&&U.bav===true;
 const bioOn=()=>{if(!bioCan()||!pinSet())return false;try{return localStorage.getItem('rumbo-bio')==='1'}catch(e){return false}};
 async function bioGo(k){
   if(U.bbusy)return;U.bbusy=true;let ok=false;
-  try{await MuninNative.bioVerify(k==='w'?'Confirmá para borrar todos los datos':k==='on'?'Confirmá tu huella para activarla':'Desbloquear Munin');ok=true}catch(e){}
+  try{await MuninNative.bioVerify(k==='w'?'Confirmá para borrar todos los datos':k==='on'?'Confirmá tu huella para activarla':'Desbloquear Rumbo');ok=true}catch(e){}
   U.bbusy=false;
   if(!ok){U.pm=k==='on'?'No se activó la huella.':'No se pudo verificar la huella. Usá tu PIN.';return render()}
   if(k==='on'){try{localStorage.setItem('rumbo-bio','1')}catch(e){}U.pm='Huella activada.'}
@@ -618,7 +618,7 @@ const accBal=a=>liq(a)?(a.ini||0)+S.tx.filter(x=>x.ac===a.id).reduce((s,x)=>s+(x
 const ENT=['Galicia','Santander','BBVA','Macro','Mercado Pago','Ualá','Brubank','Naranja X','Balanz','IOL','Cocos','PPI','Binance','Lemon','Buenbit'];
 const entOpts=()=>[...new Set([...ENT,...S.acc.map(a=>a.e),...S.tx.map(x=>x.e)].filter(Boolean))].map(e=>`<option value="${esc(e)}">`).join('');
 function bkHtml(){
-  return `<h2>Respaldo de datos</h2><div class="sub" style="margin:0 0 4px;text-transform:none">Genera el respaldo, cópialo y guárdalo en tus notas. Para restaurar, pégalo aquí o abre un archivo de respaldo.${window.MuninNative&&MuninNative.persist?' En el teléfono, Munin además guarda una copia automática por día en la carpeta Documentos/Munin.':''}</div>
+  return `<h2>Respaldo de datos</h2><div class="sub" style="margin:0 0 4px;text-transform:none">Genera el respaldo, cópialo y guárdalo en tus notas. Para restaurar, pégalo aquí o abre un archivo de respaldo.${window.MuninNative&&MuninNative.persist?' En el teléfono, Rumbo además guarda una copia automática por día en la carpeta Documentos/Rumbo.':''}</div>
   <form class="add" data-f="bk"><textarea name="j" rows="4" aria-label="Respaldo" placeholder="Aquí aparece el respaldo, o pega uno para restaurar">${esc(U.bk||'')}</textarea><button type="button" class="chip" data-a="bs">Generar respaldo</button><button type="button" class="chip" data-a="bc">Copiar</button><label class="chip" style="cursor:pointer">Abrir archivo<input type="file" accept=".json,application/json,text/plain" data-bkf hidden></label><button class="main">${U.rc?'Toca de nuevo para confirmar':'Restaurar'}</button></form>${U.msg?`<div class="empty" style="padding:6px 0 0">${esc(U.msg)}</div>`:''}`;
 }
 function edHtml(id){const E=U.ed;if(!E||E.id!==id)return '';
@@ -821,7 +821,7 @@ function vRes(){
   ${names.map(n=>{const op=(U.eo||{})[n];return `<button class="entb" data-a="eo" data-k="${esc(n)}" aria-expanded="${!!op}"><span>${op?'▾':'▸'} ${esc(n)} <small>${g[n].length} ${g[n].length===1?'cuenta':'cuentas'}</small></span><span>${fmt(g[n])}</span></button>${op?`<ul>${g[n].map(accRow).join('')}</ul>`:''}`}).join('')}`;
 }
 const AMB='#E0B252';
-const TOUR=[['Bienvenida a Munin','Reúne tus tareas, hábitos, finanzas y calendario en un solo lugar. Todo se guarda en este dispositivo.'],
+const TOUR=[['Bienvenida a Rumbo','Reúne tus tareas, hábitos, finanzas y calendario en un solo lugar. Todo se guarda en este dispositivo.'],
 ['Hoy y Calendario','Agrega tareas con prioridad, etiquetas, pasos, hora y repetición. Usa Enfoque para trabajar por bloques. En Calendario cambia entre mes, semana y agenda.'],
 ['Calendario: tareas y eventos','Al agregar algo, elige arriba Tarea o Evento o reunión.\n• Tarea: algo para hacer. Se tilda al terminarla y, si no la haces, queda vencida.\n• Evento: algo que pasa a una hora, como una reunión o un turno. Carga hora de inicio y fin (si no pones fin, dura 1 hora) y, si quieres, el lugar o el link de la videollamada. Los eventos no se tildan ni quedan vencidos.\nToca ▾ en una tarea para agregarle pasos o enfocarte 25 minutos. Arriba cambias entre Mes, Semana (con línea de tiempo por hora) y Agenda (próximos 30 días). Por voz, «reunión el lunes a las 10» se anota como evento.'],
 ['Finanzas','Crea cuentas por entidad, carga movimientos, define presupuestos y metas de ahorro. La flechita junto a la ruedita agrega cuentas, movimientos y cotizaciones. Ahí también está la Calculadora: pones ingresos y egresos del mes y reparte el saldo entre gasto libre, ahorro e inversión.'],
@@ -948,7 +948,7 @@ function vCal(){const vw=U.cvw||'m',bt=(v,l)=>`<button class="${vw===v?'on':''}"
 const nextDay=d=>HB.add(d,1);
 const icsEsc=t=>String(t).replace(/\\/g,'\\\\').replace(/;/g,'\;').replace(/,/g,'\\,').replace(/\r?\n/g,'\\n');
 function icsExport(){
-  const L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Munin//ES','CALSCALE:GREGORIAN'],st=new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d+/,'');
+  const L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Rumbo//ES','CALSCALE:GREGORIAN'],st=new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d+/,'');
   S.tasks.forEach(t=>{const y=t.d.replace(/-/g,'');L.push('BEGIN:VEVENT','UID:'+t.id+'@rumbo','DTSTAMP:'+st);
     if(t.h)L.push('DTSTART:'+y+'T'+t.h.replace(':','')+'00','DTEND:'+y+'T'+(t.he||addMin(t.h,60)).replace(':','')+'00');
     else L.push('DTSTART;VALUE=DATE:'+y,'DTEND;VALUE=DATE:'+nextDay(t.d).replace(/-/g,''));

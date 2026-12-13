@@ -1,13 +1,13 @@
-# Munin para Android (Capacitor)
+# Rumbo para Android (Capacitor)
 
 Esta carpeta convierte la app web de la raíz del repo (`index.html`) en una app Android.
 La app va **adentro** del APK, así que no depende de Chrome ni de internet para abrir.
 
 ## Cómo conseguir el APK (sin instalar nada)
 
-1. En GitHub, entrá a **Actions** > **APK de Munin (Android)**.
+1. En GitHub, entrá a **Actions** > **APK de Rumbo (Android)**.
 2. Abrí la última ejecución con tilde verde (o tocá **Run workflow** para generar una nueva).
-3. Abajo, en **Artifacts**, descargá **Munin-apk**. Es un `.zip` con `Munin-debug.apk` adentro.
+3. Abajo, en **Artifacts**, descargá **Rumbo-apk**. Es un `.zip` con `Rumbo-debug.apk` adentro.
 4. Pasá el `.apk` al celular e instalalo (permitir instalar desde esa fuente).
 
 Cada vez que cambia `index.html` (o algo de esta carpeta), GitHub vuelve a compilar el APK solo.

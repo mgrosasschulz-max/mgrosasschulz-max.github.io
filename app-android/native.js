@@ -1,4 +1,4 @@
-// Puente entre Munin y Android. Solo se carga dentro del APK.
+// Puente entre Rumbo y Android. Solo se carga dentro del APK.
 (function () {
   var P = function () { return (window.Capacitor && window.Capacitor.Plugins) || {}; };
   function b64(blob) {
@@ -12,11 +12,11 @@
   var tPersist = 0;
   function hoy() { var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
   async function copiaDelDia(json) {
-    // Una copia por día en Documentos/Munin: sobrevive aunque se desinstale la app.
+    // Una copia por día en Documentos/Rumbo: sobrevive aunque se desinstale la app.
     var fs = P().Filesystem; if (!fs) return;
     var d = hoy();
     try { if (localStorage.getItem('munin-copia-dia') === d) return; } catch (e) {}
-    await fs.writeFile({ path: 'Munin/munin-respaldo-' + d + '.json', data: json, directory: 'DOCUMENTS', encoding: 'utf8', recursive: true });
+    await fs.writeFile({ path: 'Rumbo/rumbo-respaldo-' + d + '.json', data: json, directory: 'DOCUMENTS', encoding: 'utf8', recursive: true });
     try { localStorage.setItem('munin-copia-dia', d); } catch (e) {}
   }
   window.MuninNative = {
@@ -31,17 +31,20 @@
         if (!vacio) { try { await copiaDelDia(json); } catch (e) {} }
       }, 800);
     },
-    // Devuelve la última copia guardada: primero la interna, si no la más nueva de Documentos/Munin.
+    // Devuelve la última copia guardada: primero la interna, si no la más nueva de Documentos/Rumbo (o Munin).
     restore: async function () {
       var fs = P().Filesystem; if (!fs) return null;
       try { var r = await fs.readFile({ path: 'munin-datos.json', directory: 'DATA', encoding: 'utf8' }); if (r && r.data) return String(r.data); } catch (e) {}
-      try {
-        var l = await fs.readdir({ path: 'Munin', directory: 'DOCUMENTS' });
-        var names = (l.files || []).map(function (f) { return typeof f === 'string' ? f : f.name; }).filter(function (n) { return /^munin-respaldo-.*\.json$/.test(n); }).sort();
-        for (var i = names.length - 1; i >= 0; i--) {
-          try { var x = await fs.readFile({ path: 'Munin/' + names[i], directory: 'DOCUMENTS', encoding: 'utf8' }); if (x && x.data) return String(x.data); } catch (e) {}
-        }
-      } catch (e) {}
+      var dirs = ['Rumbo', 'Munin']; // Munin: nombre anterior de la app
+      for (var k = 0; k < dirs.length; k++) {
+        try {
+          var l = await fs.readdir({ path: dirs[k], directory: 'DOCUMENTS' });
+          var names = (l.files || []).map(function (f) { return typeof f === 'string' ? f : f.name; }).filter(function (n) { return /^(rumbo|munin)-respaldo-.*\.json$/.test(n); }).sort(function (a, b) { return a.slice(-15) < b.slice(-15) ? -1 : 1; });
+          for (var i = names.length - 1; i >= 0; i--) {
+            try { var x = await fs.readFile({ path: dirs[k] + '/' + names[i], directory: 'DOCUMENTS', encoding: 'utf8' }); if (x && x.data) return String(x.data); } catch (e) {}
+          }
+        } catch (e) {}
+      }
       return null;
     },
     // Guarda el archivo (CSV, .ics) y abre el menú Compartir de Android
@@ -63,7 +66,7 @@
     bioVerify: async function (why) {
       var b = P().NativeBiometric;
       if (!b) throw new Error('sin biometría');
-      await b.verifyIdentity({ title: 'Munin', subtitle: why || 'Desbloquear', negativeButtonText: 'Usar PIN' });
+      await b.verifyIdentity({ title: 'Rumbo', subtitle: why || 'Desbloquear', negativeButtonText: 'Usar PIN' });
     }
   };
 })();
