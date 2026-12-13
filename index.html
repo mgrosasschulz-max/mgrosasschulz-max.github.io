@@ -345,8 +345,8 @@ nav{padding-left:calc(6px + env(safe-area-inset-left,0px));padding-right:calc(6p
 <script>window.RUMBO_WEB=1</script>
 <script>
 const K='rumbo-v1';let S={tasks:[],habits:[],tx:[],acc:[]};
-try{const r=localStorage.getItem(K);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
-const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
+let S_HAD=false;try{const r=localStorage.getItem(K);if(r){S=Object.assign(S,JSON.parse(r));S_HAD=true}}catch(e){}
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}if(window.MuninNative&&MuninNative.persist)MuninNative.persist(S)};
 if(!S.acc.length){S.acc=[{id:'efe',n:'Efectivo',t:'efectivo',c:'ARS',ini:0},{id:'ban',n:'Banco',t:'banco',c:'ARS',ini:0}];S.tx.forEach(x=>{x.ac=x.ac||'efe';x.cur=x.cur||'ARS'});save()}
 const num=v=>parseFloat(String(v).replace(',','.'));
 const $=s=>document.querySelector(s);
@@ -615,8 +615,8 @@ const accBal=a=>liq(a)?(a.ini||0)+S.tx.filter(x=>x.ac===a.id).reduce((s,x)=>s+(x
 const ENT=['Galicia','Santander','BBVA','Macro','Mercado Pago','Ualá','Brubank','Naranja X','Balanz','IOL','Cocos','PPI','Binance','Lemon','Buenbit'];
 const entOpts=()=>[...new Set([...ENT,...S.acc.map(a=>a.e),...S.tx.map(x=>x.e)].filter(Boolean))].map(e=>`<option value="${esc(e)}">`).join('');
 function bkHtml(){
-  return `<h2>Respaldo de datos</h2><div class="sub" style="margin:0 0 4px;text-transform:none">Genera el respaldo, cópialo y guárdalo en tus notas. Para restaurar, pégalo aquí.</div>
-  <form class="add" data-f="bk"><textarea name="j" rows="4" aria-label="Respaldo" placeholder="Aquí aparece el respaldo, o pega uno para restaurar">${esc(U.bk||'')}</textarea><button type="button" class="chip" data-a="bs">Generar respaldo</button><button type="button" class="chip" data-a="bc">Copiar</button><button class="main">${U.rc?'Toca de nuevo para confirmar':'Restaurar'}</button></form>${U.msg?`<div class="empty" style="padding:6px 0 0">${esc(U.msg)}</div>`:''}`;
+  return `<h2>Respaldo de datos</h2><div class="sub" style="margin:0 0 4px;text-transform:none">Genera el respaldo, cópialo y guárdalo en tus notas. Para restaurar, pégalo aquí o abre un archivo de respaldo.${window.MuninNative&&MuninNative.persist?' En el teléfono, Munin además guarda una copia automática por día en la carpeta Documentos/Munin.':''}</div>
+  <form class="add" data-f="bk"><textarea name="j" rows="4" aria-label="Respaldo" placeholder="Aquí aparece el respaldo, o pega uno para restaurar">${esc(U.bk||'')}</textarea><button type="button" class="chip" data-a="bs">Generar respaldo</button><button type="button" class="chip" data-a="bc">Copiar</button><label class="chip" style="cursor:pointer">Abrir archivo<input type="file" accept=".json,application/json,text/plain" data-bkf hidden></label><button class="main">${U.rc?'Toca de nuevo para confirmar':'Restaurar'}</button></form>${U.msg?`<div class="empty" style="padding:6px 0 0">${esc(U.msg)}</div>`:''}`;
 }
 function edHtml(id){const E=U.ed;if(!E||E.id!==id)return '';
   const a=S.acc.find(x=>x.id===id),t=S.tx.find(x=>x.id===id);let f='';
@@ -1385,7 +1385,7 @@ document.addEventListener('click',e=>{
   else if(a==='cm'){U.m+=+b.dataset.n;if(U.m<0){U.m=11;U.y--}if(U.m>11){U.m=0;U.y++}}
   save();render();
 });
-document.addEventListener('change',e=>{const sel=e.target;if(sel.dataset&&sel.dataset.ics!==undefined){const fl=sel.files&&sel.files[0];if(fl){const r=new FileReader();r.onload=()=>icsImport(String(r.result||''));r.onerror=()=>toast('No se pudo leer el archivo.');r.readAsText(fl)}sel.value='';return}if(sel.dataset&&sel.dataset.ui){U[sel.dataset.ui]=sel.value;render();return}if(sel.form&&sel.form.dataset.f==='hab'){hbVis(sel.form);return}if(sel.name==='k'&&sel.form&&sel.form.dataset.f==='tx'){const tf=sel.value==='tf',f=sel.form;f.querySelectorAll('[data-tf]').forEach(el=>el.hidden=!tf);f.querySelectorAll('[data-nt]').forEach(el=>el.hidden=tf);f.elements.c.required=!tf;f.elements.ac2.required=tf;return}if(sel.name==='t'&&sel.form&&sel.form.dataset.f==='acc'){const iv=!['efectivo','banco'].includes(sel.value);sel.form.querySelectorAll('[data-for]').forEach(el=>{el.hidden=(el.dataset.for==='inv')!==iv})}});
+document.addEventListener('change',e=>{const sel=e.target;if(sel.dataset&&sel.dataset.bkf!==undefined){const fl=sel.files&&sel.files[0];if(fl){const r=new FileReader();r.onload=()=>{U.bk=String(r.result||'');U.rc=false;U.msg='Archivo cargado. Toca Restaurar para recuperar esos datos.';render()};r.onerror=()=>toast('No se pudo leer el archivo.');r.readAsText(fl)}sel.value='';return}if(sel.dataset&&sel.dataset.ics!==undefined){const fl=sel.files&&sel.files[0];if(fl){const r=new FileReader();r.onload=()=>icsImport(String(r.result||''));r.onerror=()=>toast('No se pudo leer el archivo.');r.readAsText(fl)}sel.value='';return}if(sel.dataset&&sel.dataset.ui){U[sel.dataset.ui]=sel.value;render();return}if(sel.form&&sel.form.dataset.f==='hab'){hbVis(sel.form);return}if(sel.name==='k'&&sel.form&&sel.form.dataset.f==='tx'){const tf=sel.value==='tf',f=sel.form;f.querySelectorAll('[data-tf]').forEach(el=>el.hidden=!tf);f.querySelectorAll('[data-nt]').forEach(el=>el.hidden=tf);f.elements.c.required=!tf;f.elements.ac2.required=tf;return}if(sel.name==='t'&&sel.form&&sel.form.dataset.f==='acc'){const iv=!['efectivo','banco'].includes(sel.value);sel.form.querySelectorAll('[data-for]').forEach(el=>{el.hidden=(el.dataset.for==='inv')!==iv})}});
 document.addEventListener('submit',e=>{
   e.preventDefault();const f=e.target,d=new FormData(f),k=f.dataset.f;
   if(k==='task'){const h=d.get('h')||'',tg=[...new Set((d.get('tg')||'').split(',').map(x=>x.trim().replace(/^#/,'').toLowerCase()).filter(Boolean))].slice(0,5),rm=d.get('rm');
@@ -1439,6 +1439,10 @@ document.addEventListener('submit',e=>{
   save();render();
 });
 mig();runRec();render();imgGC();
+// APK: si el almacenamiento del navegador interno está vacío, recupera la copia guardada por Android
+if(window.MuninNative&&MuninNative.restore){
+  if(S_HAD)MuninNative.persist(S);
+  else MuninNative.restore().then(j=>{if(!j)return;const o=JSON.parse(j);if(!o||!['tasks','habits','tx','acc'].every(q=>Array.isArray(o[q])))return;if(!(o.tasks.length||o.habits.length||o.tx.length||o.acc.length))return;S=Object.assign({tasks:[],habits:[],tx:[],acc:[]},o);mig();save();render();toast('Recuperé tus datos guardados en el teléfono.')}).catch(()=>{})}
 if(window.MuninNative&&MuninNative.bioAvail)MuninNative.bioAvail().then(v=>{U.bav=!!v;render()}).catch(()=>{});
 </script>
 <script>if('serviceWorker' in navigator&&location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
