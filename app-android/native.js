@@ -55,6 +55,28 @@
       var w = await fs.writeFile({ path: name, data: await b64(blob), directory: 'CACHE' });
       await sh.share({ title: name, files: [w.uri], dialogTitle: 'Guardar ' + name });
     },
+    // Dictado por voz con el reconocedor de Android (el de la WebView no funciona dentro del APK).
+    canListen: function () { return !!P().SpeechRecognition; },
+    canOcr: function () { return !!P().CapacitorPluginMlKitTextRecognition; },
+    listen: async function () {
+      var sr = P().SpeechRecognition;
+      if (!sr) throw new Error('sin reconocimiento');
+      var av = await sr.available();
+      if (!av || !av.available) throw new Error('no disponible');
+      var p = await sr.checkPermissions();
+      if (!p || p.speechRecognition !== 'granted') { p = await sr.requestPermissions(); }
+      if (!p || p.speechRecognition !== 'granted') throw new Error('sin permiso');
+      var r = await sr.start({ language: 'es-AR', maxResults: 1, popup: true, partialResults: false, prompt: 'Te escucho' });
+      return (r && r.matches && r.matches[0]) || '';
+    },
+    stopListen: function () { var sr = P().SpeechRecognition; if (sr) sr.stop().catch(function () {}); },
+    // Lee el texto de una foto o captura (ML Kit de Google, en el teléfono). Recibe base64 sin encabezado.
+    ocr: async function (b64) {
+      var t = P().CapacitorPluginMlKitTextRecognition;
+      if (!t) throw new Error('sin lector');
+      var r = await t.detectText({ base64Image: b64, rotation: 0 });
+      return (r && r.text) || '';
+    },
     // ¿El celular tiene huella (u otra biometría) configurada?
     bioAvail: async function () {
       var b = P().NativeBiometric;
