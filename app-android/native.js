@@ -57,7 +57,7 @@
     },
     // Dictado por voz con el reconocedor de Android (el de la WebView no funciona dentro del APK).
     canListen: function () { return !!P().SpeechRecognition; },
-    canOcr: function () { return !!P().CapacitorPluginMlKitTextRecognition; },
+    canOcr: function () { return !!(P().TextRecognition && P().Filesystem); },
     listen: async function () {
       var sr = P().SpeechRecognition;
       if (!sr) throw new Error('sin reconocimiento');
@@ -70,12 +70,15 @@
       return (r && r.matches && r.matches[0]) || '';
     },
     stopListen: function () { var sr = P().SpeechRecognition; if (sr) sr.stop().catch(function () {}); },
-    // Lee el texto de una foto o captura (ML Kit de Google, en el teléfono). Recibe base64 sin encabezado.
+    // Lee el texto de una foto o captura con ML Kit (Capawesome), sin internet. Recibe base64 sin encabezado.
     ocr: async function (b64) {
-      var t = P().CapacitorPluginMlKitTextRecognition;
-      if (!t) throw new Error('sin lector');
-      var r = await t.detectText({ base64Image: b64, rotation: 0 });
-      return (r && r.text) || '';
+      var t = P().TextRecognition, fs = P().Filesystem;
+      if (!t || !fs) throw new Error('sin lector');
+      var w = await fs.writeFile({ path: 'comprobante-ocr.jpg', data: b64, directory: 'CACHE' });
+      try {
+        var r = await t.processImage({ path: w.uri });
+        return (r && r.text) || '';
+      } finally { fs.deleteFile({ path: 'comprobante-ocr.jpg', directory: 'CACHE' }).catch(function () {}); }
     },
     // ¿El celular tiene huella (u otra biometría) configurada?
     bioAvail: async function () {
