@@ -17,6 +17,8 @@ android {
         versionCode((System.getenv("GITHUB_RUN_NUMBER") ?: "1").toInteger())
         versionName "1.0"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+        // Solo procesadores de celulares reales (sin emuladores x86): el APK pesa la mitad.
+        ndk { abiFilters "arm64-v8a", "armeabi-v7a" }
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
              // Default: https://android.googlesource.com/platform/frameworks/base/+/282e181b58cf72b6ca770dc7ca5f91f135444502/tools/aapt/AaptAssets.cpp#61
@@ -39,6 +41,14 @@ android {
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
     }
+}
+
+// El lector de comprobantes solo usa alfabeto latino: se quitan los modelos de chino, japonés, coreano y devanagari.
+configurations.configureEach {
+    exclude group: "com.google.mlkit", module: "text-recognition-chinese"
+    exclude group: "com.google.mlkit", module: "text-recognition-japanese"
+    exclude group: "com.google.mlkit", module: "text-recognition-korean"
+    exclude group: "com.google.mlkit", module: "text-recognition-devanagari"
 }
 
 dependencies {
