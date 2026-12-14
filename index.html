@@ -1234,6 +1234,8 @@ function asExec(c,acId){
   if(c.t==='buy'){a.q+=c.q;a.inv+=c.q*c.p;(a.ops=a.ops||[]).push({d:today,k:'b',q:c.q,p:c.p});setPx(a,c.p,today);const tid=mv('out',c.q,c.p);return{m:'Compra registrada'+(tid?' y debitada de '+c.dest.n:'')+'.',u:()=>{rs();if(tid)S.tx=S.tx.filter(x=>x.id!==tid)}}}
   if(c.t==='sell'){const q=Math.min(c.q,a.q),cost=a.q?a.inv*q/a.q:0;a.real=(a.real||0)+q*c.p-cost;a.inv=Math.max(0,a.inv-cost);a.q-=q;if(a.q<1e-9){a.q=0;a.inv=0}(a.ops=a.ops||[]).push({d:today,k:'s',q,p:c.p});setPx(a,c.p,today);const tid=mv('in',q,c.p);return{m:tid?'Venta registrada y acreditada en '+c.dest.n+'.':'Venta registrada (sin acreditar en una cuenta).',u:()=>{rs();if(tid)S.tx=S.tx.filter(x=>x.id!==tid)}}}
   return null}
+// Lo dictado va al cuadro de texto (asRun lee de ahí) y se interpreta.
+function asHeard(t){const el=document.getElementById('astext');if(el)el.value=t;U.as.text=t;asRun()}
 function asRun(){const A=U.as,el=document.getElementById('astext');if(el)A.text=el.value;A.cmd=asParse(A.text);A.done='';A.msg=A.cmd?'':'Escribe o di un comando.'}
 function asConfirm(){const A=U.as,c=A.cmd;if(!c||c.t==='err'||c.t==='ans')return;
   if(c.fin&&locked()){A.msg='Desbloquea con tu PIN para ejecutar comandos de dinero.';return}
@@ -1251,12 +1253,12 @@ function asListen(){const A=U.as,SR=window.SpeechRecognition||window.webkitSpeec
   if(window.MuninNative&&MuninNative.canListen&&MuninNative.canListen()){
     if(A.listening){MuninNative.stopListen();A.listening=false;return}
     A.listening=true;A.msg='';A.done='';
-    MuninNative.listen().then(t=>{A.listening=false;if(t){A.text=t;asRun()}else A.msg='No te escuché. Prueba de nuevo o escribe el comando.';render()})
+    MuninNative.listen().then(t=>{A.listening=false;if(t){asHeard(t)}else A.msg='No te escuché. Prueba de nuevo o escribe el comando.';render()})
       .catch(e=>{A.listening=false;const m=String(e&&e.message||e||'');A.msg=/permiso/.test(m)?'Rumbo necesita permiso para usar el micrófono. Actívalo en Ajustes de Android > Apps > Rumbo > Permisos.':/disponible|reconocimiento/.test(m)?'Este teléfono no tiene el reconocimiento de voz de Google activo. Escribe el comando.':/cancel|No match|did not/i.test(m)?'No te escuché. Prueba de nuevo o escribe el comando.':'No se pudo escuchar. Escribe el comando.';render()});
     return}
   if(!SR){A.msg='Este navegador no permite dictar por voz. Escribe el comando.';return}
   try{AS.rec=new SR();AS.rec.lang='es-AR';AS.rec.interimResults=false;
-    AS.rec.onresult=e=>{A.text=e.results[0][0].transcript;A.listening=false;asRun();render()};
+    AS.rec.onresult=e=>{A.listening=false;asHeard(e.results[0][0].transcript);render()};
     AS.rec.onerror=e=>{A.listening=false;A.msg=(e.error==='not-allowed'||e.error==='service-not-allowed')?'El micrófono está bloqueado en este navegador. Escribe el comando.':'No se pudo escuchar ('+e.error+').';render()};
     AS.rec.onend=()=>{if(A.listening){A.listening=false;render()}};
     AS.rec.start();A.listening=true;A.msg='';A.done=''}catch(x){A.msg='No se pudo iniciar el micrófono. Escribe el comando.'}}
