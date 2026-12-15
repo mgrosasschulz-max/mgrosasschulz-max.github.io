@@ -31,6 +31,7 @@
             </intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/rumbo_widget_info" />
         </receiver>
+        <service android:name=".RumboWidgetService" android:permission="android.permission.BIND_REMOTEVIEWS" android:exported="false" />
 
         <provider
             android:name="androidx.core.content.FileProvider"
