@@ -349,7 +349,7 @@ nav{padding-left:calc(6px + env(safe-area-inset-left,0px));padding-right:calc(6p
 <script>
 const K='rumbo-v1';let S={tasks:[],habits:[],tx:[],acc:[]};
 let S_HAD=false;try{const r=localStorage.getItem(K);if(r){S=Object.assign(S,JSON.parse(r));S_HAD=true}}catch(e){}
-const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}if(window.MuninNative&&MuninNative.persist)MuninNative.persist(S)};
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}if(window.MuninNative&&MuninNative.persist)MuninNative.persist(S);natSync()};
 if(!S.acc.length){S.acc=[{id:'efe',n:'Efectivo',t:'efectivo',c:'ARS',ini:0},{id:'ban',n:'Banco',t:'banco',c:'ARS',ini:0}];S.tx.forEach(x=>{x.ac=x.ac||'efe';x.cur=x.cur||'ARS'});save()}
 const num=v=>parseFloat(String(v).replace(',','.'));
 const $=s=>document.querySelector(s);
@@ -515,6 +515,7 @@ function aprHtml(){const {t,a}=prefs(),bt=(k,v,l,on)=>`<button class="chip${on?'
   const es=estilo();
   return `<h2>Apariencia</h2><div class="dots" style="gap:8px;flex-wrap:wrap"><small style="align-self:center">Estilo:</small>${Object.keys(ESTILOS).map(k=>bt('es',k,`<span class="sw" style="background:${ESTILOS[k].sw};border:1px solid var(--line)"></span>${ESTILOS[k].n}`,es===k)).join('')}</div>${es!=='base'?'<div class="empty" style="padding:8px 0 0;text-align:left">El estilo define sus propios colores y letras. El modo, el pastel y el color de abajo se aplican cuando volvés a Base.</div>':''}<div class="dots" style="gap:8px;flex-wrap:wrap;margin-top:12px">${bt('th','dark','Oscuro',t==='dark')}${bt('th','light','Claro',t==='light')}${bt('th','auto','Automático',t==='auto')}</div><div class="dots" style="gap:8px;flex-wrap:wrap;margin-top:8px"><small style="align-self:center">Pastel:</small>${Object.keys(TONOS).map(k=>bt('th',k,`<span class="sw" style="background:${TONOS[k]};border:1px solid var(--line)"></span>${cap(k)}`,t===k)).join('')}</div><div class="dots" style="gap:8px;flex-wrap:wrap;margin-top:8px"><small style="align-self:center">Color:</small>${Object.keys(ACENT).map(k=>bt('ac',k,`<span class="sw" style="background:${ACENT[k]?ACENT[k][0]:'#999'}"></span>${cap(k)}`,a===k)).join('')}</div>`}
 function avHtml(){const np=typeof Notification!=='undefined'?Notification.permission:'na';
+  if(window.MuninNative&&MuninNative.sync)return `<h2>Avisos y ayuda</h2><div class="empty" style="padding:0 0 8px;text-align:left">Las tareas y eventos con hora te avisan con una notificación del teléfono, aunque Rumbo esté cerrada. Al cargar uno, elige «Avisarme» en Más opciones (los eventos vienen con 10 min antes). También puedes agregar el widget «Rumbo · Hoy» manteniendo apretada la pantalla de inicio > Widgets.</div><div class="dots" style="gap:8px;flex-wrap:wrap"><button class="chip" data-a="np">Probar un aviso</button><button class="chip" data-a="tv">Ver tutorial</button></div>`;
   return `<h2>Avisos y ayuda</h2><div class="empty" style="padding:0 0 8px">${np==='granted'?'Los avisos están activados. Funcionan mientras la app está abierta.':np==='denied'?'Los avisos están bloqueados en este navegador. Actívalos desde la configuración del sitio.':np==='na'?'Este navegador no ofrece avisos del sistema; verás los recordatorios dentro de la app.':'Activa los avisos para recibir recordatorios de tareas y hábitos mientras la app está abierta.'}</div><div class="dots" style="gap:8px;flex-wrap:wrap">${np==='default'?'<button class="chip" data-a="hr">Activar avisos</button>':''}<button class="chip" data-a="tv">Ver tutorial</button>${window.RUMBO_WEB?'<a class="chip" href="privacidad.html" target="_blank" rel="noopener" style="text-decoration:none">Política de privacidad</a>':''}</div>`}
 const CFG_IC={
  sec:['#3E8E5B','<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>'],
@@ -1227,7 +1228,7 @@ function asExec(c,acId){
   if(c.t==='pomo'){U.pom='w';U.pol=U.pow*60;U.por=true;U.poe=Date.now()+U.pol*1000;U.poo=true;return{m:'Enfoque iniciado.',u:()=>{U.por=false;U.pom='w';U.pol=U.pow*60}}}
   if(c.t==='hab'){const h=c.h,old=h.log[c.date];h.log[c.date]={...(old||{}),s:c.st};return{m:'Hábito registrado.',u:()=>{if(old)h.log[c.date]=old;else delete h.log[c.date]}}}
   if(c.t==='q'){U.v='cal';U.sel=c.date;U.y=+c.date.slice(0,4);U.m=+c.date.slice(5,7)-1;U.as.open=false;return{m:'',u:null}}
-  if(c.t==='task'){const id=uid(),o={id,t:c.title,d:c.date,done:false,h:c.h||'',p:c.p||''};if(/\b(reuni[oó]n|turno|cita|evento|cumplea[nñ]os|clase|consulta|entrevista|meet|zoom)\b/i.test(c.title)){o.ev=1;if(o.h)o.he=addMin(o.h,60)<o.h?'23:59':addMin(o.h,60)}S.tasks.push(o);return{m:o.ev?'Evento agregado.':'Tarea agregada.',u:()=>{S.tasks=S.tasks.filter(x=>x.id!==id)}}}
+  if(c.t==='task'){const id=uid(),o={id,t:c.title,d:c.date,done:false,h:c.h||'',p:c.p||''};if(/\b(reuni[oó]n|turno|cita|evento|cumplea[nñ]os|clase|consulta|entrevista|meet|zoom)\b/i.test(c.title)){o.ev=1;if(o.h){o.he=addMin(o.h,60);o.rm=10}}S.tasks.push(o);return{m:o.ev?'Evento agregado.':'Tarea agregada.',u:()=>{S.tasks=S.tasks.filter(x=>x.id!==id)}}}
   const a=c.a,bk=snap(a),rs=()=>{const i=S.acc.findIndex(x=>x.id===a.id);S.acc[i]=JSON.parse(bk)};
   if(c.t==='px'){setPx(a,c.p,today);return{m:'Precio actualizado.',u:rs}}
   const mv=(k,q,p)=>{if(!c.dest)return null;const id=uid();S.tx.push({id,k,a:q*p,c:(k==='in'?'Venta ':'Compra ')+a.n,d:today,e:a.e||'',ac:c.dest.id,cur:c.dest.c,tr:1});return id};
@@ -1332,6 +1333,7 @@ document.addEventListener('click',e=>{
   else if(a==='nc'){U.nc=!U.nc;U.nm=false;U.nf=false}
   else if(a==='nm'){U.nm=!U.nm;U.nc=false;U.nf=false}
   else if(a==='nf'){U.nf=!U.nf;U.nc=false;U.nm=false}
+  else if(a==='np'){MuninNative.testNotif().then(ok=>toast(ok?'En 5 segundos te llega un aviso de prueba.':'Las notificaciones están desactivadas para Rumbo. Actívalas en Ajustes de Android > Apps > Rumbo > Notificaciones.')).catch(()=>toast('No se pudo programar el aviso.'));return}
   else if(a==='ka'){kc()[b.dataset.k].push({n:'',a:''});save()}
   else if(a==='kd'){const l=kc()[b.dataset.k];l.splice(+b.dataset.i,1);if(!l.length)l.push({n:'',a:''});save()}
   else if(a==='kz'){const p=kc().p;S.calc=JSON.parse(JSON.stringify(KC_DEF));S.calc.p=p;save()}
@@ -1427,7 +1429,7 @@ document.addEventListener('click',e=>{
   else if(a==='cm'){U.m+=+b.dataset.n;if(U.m<0){U.m=11;U.y--}if(U.m>11){U.m=0;U.y++}}
   save();render();
 });
-document.addEventListener('change',e=>{const sel=e.target;if(sel.dataset&&sel.dataset.ocr!==undefined){const fl=sel.files&&sel.files[0];if(fl)ocrImage(fl);sel.value='';return}if(sel.dataset&&sel.dataset.tty!==undefined){const f=sel.form,ev=sel.value==='ev';f.elements.t.placeholder=ev?'Nuevo evento (ej. reunión con el contador)':'Nueva tarea';f.querySelectorAll('[data-evo]').forEach(x=>x.hidden=!ev);if(ev){const dt=f.querySelector('details.tfx');if(dt)dt.open=true}return}if(sel.dataset&&sel.dataset.bkf!==undefined){const fl=sel.files&&sel.files[0];if(fl){const r=new FileReader();r.onload=()=>{U.bk=String(r.result||'');U.rc=false;U.msg='Archivo cargado. Toca Restaurar para recuperar esos datos.';render()};r.onerror=()=>toast('No se pudo leer el archivo.');r.readAsText(fl)}sel.value='';return}if(sel.dataset&&sel.dataset.ics!==undefined){const fl=sel.files&&sel.files[0];if(fl){const r=new FileReader();r.onload=()=>icsImport(String(r.result||''));r.onerror=()=>toast('No se pudo leer el archivo.');r.readAsText(fl)}sel.value='';return}if(sel.dataset&&sel.dataset.ui){U[sel.dataset.ui]=sel.value;render();return}if(sel.form&&sel.form.dataset.f==='hab'){hbVis(sel.form);return}if(sel.name==='k'&&sel.form&&sel.form.dataset.f==='tx'){const tf=sel.value==='tf',f=sel.form;f.querySelectorAll('[data-tf]').forEach(el=>el.hidden=!tf);f.querySelectorAll('[data-nt]').forEach(el=>el.hidden=tf);f.elements.c.required=!tf;f.elements.ac2.required=tf;return}if(sel.name==='t'&&sel.form&&sel.form.dataset.f==='acc'){const iv=!['efectivo','banco'].includes(sel.value);sel.form.querySelectorAll('[data-for]').forEach(el=>{el.hidden=(el.dataset.for==='inv')!==iv})}});
+document.addEventListener('change',e=>{const sel=e.target;if(sel.dataset&&sel.dataset.ocr!==undefined){const fl=sel.files&&sel.files[0];if(fl)ocrImage(fl);sel.value='';return}if(sel.dataset&&sel.dataset.tty!==undefined){const f=sel.form,ev=sel.value==='ev';f.elements.t.placeholder=ev?'Nuevo evento (ej. reunión con el contador)':'Nueva tarea';f.querySelectorAll('[data-evo]').forEach(x=>x.hidden=!ev);if(f.elements.rm&&f.elements.rm.value==='')f.elements.rm.value=ev?'10':'';if(ev){const dt=f.querySelector('details.tfx');if(dt)dt.open=true}return}if(sel.dataset&&sel.dataset.bkf!==undefined){const fl=sel.files&&sel.files[0];if(fl){const r=new FileReader();r.onload=()=>{U.bk=String(r.result||'');U.rc=false;U.msg='Archivo cargado. Toca Restaurar para recuperar esos datos.';render()};r.onerror=()=>toast('No se pudo leer el archivo.');r.readAsText(fl)}sel.value='';return}if(sel.dataset&&sel.dataset.ics!==undefined){const fl=sel.files&&sel.files[0];if(fl){const r=new FileReader();r.onload=()=>icsImport(String(r.result||''));r.onerror=()=>toast('No se pudo leer el archivo.');r.readAsText(fl)}sel.value='';return}if(sel.dataset&&sel.dataset.ui){U[sel.dataset.ui]=sel.value;render();return}if(sel.form&&sel.form.dataset.f==='hab'){hbVis(sel.form);return}if(sel.name==='k'&&sel.form&&sel.form.dataset.f==='tx'){const tf=sel.value==='tf',f=sel.form;f.querySelectorAll('[data-tf]').forEach(el=>el.hidden=!tf);f.querySelectorAll('[data-nt]').forEach(el=>el.hidden=tf);f.elements.c.required=!tf;f.elements.ac2.required=tf;return}if(sel.name==='t'&&sel.form&&sel.form.dataset.f==='acc'){const iv=!['efectivo','banco'].includes(sel.value);sel.form.querySelectorAll('[data-for]').forEach(el=>{el.hidden=(el.dataset.for==='inv')!==iv})}});
 document.addEventListener('submit',e=>{
   e.preventDefault();const f=e.target,d=new FormData(f),k=f.dataset.f;
   if(k==='task'){const h=d.get('h')||'',tg=[...new Set((d.get('tg')||'').split(',').map(x=>x.trim().replace(/^#/,'').toLowerCase()).filter(Boolean))].slice(0,5),rm=d.get('rm');
@@ -1482,6 +1484,16 @@ document.addEventListener('submit',e=>{
   save();render();
 });
 mig();runRec();render();imgGC();
+// APK: manda al teléfono el widget (próximos 7 días) y los avisos programados (próximos 30 días).
+function natSync(){if(!(window.MuninNative&&MuninNative.sync))return;clearTimeout(window.__natT);window.__natT=setTimeout(()=>{try{
+  const items=[],notifs=[],now=Date.now();
+  for(let i=0;i<31;i++){const d=HB.add(today,i);tview(d).forEach(t=>{
+    if(i<7)items.push({d,h:t.h||'',he:t.he||'',t:t.t,ev:!!t.ev,done:!!t.done});
+    if(t.h&&t.rm!==undefined&&t.rm!==''&&t.rm!==null&&!t.done){const [H,M]=t.h.split(':').map(Number),at=new Date(+d.slice(0,4),+d.slice(5,7)-1,+d.slice(8),H,M).getTime()-(+t.rm)*60000;
+      if(at>now)notifs.push({key:t.id+'|'+d,at,title:t.t,body:(t.ev?'Evento':'Tarea')+' · '+(+t.rm>0?'en '+t.rm+' min, ':'ahora, ')+t.h+(t.he?'–'+t.he:'')+(t.lu?' · '+t.lu:'')})}})}
+  items.sort((a,b)=>(a.d+(a.h||'99')).localeCompare(b.d+(b.h||'99')));notifs.sort((a,b)=>a.at-b.at);
+  MuninNative.sync({items:items.slice(0,40)},notifs.slice(0,60))}catch(e){}},1500)}
+natSync();document.addEventListener('visibilitychange',()=>{if(document.hidden)natSync()});
 // APK: si el almacenamiento del navegador interno está vacío, recupera la copia guardada por Android
 if(window.MuninNative&&MuninNative.restore){
   if(S_HAD)MuninNative.persist(S);

@@ -19,6 +19,21 @@
     await fs.writeFile({ path: 'Rumbo/rumbo-respaldo-' + d + '.json', data: json, directory: 'DOCUMENTS', encoding: 'utf8', recursive: true });
     try { localStorage.setItem('munin-copia-dia', d); } catch (e) {}
   }
+  var tNotif = 0, canalListo = false;
+  function idDe(k) { var h = 0; for (var i = 0; i < k.length; i++) { h = (h * 31 + k.charCodeAt(i)) | 0; } return (Math.abs(h) % 2000000000) + 1; }
+  async function canal() {
+    if (canalListo) return; var ln = P().LocalNotifications;
+    try { await ln.createChannel({ id: 'agenda', name: 'Agenda', description: 'Avisos de tareas y eventos', importance: 4, visibility: 1, vibration: true }); } catch (e) {}
+    canalListo = true;
+  }
+  async function permisoAvisos(pedir) {
+    var ln = P().LocalNotifications; if (!ln) return false;
+    var p = await ln.checkPermissions();
+    if (p.display === 'granted') return true;
+    if (!pedir || p.display === 'denied') return false;
+    p = await ln.requestPermissions();
+    return p.display === 'granted';
+  }
   window.MuninNative = {
     // Copia de los datos en el almacenamiento interno de la app (además del navegador interno).
     persist: function (S) {
@@ -79,6 +94,33 @@
         var r = await t.processImage({ path: w.uri });
         return (r && r.text) || '';
       } finally { fs.deleteFile({ path: 'comprobante-ocr.jpg', directory: 'CACHE' }).catch(function () {}); }
+    },
+    // Widget de inicio y avisos programados del calendario.
+    sync: function (widget, notifs) {
+      var w = P().RumboWidget, ln = P().LocalNotifications;
+      if (w) w.update({ data: JSON.stringify(widget) }).catch(function () {});
+      if (!ln) return;
+      clearTimeout(tNotif);
+      tNotif = setTimeout(async function () {
+        try {
+          var ok = await permisoAvisos(notifs.length > 0);
+          var pend = await ln.getPending();
+          if (pend && pend.notifications && pend.notifications.length)
+            await ln.cancel({ notifications: pend.notifications.map(function (x) { return { id: x.id }; }) });
+          if (!ok || !notifs.length) return;
+          await canal();
+          await ln.schedule({ notifications: notifs.map(function (x) {
+            return { id: idDe(x.key), title: x.title, body: x.body, channelId: 'agenda', smallIcon: 'ic_stat_rumbo', schedule: { at: new Date(x.at), allowWhileIdle: true } };
+          }) });
+        } catch (e) {}
+      }, 300);
+    },
+    testNotif: async function () {
+      var ln = P().LocalNotifications; if (!ln) return false;
+      if (!(await permisoAvisos(true))) return false;
+      await canal();
+      await ln.schedule({ notifications: [{ id: 2147000000, title: 'Rumbo', body: 'Así te van a llegar los avisos de tus tareas y eventos.', channelId: 'agenda', smallIcon: 'ic_stat_rumbo', schedule: { at: new Date(Date.now() + 5000), allowWhileIdle: true } }] });
+      return true;
     },
     // ¿El celular tiene huella (u otra biometría) configurada?
     bioAvail: async function () {
