@@ -122,6 +122,16 @@
       await ln.schedule({ notifications: [{ id: 2147000000, title: 'Rumbo', body: 'Así te van a llegar los avisos de tus tareas y eventos.', channelId: 'agenda', smallIcon: 'ic_stat_rumbo', schedule: { at: new Date(Date.now() + 5000), allowWhileIdle: true } }] });
       return true;
     },
+    // Movimientos del banco leídos de las notificaciones del teléfono.
+    canBanco: function () { return !!P().RumboBanco; },
+    bancoPend: async function () { var b = P().RumboBanco; if (!b) return { on: false, items: [] }; return await b.pending(); },
+    bancoAbrir: function () { var b = P().RumboBanco; if (b) return b.openSettings(); },
+    bancoClear: function (ids) { var b = P().RumboBanco; if (b && ids.length) return b.clear({ ids: ids }); },
+    // Calendarios del teléfono (solo lectura).
+    canCal: function () { return !!P().RumboCalendario; },
+    calStatus: async function () { var c = P().RumboCalendario; if (!c) return false; return !!(await c.status()).on; },
+    calPedir: async function () { var c = P().RumboCalendario; if (!c) return false; return !!(await c.request()).on; },
+    calEventos: async function (from, to) { var c = P().RumboCalendario; if (!c) return []; return (await c.events({ from: from, to: to })).items || []; },
     // ¿El celular tiene huella (u otra biometría) configurada?
     bioAvail: async function () {
       var b = P().NativeBiometric;
