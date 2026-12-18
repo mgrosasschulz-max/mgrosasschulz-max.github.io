@@ -2,7 +2,7 @@
 <resources>
     <string name="app_name">Rumbo</string>
     <string name="title_activity_main">Rumbo</string>
-    <string name="package_name">io.github.mgrosasschulz_max.munin</string>
-    <string name="custom_url_scheme">io.github.mgrosasschulz_max.munin</string>
+    <string name="package_name">io.github.mgrosasschulz_max.rumbo</string>
+    <string name="custom_url_scheme">io.github.mgrosasschulz_max.rumbo</string>
     <string name="widget_desc">Lo que te queda de hoy: eventos y tareas</string>
 </resources>

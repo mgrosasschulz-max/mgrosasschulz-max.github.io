@@ -69,3 +69,58 @@ jobs:
           else
             gh release create "$TAG" Rumbo-debug.apk --prerelease --target "$GITHUB_SHA" --title "Rumbo - APK de prueba" --notes "$NOTES"
           fi
+
+  # Paquete para Play Store (.aab), firmado con la llave de subida.
+  # Solo corre si existe el secreto RUMBO_UPLOAD_PASSWORD (Settings > Secrets and variables > Actions).
+  play:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: app-android
+    env:
+      RUMBO_UPLOAD_PASSWORD: ${{ secrets.RUMBO_UPLOAD_PASSWORD }}
+    steps:
+      - name: Ver si está la llave
+        id: llave
+        working-directory: .
+        run: |
+          if [ -n "$RUMBO_UPLOAD_PASSWORD" ]; then echo "ok=1" >> "$GITHUB_OUTPUT"; else echo "::notice::Falta el secreto RUMBO_UPLOAD_PASSWORD: no se arma el paquete para Play Store."; fi
+
+      - uses: actions/checkout@v4
+        if: steps.llave.outputs.ok == '1'
+
+      - uses: actions/setup-node@v4
+        if: steps.llave.outputs.ok == '1'
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: app-android/package-lock.json
+
+      - uses: actions/setup-java@v5
+        if: steps.llave.outputs.ok == '1'
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Compilar paquete firmado
+        if: steps.llave.outputs.ok == '1'
+        run: |
+          npm ci
+          npm run sync
+          cd android && ./gradlew bundleRelease --no-daemon
+          cp app/build/outputs/bundle/release/app-release.aab ../Rumbo-play.aab
+
+      # Queda en Releases > "Rumbo para Play Store", listo para subir en Play Console.
+      - name: Publicar en Releases
+        if: steps.llave.outputs.ok == '1'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG=play-store
+          NOTES="Paquete para Play Store (versionCode ${GITHUB_RUN_NUMBER}), compilado desde ${GITHUB_REF_NAME} (${GITHUB_SHA::7}). Subilo en Play Console > Prueba > Crear versión."
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" Rumbo-play.aab --clobber
+            gh release edit "$TAG" --title "Rumbo para Play Store" --notes "$NOTES"
+          else
+            gh release create "$TAG" Rumbo-play.aab --prerelease --target "$GITHUB_SHA" --title "Rumbo para Play Store" --notes "$NOTES"
+          fi

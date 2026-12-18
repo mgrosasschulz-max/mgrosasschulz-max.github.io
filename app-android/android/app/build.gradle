@@ -11,7 +11,8 @@ android {
     namespace = "io.github.mgrosasschulz_max.munin"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
-        applicationId "io.github.mgrosasschulz_max.munin"
+        // ID público en Play Store: queda fijo para siempre después de la primera subida.
+        applicationId "io.github.mgrosasschulz_max.rumbo"
         minSdkVersion rootProject.ext.minSdkVersion
         // En GitHub cada compilación sube el número, así el APK nuevo se instala encima del anterior.
         versionCode((System.getenv("GITHUB_RUN_NUMBER") ?: "1").toInteger())
@@ -28,6 +29,15 @@ android {
     // Llave fija de PRUEBA (contraseña "android"): permite actualizar el APK de prueba sin desinstalar.
     // No sirve para Play Store; esa llave va aparte y nunca en el repo.
     signingConfigs {
+        // Llave de subida a Play Store. El archivo está cifrado; la contraseña va en el secreto
+        // RUMBO_UPLOAD_PASSWORD de GitHub y nunca en el repo.
+        release {
+            storeFile file("rumbo-upload.p12")
+            storeType "pkcs12"
+            storePassword System.getenv("RUMBO_UPLOAD_PASSWORD") ?: ""
+            keyAlias "rumbo-upload"
+            keyPassword System.getenv("RUMBO_UPLOAD_PASSWORD") ?: ""
+        }
         debug {
             storeFile file("debug-prueba.keystore")
             storePassword "android"
@@ -37,7 +47,9 @@ android {
     }
     buildTypes {
         release {
-            minifyEnabled true
+            signingConfig signingConfigs.release
+            // Sin minificar: Capacitor y sus plugins usan reflexión y R8 puede romperlos.
+            minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
     }
