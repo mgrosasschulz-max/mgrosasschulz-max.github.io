@@ -52,7 +52,7 @@ public class RumboCalendarioPlugin extends Plugin {
                 if (c.getInt(7) == CalendarContract.Instances.STATUS_CANCELED) continue;
                 JSObject o = new JSObject();
                 o.put("id", c.getLong(0) + "_" + c.getLong(2));
-                o.put("t", c.getString(1) == null ? "(sin título)" : c.getString(1));
+                o.put("t", c.getString(1) == null ? "" : c.getString(1));
                 o.put("s", c.getLong(2));
                 o.put("e", c.getLong(3));
                 o.put("ad", c.getInt(4) == 1);

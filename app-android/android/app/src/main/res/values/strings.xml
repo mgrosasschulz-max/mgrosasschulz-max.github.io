@@ -5,4 +5,5 @@
     <string name="package_name">io.github.mgrosasschulz_max.rumbo</string>
     <string name="custom_url_scheme">io.github.mgrosasschulz_max.rumbo</string>
     <string name="widget_desc">Lo que te queda de hoy: eventos y tareas</string>
+    <string name="widget_name">Rumbo · Hoy</string>
 </resources>

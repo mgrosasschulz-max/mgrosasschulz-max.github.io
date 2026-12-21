@@ -6,6 +6,7 @@ on:
   push:
     paths:
       - 'index.html'
+      - 'i18n.js'
       - 'privacidad.html'
       - 'munin-*.png'
       - 'est/**'

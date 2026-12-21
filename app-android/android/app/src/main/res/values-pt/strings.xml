@@ -1,0 +1,5 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="widget_desc">O que falta hoje: eventos e tarefas</string>
+    <string name="widget_name">Rumbo · Hoje</string>
+</resources>

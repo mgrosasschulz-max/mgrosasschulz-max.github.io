@@ -42,3 +42,7 @@ cd android && ./gradlew assembleDebug
 ```
 
 Requiere Node 24+ y JDK 21.
+
+## Idiomas
+
+La app está en español, inglés, portugués, italiano y francés. El texto en español va en `index.html` dentro de `tr('…')` y las traducciones en `i18n.js` (en la raíz). Si se agrega o cambia un texto, hay que sumar su línea en `i18n.js`; si falta, se ve en español. Los identificadores internos (`'hoy'`, `'blue'`, etc.) no llevan `tr`. Al final de `i18n.js` está `rumboVoz`, que adapta los comandos de voz de cada idioma.

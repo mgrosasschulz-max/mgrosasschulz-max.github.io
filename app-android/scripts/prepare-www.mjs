@@ -12,7 +12,7 @@ const www = join(app, 'www');
 rmSync(www, { recursive: true, force: true });
 mkdirSync(www, { recursive: true });
 
-for (const f of ['privacidad.html', 'manifest.webmanifest', 'munin-192.png', 'munin-512.png', 'munin-maskable-512.png']) {
+for (const f of ['i18n.js', 'privacidad.html', 'manifest.webmanifest', 'munin-192.png', 'munin-512.png', 'munin-maskable-512.png']) {
   cpSync(join(root, f), join(www, f));
 }
 cpSync(join(app, 'native.js'), join(www, 'native.js'));

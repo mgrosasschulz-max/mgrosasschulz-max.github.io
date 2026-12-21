@@ -29,6 +29,21 @@ public class RumboWidget extends AppWidgetProvider {
 
     static int pending = 0;
 
+    /** Lo último que mandó la app: items, idioma (loc), formato de fecha (md) y textos (tx). */
+    static JSONObject datos(Context ctx) {
+        try {
+            return new JSONObject(ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(KEY, "{}"));
+        } catch (Exception e) {
+            return new JSONObject();
+        }
+    }
+
+    /** Texto en el idioma elegido en la app, o en español si la app todavía no lo mandó. */
+    static String texto(JSONObject o, String k, String es) {
+        JSONObject tx = o.optJSONObject("tx");
+        return tx == null ? es : tx.optString(k, es);
+    }
+
     /** Lee lo que mandó la app y arma la lista: hoy (sin lo terminado) y los próximos días. */
     static List<Row> rows(Context ctx) {
         List<Row> out = new ArrayList<>();
@@ -37,7 +52,9 @@ public class RumboWidget extends AppWidgetProvider {
         String hora = new SimpleDateFormat("HH:mm", Locale.US).format(now);
         int pend = 0;
         try {
-            JSONObject o = new JSONObject(ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(KEY, "{}"));
+            JSONObject o = datos(ctx);
+            String todo = texto(o, "dia", "Todo el día"), esHoy = texto(o, "hoy", "Hoy");
+            boolean mesDia = o.optBoolean("md");
             JSONArray it = o.optJSONArray("items");
             if (it != null) {
                 for (int i = 0; i < it.length(); i++) {
@@ -48,7 +65,7 @@ public class RumboWidget extends AppWidgetProvider {
                     if (d.equals(hoy) && !ev && !done) pend++;
                     if (done) continue;
                     if (d.equals(hoy) && ev && !h.isEmpty() && (he.isEmpty() ? h : he).compareTo(hora) < 0) continue;
-                    String when = d.equals(hoy) ? (h.isEmpty() ? (ev ? "Todo el día" : "Hoy") : h) : (d.substring(8) + "/" + d.substring(5, 7) + (h.isEmpty() ? "" : " " + h));
+                    String when = d.equals(hoy) ? (h.isEmpty() ? (ev ? todo : esHoy) : h) : ((mesDia ? d.substring(5, 7) + "/" + d.substring(8) : d.substring(8) + "/" + d.substring(5, 7)) + (h.isEmpty() ? "" : " " + h));
                     out.add(new Row(when, (ev ? "◷ " : "○ ") + x.optString("t")));
                 }
             }
@@ -65,9 +82,11 @@ public class RumboWidget extends AppWidgetProvider {
     static void draw(Context ctx, AppWidgetManager mgr, int id) {
         RemoteViews v = new RemoteViews(ctx.getPackageName(), R.layout.rumbo_widget);
         Date now = new Date();
-        v.setTextViewText(R.id.w_dia, new SimpleDateFormat("EEE d", new Locale("es", "AR")).format(now));
+        JSONObject o = datos(ctx);
+        v.setTextViewText(R.id.w_dia, new SimpleDateFormat("EEE d", Locale.forLanguageTag(o.optString("loc", "es-AR"))).format(now));
         rows(ctx);
-        v.setTextViewText(R.id.w_pend, pending == 0 ? "al día" : pending + (pending == 1 ? " pendiente" : " pendientes"));
+        v.setTextViewText(R.id.w_pend, pending == 0 ? texto(o, "ok", "al día") : pending + " " + (pending == 1 ? texto(o, "p1", "pendiente") : texto(o, "pn", "pendientes")));
+        v.setTextViewText(R.id.w_vacio, texto(o, "no", "Nada pendiente. ¡Todo al día!"));
 
         Intent svc = new Intent(ctx, RumboWidgetService.class);
         svc.putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id);

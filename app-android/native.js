@@ -9,6 +9,8 @@
       r.readAsDataURL(blob);
     });
   }
+  // Textos en el idioma elegido: tr y RUMBO_VOZ los define index.html, que carga después que este archivo.
+  function tx(t) { return window.tr ? window.tr.apply(null, arguments) : t; }
   var tPersist = 0;
   function hoy() { var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
   async function copiaDelDia(json) {
@@ -23,7 +25,7 @@
   function idDe(k) { var h = 0; for (var i = 0; i < k.length; i++) { h = (h * 31 + k.charCodeAt(i)) | 0; } return (Math.abs(h) % 2000000000) + 1; }
   async function canal() {
     if (canalListo) return; var ln = P().LocalNotifications;
-    try { await ln.createChannel({ id: 'agenda', name: 'Agenda', description: 'Avisos de tareas y eventos', importance: 4, visibility: 1, vibration: true }); } catch (e) {}
+    try { await ln.createChannel({ id: 'agenda', name: tx('Agenda'), description: tx('Avisos de tareas y eventos'), importance: 4, visibility: 1, vibration: true }); } catch (e) {}
     canalListo = true;
   }
   async function permisoAvisos(pedir) {
@@ -68,7 +70,7 @@
       var fs = P().Filesystem, sh = P().Share;
       if (!fs || !sh) throw new Error('sin plugins');
       var w = await fs.writeFile({ path: name, data: await b64(blob), directory: 'CACHE' });
-      await sh.share({ title: name, files: [w.uri], dialogTitle: 'Guardar ' + name });
+      await sh.share({ title: name, files: [w.uri], dialogTitle: tx('Guardar {0}', name) });
     },
     // Dictado por voz con el reconocedor de Android (el de la WebView no funciona dentro del APK).
     canListen: function () { return !!P().SpeechRecognition; },
@@ -81,7 +83,7 @@
       var p = await sr.checkPermissions();
       if (!p || p.speechRecognition !== 'granted') { p = await sr.requestPermissions(); }
       if (!p || p.speechRecognition !== 'granted') throw new Error('sin permiso');
-      var r = await sr.start({ language: 'es-AR', maxResults: 1, popup: true, partialResults: false, prompt: 'Te escucho' });
+      var r = await sr.start({ language: window.RUMBO_VOZ || 'es-AR', maxResults: 1, popup: true, partialResults: false, prompt: tx('Te escucho') });
       return (r && r.matches && r.matches[0]) || '';
     },
     stopListen: function () { var sr = P().SpeechRecognition; if (sr) sr.stop().catch(function () {}); },
@@ -119,7 +121,7 @@
       var ln = P().LocalNotifications; if (!ln) return false;
       if (!(await permisoAvisos(true))) return false;
       await canal();
-      await ln.schedule({ notifications: [{ id: 2147000000, title: 'Rumbo', body: 'Así te van a llegar los avisos de tus tareas y eventos.', channelId: 'agenda', smallIcon: 'ic_stat_rumbo', schedule: { at: new Date(Date.now() + 5000), allowWhileIdle: true } }] });
+      await ln.schedule({ notifications: [{ id: 2147000000, title: 'Rumbo', body: tx('Así te van a llegar los avisos de tus tareas y eventos.'), channelId: 'agenda', smallIcon: 'ic_stat_rumbo', schedule: { at: new Date(Date.now() + 5000), allowWhileIdle: true } }] });
       return true;
     },
     // Movimientos del banco leídos de las notificaciones del teléfono.
@@ -143,7 +145,7 @@
     bioVerify: async function (why) {
       var b = P().NativeBiometric;
       if (!b) throw new Error('sin biometría');
-      await b.verifyIdentity({ title: 'Rumbo', subtitle: why || 'Desbloquear', negativeButtonText: 'Usar PIN' });
+      await b.verifyIdentity({ title: 'Rumbo', subtitle: why || tx('Desbloquear'), negativeButtonText: tx('Usar PIN') });
     }
   };
 })();
