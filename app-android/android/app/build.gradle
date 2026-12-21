@@ -30,13 +30,13 @@ android {
     // No sirve para Play Store; esa llave va aparte y nunca en el repo.
     signingConfigs {
         // Llave de subida a Play Store. El archivo está cifrado; la contraseña va en el secreto
-        // RUMBO_UPLOAD_PASSWORD de GitHub y nunca en el repo.
+        // RUMBO_UPLOAD_PASSWORD de GitHub y nunca en el repo. trim(): al pegarla puede colarse un renglón.
         release {
             storeFile file("rumbo-upload.p12")
             storeType "pkcs12"
-            storePassword System.getenv("RUMBO_UPLOAD_PASSWORD") ?: ""
+            storePassword (System.getenv("RUMBO_UPLOAD_PASSWORD") ?: "").trim()
             keyAlias "rumbo-upload"
-            keyPassword System.getenv("RUMBO_UPLOAD_PASSWORD") ?: ""
+            keyPassword (System.getenv("RUMBO_UPLOAD_PASSWORD") ?: "").trim()
         }
         debug {
             storeFile file("debug-prueba.keystore")

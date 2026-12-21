@@ -103,6 +103,18 @@ jobs:
           distribution: temurin
           java-version: 21
 
+      # Avisa enseguida si la contraseña no abre la llave, sin mostrarla.
+      - name: Probar la contraseña de la llave
+        if: steps.llave.outputs.ok == '1'
+        run: |
+          RAW="$RUMBO_UPLOAD_PASSWORD"
+          export PW="$(printf '%s' "$RAW" | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//' | sed -e '/^$/d')"
+          echo "::add-mask::$PW"
+          if [ "$PW" != "$RAW" ]; then echo "::notice::El secreto tiene espacios o renglones de más; se ignoran."; fi
+          if ! keytool -list -keystore android/app/rumbo-upload.p12 -alias rumbo-upload -storepass:env PW >/dev/null 2>&1; then
+            echo "::error::La contraseña de RUMBO_UPLOAD_PASSWORD no abre la llave de subida."; exit 1
+          fi
+
       - name: Compilar paquete firmado
         if: steps.llave.outputs.ok == '1'
         run: |
