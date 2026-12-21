@@ -31,12 +31,13 @@ android {
     signingConfigs {
         // Llave de subida a Play Store. El archivo está cifrado; la contraseña va en el secreto
         // RUMBO_UPLOAD_PASSWORD de GitHub y nunca en el repo. trim(): al pegarla puede colarse un renglón.
+        def claveSubida = (System.getenv("RUMBO_UPLOAD_PASSWORD") ?: "").trim()
         release {
             storeFile file("rumbo-upload.p12")
             storeType "pkcs12"
-            storePassword (System.getenv("RUMBO_UPLOAD_PASSWORD") ?: "").trim()
+            storePassword claveSubida
             keyAlias "rumbo-upload"
-            keyPassword (System.getenv("RUMBO_UPLOAD_PASSWORD") ?: "").trim()
+            keyPassword claveSubida
         }
         debug {
             storeFile file("debug-prueba.keystore")
