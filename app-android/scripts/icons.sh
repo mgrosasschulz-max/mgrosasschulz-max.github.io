@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
 # Genera los íconos y la pantalla de inicio de Android a partir de munin-maskable-512.png.
+# Los originales vectoriales están en app-android/iconos/.
 # Requiere ImageMagick (convert). Correr desde app-android/: bash scripts/icons.sh
 set -euo pipefail
 SRC=../munin-maskable-512.png
-BG='#14161a'
+BG='#000000'
 RES=android/app/src/main/res
 declare -A L=([mdpi]=48 [hdpi]=72 [xhdpi]=96 [xxhdpi]=144 [xxxhdpi]=192)
 declare -A F=([mdpi]=108 [hdpi]=162 [xhdpi]=216 [xxhdpi]=324 [xxxhdpi]=432)
