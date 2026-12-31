@@ -351,7 +351,7 @@ nav{padding-left:calc(6px + env(safe-area-inset-left,0px));padding-right:calc(6p
 <div class="wrap"><div class="top"><div><h1 id="ttl"></h1><p class="sub" id="sub"></p></div><div id="act"></div></div><main id="app"></main></div>
 <nav id="nav"></nav>
 <script>window.RUMBO_WEB=1</script>
-<script src="i18n.js?v=45"></script>
+<script src="i18n.js?v=46"></script>
 <script>
 // Idiomas. El español es el texto original: tr('texto') busca la traducción en i18n.js y, si falta, deja el español.
 // {0}, {1}… son los datos que se completan. El idioma se elige la primera vez que se abre la app y en Ajustes > Idioma.
@@ -598,7 +598,7 @@ async function fxLoad(force){if(!force&&(!fxAuto()||(S.fx&&S.fx.src==='auto'&&S.
       if(r&&r[base]){if(!n.ofi)n.ofi=r[base];falta.forEach(c=>{if(r[c])n[c.toLowerCase()]=+(r[base]/r[c]).toPrecision(6)})}}
     if(S.pais!==pais)return false;if(!n.ofi&&!n.blue)return false;
     const o=S.fx&&(S.fx.pais===pais||(!S.fx.pais&&pais==='AR'))?S.fx:{};['ofi','blue',...otras.map(c=>c.toLowerCase())].forEach(k=>{if(!n[k]&&o[k])n[k]=o[k]});S.fx=n;save();
-    const ae=document.activeElement;if(!(ae&&/INPUT|TEXTAREA|SELECT/.test(ae.tagName)))render();return true}finally{window.__fxBusy=0}}
+    const ae=document.activeElement;if(!(ae&&/INPUT|TEXTAREA|SELECT/.test(ae.tagName))){if(force)render();else bgRender()}return true}finally{window.__fxBusy=0}}
 // Cambia el país: la moneda principal pasa a ser la del país. Las cuentas vacías de la moneda anterior se pasan a la nueva;
 // las que tienen saldo o movimientos quedan en su moneda y se convierten con la cotización.
 function paisCambiar(c,mon){const vieja=BASE;S.pais=c;if(c==='XX')S.mon=mon||S.mon||'USD';paisAplicar();
@@ -665,22 +665,41 @@ async function bioGo(k){
   render()}
 const bioBtn=m=>bioOn()?`<button type="button" class="chip" data-a="bio" data-m="${m}">${tr('Usar huella')}</button>`:'';
 const OCR_MES={ene:1,feb:2,mar:3,abr:4,may:5,jun:6,jul:7,ago:8,sep:9,set:9,oct:10,nov:11,dic:12};
-const OCR_CAT=[[/supermercado|carrefour|coto|d[ií]a\b|jumbo|disco|vea|changomas|chango m[aá]s|walmart|la an[oó]nima|toledo/i,tr('supermercado')],[/farmacia|farmacity|droguer/i,tr('farmacia')],[/ypf|shell|axion|puma|nafta|combustible|estaci[oó]n de servicio/i,tr('nafta')],[/edenor|edesur|epec|edelap|luz\b|energ[ií]a/i,tr('luz')],[/metrogas|naturgy|camuzzi|ecogas|\bgas\b/i,tr('gas')],[/aysa|absa|aguas/i,tr('agua')],[/personal|movistar|claro|telecentro|fibertel|flow|internet|celular/i,tr('internet y celular')],[/rappi|pedidos ?ya|restaurant|restor[aá]n|parrilla|pizzer|caf[eé]|bar\b|mc ?donald|burger/i,tr('comida')],[/sube|uber|cabify|didi|taxi|peaje|estacionamiento/i,tr('transporte')],[/netflix|spotify|disney|hbo|max\b|youtube|prime video|paramount/i,tr('suscripciones')],[/alquiler|expensas/i,tr('vivienda')],[/sueldo|haberes|salario|n[oó]mina/i,tr('sueldo')]];
-const OCR_ENT=[[/mercado ?pago/i,'Mercado Pago'],[/ual[aá]/i,'Ualá'],[/brubank/i,'Brubank'],[/naranja ?x/i,'Naranja X'],[/bbva|franc[eé]s/i,'BBVA'],[/galicia/i,'Galicia'],[/santander/i,'Santander'],[/macro/i,'Macro'],[/naci[oó]n|bna\b/i,'Banco Nación'],[/provincia|cuenta dni/i,'Banco Provincia'],[/icbc/i,'ICBC'],[/hsbc/i,'HSBC'],[/credicoop/i,'Credicoop'],[/patagonia/i,'Patagonia'],[/supervielle/i,'Supervielle'],[/lemon/i,'Lemon'],[/binance/i,'Binance'],[/prex/i,'Prex'],[/modo\b/i,'MODO']];
-function ocrNum(s){s=s.replace(/\s/g,'');if(/,\d{1,2}$/.test(s))s=s.replace(/\./g,'').replace(',','.');else if(/\.\d{1,2}$/.test(s)&&(s.match(/\./g)||[]).length===1&&!/,/.test(s)){}else s=s.replace(/[.,]/g,'');return +s||0}
-function ocrParse(txt){const T=String(txt||''),L=T.split(/\r?\n/).map(x=>x.trim()).filter(Boolean),r={};
-  const amts=[];const re=/(US\$|U\$S|USD|\$)\s?(\d{1,3}(?:[.\s]\d{3})+(?:,\d{1,2})?|\d+(?:,\d{1,2})?)/g;
-  L.forEach((l,i)=>{let m;re.lastIndex=0;while((m=re.exec(l))){const v=ocrNum(m[2]);if(v>0)amts.push({v,usd:m[1]!=='$',key:/\btotal\b|monto|importe|pagaste|transferiste|enviaste|recibiste|cobraste|pago de|abonaste/i.test(l+' '+(L[i-1]||''))})}});
-  const k=amts.filter(a=>a.key);const pick=(k.length?k:amts).sort((a,b)=>b.v-a.v)[0];if(pick){r.a=pick.v;r.usd=pick.usd}
-  let m=/(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2,4})/.exec(T);
-  if(m){let y=+m[3];if(y<100)y+=2000;r.d=y+'-'+String(+m[2]).padStart(2,'0')+'-'+String(+m[1]).padStart(2,'0')}
-  else if((m=/(\d{1,2})\s*(?:de\s+)?(ene|feb|mar|abr|may|jun|jul|ago|sep|set|oct|nov|dic)[a-z]*\.?\s*(?:de\s+)?(\d{4})?/i.exec(T))){const y=m[3]?+m[3]:+today.slice(0,4);r.d=y+'-'+String(OCR_MES[m[2].toLowerCase()]).padStart(2,'0')+'-'+String(+m[1]).padStart(2,'0')}
-  if(r.d&&(!/^\d{4}-\d\d-\d\d$/.test(r.d)||isNaN(new Date(r.d))||r.d>HB.add(today,1)))delete r.d;
-  r.k=/recibiste|te (?:transfiri|envi|pag)|ingres[oó]|acreditaci[oó]n|cobraste|dep[oó]sito recibido|te lleg/i.test(T)?'in':'out';
+const OCR_CAT=[[/supermercado|carrefour|\bcoto\b|tiendas? d[ií]a|d[ií]a online|\bdia argentina|\bjumbo\b|\bdisco\b|\bvea\b(?! (?:el|la|los|las|m[aá]s|su))|changomas|chango m[aá]s|walmart|la an[oó]nima|toledo/i,tr('supermercado')],[/farmacia|farmacity|droguer/i,tr('farmacia')],[/ypf|shell|axion|puma|nafta|combustible|estaci[oó]n de servicio/i,tr('nafta')],[/edenor|edesur|\bepec\b|edelap|\bluz\b|energ[ií]a/i,tr('luz')],[/metrogas|naturgy|camuzzi|ecogas|\bgas\b/i,tr('gas')],[/\baysa\b|\babsa\b|\baguas (?:argentinas|bonaerenses|cordobesas|santafesinas)/i,tr('agua')],[/telecom\b|personal (?:flow|fibra)|mi personal|movistar|\bclaro\b|telecentro|fibertel|\bflow\b|\binternet\b|telefon[ií]a/i,tr('internet y celular')],[/rappi|pedidos ?ya|restaurant|restor[aá]n|parrilla|pizzer|\bcaf[eé]|\bbar\b|mc ?donald|burger/i,tr('comida')],[/\bsube\b|\buber\b|cabify|\bdidi\b|\btaxi\b|peaje|estacionamiento/i,tr('transporte')],[/netflix|spotify|disney|\bhbo\b|\bmax\b|youtube|prime video|paramount/i,tr('suscripciones')],[/alquiler|expensas/i,tr('vivienda')],[/sueldo|haberes|salario|n[oó]mina/i,tr('sueldo')]];
+const OCR_ENT=[[/mercado ?pago/i,'Mercado Pago'],[/(?<![\p{L}])ual[aá](?![\p{L}])/iu,'Ualá'],[/brubank/i,'Brubank'],[/naranja ?x/i,'Naranja X'],[/bbva|banco franc[eé]s/i,'BBVA'],[/\bgalicia\b/i,'Galicia'],[/\bsantander\b/i,'Santander'],[/\bmacro\b/i,'Macro'],[/banco (?:de la )?naci[oó]n|\bbna\b/i,'Banco Nación'],[/banco (?:de la )?provincia|bapro|cuenta dni/i,'Banco Provincia'],[/icbc/i,'ICBC'],[/hsbc/i,'HSBC'],[/credicoop/i,'Credicoop'],[/patagonia/i,'Patagonia'],[/supervielle/i,'Supervielle'],[/lemon/i,'Lemon'],[/binance/i,'Binance'],[/prex/i,'Prex'],[/\bMODO\b(?! DE)/,'MODO']];
+// Monto escrito de cualquier forma: 1.234,56 · 1,234.56 · 1234.5 · 1.234
+function ocrNum(s){s=s.replace(/\s/g,'');const p=s.lastIndexOf('.'),c=s.lastIndexOf(','),u=Math.max(p,c);if(u<0)return +s||0;
+  const dec=s.length-u-1,solo=(s.match(/[.,]/g)||[]).length===1;
+  if(dec===3&&(solo||p<0||c<0))return +s.replace(/[.,]/g,'')||0;
+  return +(s.slice(0,u).replace(/[.,]/g,'')+'.'+s.slice(u+1))||0}
+const OCR_N='\\d{1,3}(?:[.,\\s\\u202f\\u00a0]\\d{3})+(?:[.,]\\d{1,2})?(?!\\d)|\\d+(?:[.,]\\d{1,2})?(?![\\d])';
+const OCR_TOT=/\btotale?\b|total a pagar|\bmontant\b/i,OCR_NOTOT=/sub ?-?total|total (?:de )?(?:iva|impuestos?|descuentos?|ahorros?|bonific|art[ií]culos|items|unidades)/i,
+  OCR_NO=/efectivo|vuelto|\bcambio\b|entregad|su pago|descuento|ahorr|bonific|\bsaldo\b|disponible|l[ií]mite|\biva\b|i\.v\.a|impuesto|percepci|cuotas?\b|\bcash\b|\bchange\b|troco|dinheiro|contanti|\bresto\b|\bdesconto\b|esp[eè]ces|rendu/i,
+  OCR_SI=/monto|importe|pagaste|transferiste|enviaste|recibiste|cobraste|pago de|abonaste|te (?:transfiri|envi|pag|deposit)|\bvalor\b|\bamount\b|you (?:paid|sent|received)|importo|hai (?:pagato|inviato|ricevuto)|vous avez/i;
+const OCR_IN=/recibiste|cobraste|te lleg[oó]|te (?:transfiri[oó]|envi[oó]|pag[oó]|deposit[oó])(?![\p{L}])|transferencia (?:inmediata )?(?:recibida|acreditada)|dep[oó]sito recibido|dinero recibido|you received|voc[eê] recebeu|(?:pix|transfer[eê]ncia) recebid|hai ricevuto|vous avez re[cç]u/iu,
+  OCR_OUT=/pagaste|transferiste|enviaste|abonaste|compraste|realizaste|\btotal\b|\bticket\b|\bfactura\b|transferencia (?:realizada|enviada)|debitad|\bcompra\b|consumo/i,OCR_IN2=/(?<![\p{L}])ingres(?:[oó]|aron)(?![\p{L}])|acreditad|acreditaci[oó]n/iu;
+// txt: el texto por renglones. crudo: el texto tal como lo devuelve el lector (si no es el mismo), para los nombres.
+function ocrParse(txt,crudo){const T=String(txt||''),R=String(crudo||T),lin=x=>x.split(/\r?\n/).map(y=>y.trim()).filter(Boolean),L=lin(T),r={};
+  // Montos: gana el renglón del total; después «monto», «pagaste»…; el efectivo entregado, el vuelto o los descuentos van al final.
+  const amts=[],re=new RegExp('(US\\$|U\\$S|USD|R\\$|AR\\$|ARS|EUR|€|£|\\$)\\s?('+OCR_N+')|('+OCR_N+')\\s?(€|EUR\\b)','g'),rn=new RegExp('(?<![\\d.,/%-])(\\d{1,3}(?:[.,]\\d{3})+(?:[.,]\\d{2})?|\\d+[.,]\\d{2})(?![\\d.,/%-])','g');
+  const nivel=l=>OCR_TOT.test(l)&&!OCR_NOTOT.test(l)?3:OCR_NO.test(l)||OCR_NOTOT.test(l)?0:OCR_SI.test(l)?2:1;
+  L.forEach((l,i)=>{const rot=/\p{L}{3,}/u.test(l.replace(re,'').replace(/USD|ARS|EUR/g,''));let n=nivel(l);if(!rot&&i&&/\p{L}{3,}/u.test(L[i-1]))n=nivel(L[i-1]);
+    let m,hay=false;re.lastIndex=0;while((m=re.exec(l))){const v=ocrNum(m[2]||m[3]);if(v>0){hay=true;amts.push({v,usd:/^U/.test(m[1]||''),n})}}
+    if(!hay&&n>=2){rn.lastIndex=0;while((m=rn.exec(l))){const v=ocrNum(m[1]);if(v>0)amts.push({v,usd:false,n:n-.5})}}});
+  const pick=amts.sort((a,b)=>b.n-a.n||b.v-a.v)[0];if(pick){r.a=pick.v;r.usd=pick.usd}
+  // Fechas: la primera que sirva, sin contar vencimientos ni el inicio de actividades del comercio.
+  const p2=n=>String(n).padStart(2,'0'),fs=[],mdy=typeof S!=='undefined'&&S.pais==='US';
+  const fe=(y,mo,d,l)=>{y=+y;if(y<100)y+=2000;const s=y+'-'+p2(+mo)+'-'+p2(+d),t=new Date(s+'T12:00');if(+mo<1||+mo>12||isNaN(t)||t.getDate()!==+d||s>HB.add(today,1))return;fs.push({s,x:/inicio|vto|venc|nacim|v[aá]lid/i.test(l)||s<HB.add(today,-730)?1:0})};
+  L.forEach(l=>{let m;if((m=/(?<!\d)(\d{4})[\/\-.](\d{1,2})[\/\-.](\d{1,2})(?!\d)/.exec(l)))return fe(m[1],m[2],m[3],l);
+    if((m=/(?<!\d)(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4}|\d{2})(?!\d)/.exec(l))){const usa=(mdy&&+m[1]<=12)||+m[2]>12;return usa?fe(m[3],m[1],m[2],l):fe(m[3],m[2],m[1],l)}
+    if((m=/(?<!\d)(\d{1,2})\s*(?:de\s+)?(ene|feb|mar|abr|may|jun|jul|ago|sep|set|oct|nov|dic)[a-z]*\.?\s*(?:de(?:l)?\s+)?(\d{4})?/i.exec(l)))fe(m[3]||today.slice(0,4),OCR_MES[m[2].toLowerCase()],m[1],l)});
+  const fx=fs.sort((a,b)=>a.x-b.x)[0];if(fx)r.d=fx.s;
+  const K=T.replace(/ingresos?\s+brutos|ing\.?\s*brutos/gi,' ');
+  r.k=OCR_IN.test(K)?'in':OCR_OUT.test(K)?'out':OCR_IN2.test(K)?'in':'out';
   for(const [rx,v] of OCR_ENT)if(rx.test(T)){r.e=v;break}
   for(const [rx,v] of OCR_CAT)if(rx.test(T)){r.c=v;break}
-  if(!r.c){const lab=r.k==='in'?/^(de|desde|origen|te envi[oó]|te transfiri[oó]|remitente)\b:?\s*(.*)$/i:/^(para|a|destinatario|destino|comercio|pagaste a|transferiste a|enviaste a|beneficiario)\b:?\s*(.*)$/i;
-    for(let i=0;i<L.length;i++){const q=lab.exec(L[i]);if(q){const v=(q[2]||L[i+1]||'').replace(/[^\p{L}\p{N} .&'-]/gu,'').trim();if(v&&!/\d{5,}/.test(v)){r.c=v.slice(0,30);break}}}}
+  if(!r.c){const lab=r.k==='in'?/^(de|desde|origen|te envi[oó]|te transfiri[oó]|remitente)(?![\p{L}]):?\s*(.*)$/iu:/^(para|a|destinatario|destino|comercio|pagaste a|transferiste a|enviaste a|beneficiario)(?![\p{L}]):?\s*(.*)$/iu,C=lin(R);
+    for(let i=0;i<C.length;i++){const q=lab.exec(C[i]);if(q){const v=(q[2]||C[i+1]||'').replace(/[^\p{L}\p{N} .&'-]/gu,'').trim();if(v&&!/\d{5,}/.test(v)){r.c=v.slice(0,30);break}}}}
   return r}
 // APK: movimientos detectados en las notificaciones de apps de bancos y billeteras.
 const BQ_APP=[[/bbva|franc[eé]s/i,'BBVA'],[/mercado ?pago/i,'Mercado Pago'],[/galicia/i,'Galicia'],[/santander/i,'Santander'],[/naci[oó]n|bna/i,'Banco Nación'],[/provincia|cuenta dni/i,'Banco Provincia'],[/macro/i,'Macro'],[/ual[aá]/i,'Ualá'],[/brubank/i,'Brubank'],[/naranja/i,'Naranja X'],[/icbc/i,'ICBC'],[/hsbc/i,'HSBC'],[/supervielle/i,'Supervielle'],[/credicoop/i,'Credicoop'],[/patagonia/i,'Patagonia'],[/modo/i,'MODO'],[/lemon/i,'Lemon'],[/prex/i,'Prex'],[/personal ?pay/i,'Personal Pay']];
@@ -695,7 +714,7 @@ function bqParse(o){const txt=(o.ti||'')+'\n'+(o.tx||''),r=ocrParse(txt),promo=/
 function bqDup(r){return S.tx.some(x=>Math.abs(x.a-r.a)<0.01&&x.d===r.d&&(!r.e||!x.e||x.e===r.e))}
 async function bqLoad(){if(!(window.MuninNative&&MuninNative.canBanco&&MuninNative.canBanco()))return;try{const o=await MuninNative.bancoPend(),old=JSON.stringify((U.bq||[]).map(x=>x.id));
   U.bqOn=!!o.on;U.bq=(o.items||[]).map(x=>({...x,r:bqParse(x)})).filter(x=>x.r.a>0).sort((a,b)=>b.at-a.at);const ign=(o.items||[]).filter(x=>!(bqParse(x).a>0)).map(x=>x.id);if(ign.length)MuninNative.bancoClear(ign);
-  if(old!==JSON.stringify(U.bq.map(x=>x.id))||U.v==='cfg')render()}catch(e){}}
+  if(old!==JSON.stringify(U.bq.map(x=>x.id))||U.v==='cfg')bgRender()}catch(e){}}
 function bqHtml(){const L=U.bq||[];if(!L.length)return '';
   return `<div class="panel" style="margin:0 0 14px"><h2>${tr('Detectados en avisos del banco ({0})',L.length)}</h2>${L.slice(0,8).map(x=>{const r=x.r,dup=bqDup(r);return `<div class="row" style="flex-wrap:wrap;gap:6px;align-items:center"><span class="t" style="flex:1 1 60%"><b class="${r.k==='in'?'pos':'neg'}">${r.k==='in'?'+':'-'}${money(r.a,r.usd?'USD':BASE)}</b> ${esc(r.c||'')}<br><small>${esc(r.e||x.app||'')} · ${fD(r.d)} ${r.hr}${dup?` · <b>${tr('¿ya cargado?')}</b>`:''}</small></span><button class="chip" data-a="bqc" data-id="${esc(x.id)}">${tr('Cargar')}</button><button class="x" data-a="bqx" data-id="${esc(x.id)}" aria-label="${tr('Descartar')}">×</button></div>`}).join('')}${L.length>1?`<div class="dots" style="margin-top:8px"><button class="chip" data-a="bqt">${tr('Descartar todos')}</button></div>`:''}</div>`}
 // APK: eventos de los calendarios del teléfono (Google Calendar incluido), solo lectura.
@@ -705,14 +724,16 @@ async function calLoad(){if(!(window.MuninNative&&MuninNative.canCal&&MuninNativ
   const from=new Date(HB.add(today,-31)+'T00:00').getTime(),to=new Date(HB.add(today,62)+'T00:00').getTime(),L=await MuninNative.calEventos(from,to),p2=n=>String(n).padStart(2,'0');
   const ymd=(d,u)=>u?d.getUTCFullYear()+'-'+p2(d.getUTCMonth()+1)+'-'+p2(d.getUTCDate()):d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate()),hm=d=>p2(d.getHours())+':'+p2(d.getMinutes());
   const old=JSON.stringify(EXT);EXT=L.map(e=>{const a=new Date(e.s),b=new Date(e.e),o={id:'x'+e.id,t:e.t||tr('(sin título)'),d:ymd(a,e.ad),ev:1,ext:1,cal:e.cal||tr('Teléfono'),lu:e.lu||'',rm:-1,done:false};if(!e.ad){o.h=hm(a);const eb=ymd(b,false);o.he=eb===o.d?hm(b):'23:59';if(o.he<=o.h)delete o.he}return o});
-  if(old!==JSON.stringify(EXT)){render();natSync()}}catch(e){}}
+  if(old!==JSON.stringify(EXT)){bgRender();natSync()}}catch(e){}}
 async function ocrImage(fl){const st=document.getElementById('ocr-st'),f=document.querySelector('form[data-f="tx"]');if(!f)return;
-  const say=t=>{if(st){st.hidden=false;st.textContent=t}};
-  try{const dt=new DataTransfer();dt.items.add(fl);f.elements.im.files=dt.files}catch(e){}
-  if(!(window.MuninNative&&MuninNative.canOcr&&MuninNative.canOcr())){say(tr('La lectura automática del comprobante funciona en la app del celular. La imagen quedó adjunta como comprobante: completa los datos a mano.'));return}
+  const say=t=>{if(st){st.hidden=false;st.textContent=t}},im=f.elements.im;
   say(tr('Leyendo el comprobante…'));
-  try{const b64=await new Promise((ok,ko)=>{const im=new Image(),u=URL.createObjectURL(fl);im.onload=()=>{const k=Math.min(1,2000/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',.9).split(',')[1])};im.onerror=ko;im.src=u});
-    const txt=await MuninNative.ocr(b64),r=ocrParse(txt);ocrFill(f,r);
+  let jpg;try{jpg=await imgJpg(fl,2000,.9)}catch(e){im.value='';say(tr('No se pudo abrir esta imagen. Prueba con otra foto o con una captura de pantalla.'));return}
+  // Se adjunta la versión ya convertida: así también quedan las fotos HEIC.
+  try{const dt=new DataTransfer();dt.items.add(new File([jpg],'comprobante.jpg',{type:'image/jpeg'}));im.files=dt.files}catch(e){}
+  if(!(window.MuninNative&&MuninNative.canOcr&&MuninNative.canOcr())){say(tr('La lectura automática del comprobante funciona en la app del celular. La imagen quedó adjunta como comprobante: completa los datos a mano.'));return}
+  try{const b64=await new Promise((ok,ko)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]);r.onerror=ko;r.readAsDataURL(jpg)});
+    const o=await MuninNative.ocr(b64),r=ocrParse(o.filas,o.texto);if(!f.isConnected)return;ocrFill(f,r);
     say(r.a?tr('Listo: revisa los datos que completé antes de agregar.'):tr('No encontré el monto en la imagen. La dejé adjunta: completa los datos a mano.'))}
   catch(e){say(tr('No se pudo leer la imagen. Quedó adjunta como comprobante: completa los datos a mano.'))}}
 // Nuevo movimiento: la entidad filtra la lista de cuentas de origen.
@@ -720,7 +741,9 @@ function entFilter(f){const sel=f.elements.ac;if(!sel)return;const v=(f.elements
   sel.innerHTML=use.map(a=>`<option value="${a.id}">${esc(a.n)}${a.e?' · '+esc(a.e):''} (${a.c})</option>`).join('');if(use.some(a=>a.id===cur))sel.value=cur}
 document.addEventListener('input',e=>{const el=e.target;if(el&&el.dataset&&el.dataset.entf!==undefined&&el.form)entFilter(el.form)});
 function ocrFill(f,r){if(r.k&&f.elements.k.value!=='tf'){f.elements.k.value=r.k}
-  if(r.a)f.elements.a.value=r.a;if(r.d)f.elements.d.value=r.d;if(r.c&&!f.elements.c.value)f.elements.c.value=r.c;if(r.e&&!f.elements.e.value){f.elements.e.value=r.e;entFilter(f)}
+  if(r.a)f.elements.a.value=r.a;if(r.d)f.elements.d.value=r.d;
+  // Con una segunda foto se cambia lo que completó la primera, pero no lo que escribió la persona.
+  const pon=(n,v)=>{const el=f.elements[n];if(el.value&&el.value!==el.dataset.o)return;el.value=v||'';el.dataset.o=v||''};pon('c',r.c);if(r.e||f.elements.e.dataset.o){pon('e',r.e);entFilter(f)}
   if(r.e||r.usd){const want=S.acc.filter(liq).find(a=>(!r.e||(a.e||'').toLowerCase()===r.e.toLowerCase()||a.n.toLowerCase().includes(r.e.toLowerCase()))&&(!r.usd||a.c==='USD'));if(want)f.elements.ac.value=want.id}}
 async function pinHash(pin,salt){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(salt+':'+pin));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
 async function tryPin(pin){
@@ -749,11 +772,21 @@ function lockHtml(){if(bioOn()&&!U.bauto){U.bauto=true;setTimeout(()=>bioGo('u')
 function secHtml(){const set=pinSet(),m=U.sp,pi=(n,ph)=>`<input type="password" name="${n}" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="${ph}" required aria-label="${ph}">`;
  const f=m?`<div class="scrim" data-a="sx"></div><div class="panel float" role="dialog" aria-modal="true" aria-label="PIN"><button class="x cl" data-a="sx" aria-label="${tr('Cerrar')}">×</button><h2>${m==='new'?tr('Crear PIN'):m==='chg'?tr('Cambiar PIN'):tr('Quitar PIN')}</h2><form class="add" data-f="pn">${m!=='new'?pi('o',tr('PIN actual')):''}${m!=='del'?pi('a',tr('Nuevo PIN (4 a 8 números)'))+pi('b',tr('Repite el PIN')):''}<button class="main">${m==='del'?tr('Quitar'):tr('Guardar')}</button><button type="button" class="chip" data-a="sx">${tr('Cancelar')}</button></form>${U.pm?`<div class="empty" style="padding:6px 0 0">${esc(U.pm)}</div>`:''}</div>`:'';
  return `<h2>${tr('Seguridad')}</h2><div class="empty" style="padding:0 0 8px">${set?tr('PIN activo: protege Finanzas, el patrimonio de Hoy, los movimientos del Calendario y el respaldo. Se bloquea tras {0} minutos sin usar la app, también si la dejas en segundo plano.',lockMs()/60000):tr('Protege Finanzas y el patrimonio con un PIN. Se guarda solo en este dispositivo.')}${U.pm&&!m?' '+esc(U.pm):''}</div>${f}<div class="dots" style="gap:8px">${set?`<button class="chip" data-a="sp" data-m="chg">${tr('Cambiar PIN')}</button><button class="chip" data-a="sp" data-m="del">${tr('Quitar PIN')}</button>${locked()?'':`<button class="chip" data-a="pk">${tr('Bloquear ahora')}</button>`}`:`<button class="chip" data-a="sp" data-m="new">${tr('Crear PIN')}</button>`}</div>${set?`<div class="dots" style="gap:8px;margin-top:10px"><small style="align-self:center">${tr('Bloqueo automático:')}</small>${[5,10,15].map(n=>`<button class="chip${lockMs()===n*60000?' on':''}" data-a="lm" data-m="${n}">${n} min</button>`).join('')}</div>`:''}${bioCan()?(set?`<div class="dots" style="gap:8px;margin-top:10px"><small style="align-self:center">${tr('Desbloquear con huella:')}</small><button class="chip${bioOn()?' on':''}" data-a="bt" aria-pressed="${bioOn()}">${bioOn()?tr('Activada'):tr('Activar')}</button></div>`:`<div class="empty" style="padding:8px 0 0">${tr('Creá un PIN para poder desbloquear también con tu huella.')}</div>`):''}`}
-document.addEventListener('keydown',e=>{if(PICK)return;if(e.key==='Escape'&&U.qm){U.qm=false;render();return}if(e.key==='Escape'&&U.as&&U.as.open){U.as.open=false}if(e.key==='Escape'&&(U.tour!==null&&U.tour!==undefined)){U.tour=null;tourDone();render();return}if(e.key==='Escape'&&(U.nc||U.nm||U.nf||U.nk||U.gn||U.hn||U.rn||U.on||U.ed||U.sp||U.pp||U.wp)){U.gn=false;U.wp=false;U.nc=U.nm=U.nf=U.nk=false;U.hn=null;U.rn=U.on=false;U.ed=null;U.sp=null;U.pp=false;render()}});
+document.addEventListener('keydown',e=>{if(PICK)return;if(e.key==='Escape'&&U.qm){U.qm=false;render();return}if(e.key==='Escape'&&U.as&&U.as.open){U.as.open=false;U.as.listening=false;asCorta()}if(e.key==='Escape'&&(U.tour!==null&&U.tour!==undefined)){U.tour=null;tourDone();render();return}if(e.key==='Escape'&&(U.nc||U.nm||U.nf||U.nk||U.gn||U.hn||U.rn||U.on||U.ed||U.sp||U.pp||U.wp)){U.gn=false;U.wp=false;U.nc=U.nm=U.nf=U.nk=false;U.hn=null;U.rn=U.on=false;U.ed=null;U.sp=null;U.pp=false;render()}});
 document.addEventListener('scroll',e=>{if(e.target&&e.target.classList&&e.target.classList.contains('gw'))U.gsx=e.target.scrollLeft},true);
-function dayChk(){if(iso(new Date())!==today)location.reload()}
+// Redibujar borra lo que haya en los formularios. Lo que se redibuja solo (al volver a la app, al llegar cotizaciones…) pasa por
+// bgRender, que espera si hay un formulario abierto, algo a medio escribir o se está eligiendo un archivo o sacando una foto.
+document.addEventListener('click',e=>{U.pick=!!(e.target.matches&&e.target.matches('input[type=file]'))},true);
+document.addEventListener('change',e=>{if(e.target.type==='file')U.pick=false},true);
+document.addEventListener('cancel',e=>{if(e.target.type==='file')U.pick=false},true);
+document.addEventListener('input',e=>{if(e.target.id==='astext'&&U.as)U.as.text=e.target.value});
+function enUso(){if(U.pick||document.querySelector('.panel.float form,#astext'))return true;
+  const cambio=x=>x.type==='file'?x.files.length>0:x.type==='checkbox'||x.type==='radio'?x.checked!==x.defaultChecked:x.tagName==='SELECT'?x.selectedIndex!==Math.max(0,[...x.options].findIndex(o=>o.defaultSelected)):x.tagName==='INPUT'||x.tagName==='TEXTAREA'?x.type!=='hidden'&&x.value!==x.defaultValue:false;
+  return [...document.querySelectorAll('#app form')].some(f=>[...f.elements].some(cambio))}
+function bgRender(){if(!enUso())render()}
+function dayChk(){if(iso(new Date())!==today&&!enUso())location.reload()}
 setInterval(dayChk,60000);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden){dayChk();if(locked())lockNow();runRec();render()}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){dayChk();const venc=U.unl&&locked();if(locked())lockNow();runRec();if(venc)render();else bgRender()}});
 const KC_DEF={ing:[{n:'',a:''}],eg:[{n:'',a:''}],p:{g:50,ah:30,in:20}};
 function kc(){if(!S.calc)S.calc=JSON.parse(JSON.stringify(KC_DEF));const c=S.calc;c.ing=c.ing||[];c.eg=c.eg||[];c.p=c.p||{g:50,ah:30,in:20};return c}
 const KC_P=[['g',tr('Libre para gastar')],['ah',tr('Ahorro')],['in',tr('Inversión')]];
@@ -937,12 +970,15 @@ const IMG={db:null,open(){return this.db||(this.db=new Promise((res,rej)=>{try{c
   run(m,fn){return this.open().then(db=>new Promise((res,rej)=>{const t=db.transaction('f',m),r=fn(t.objectStore('f'));t.oncomplete=()=>res(r&&r.result);t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error)}))},
   put(id,b){return this.run('readwrite',s=>s.put(b,id))},get(id){return this.run('readonly',s=>s.get(id))},
   del(id){return this.run('readwrite',s=>s.delete(id)).catch(()=>{})},clear(){return this.run('readwrite',s=>s.clear()).catch(()=>{})},keys(){return this.run('readonly',s=>s.getAllKeys())}};
-function imgShrink(file){return new Promise((res,rej)=>{const u=URL.createObjectURL(file),im=new Image();
-  im.onload=()=>{try{const M=1280,k=Math.min(1,M/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.width*k));c.height=Math.max(1,Math.round(im.height*k));
-    const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>b?res(b):rej(new Error('blob')),'image/jpeg',.72)}catch(e){rej(e)}};
-  im.onerror=()=>{URL.revokeObjectURL(u);rej(new Error('img'))};im.src=u})}
-function imgAttach(id,file){if(!file||!file.size)return;if(!/^image\//.test(file.type)){toast(tr('El comprobante debe ser una imagen.'));return}
-  imgShrink(file).then(b=>IMG.put(id,b)).then(()=>{const t=S.tx.find(x=>x.id===id);if(t){t.im=1;save();render();toast(tr('Comprobante guardado.'))}}).catch(()=>toast(tr('No se pudo guardar el comprobante en este dispositivo.')))}
+function imgLoad(b){return new Promise((res,rej)=>{const u=URL.createObjectURL(b),im=new Image();im.onload=()=>{URL.revokeObjectURL(u);res(im)};im.onerror=()=>{URL.revokeObjectURL(u);rej(new Error('img'))};im.src=u})}
+// Achica una imagen y la pasa a JPEG. Si el navegador no la puede abrir (HEIC), primero la convierte Android.
+async function imgJpg(file,M,q){let im;try{im=await imgLoad(file)}catch(e){if(!(window.MuninNative&&MuninNative.jpeg))throw e;im=await imgLoad(await MuninNative.jpeg(file))}
+  const k=Math.min(1,M/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.width*k));c.height=Math.max(1,Math.round(im.height*k));
+  const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);
+  return new Promise((res,rej)=>c.toBlob(b=>b?res(b):rej(new Error('blob')),'image/jpeg',q))}
+const imgShrink=file=>imgJpg(file,1280,.72);
+function imgAttach(id,file){if(!file||!file.size)return;if(file.type&&!/^image\//.test(file.type)){toast(tr('El comprobante debe ser una imagen.'));return}
+  imgShrink(file).then(b=>IMG.put(id,b)).then(()=>{const t=S.tx.find(x=>x.id===id);if(t){t.im=1;save();bgRender();toast(tr('Comprobante guardado.'))}}).catch(()=>toast(tr('No se pudo guardar el comprobante en este dispositivo.'))).then(()=>{if(window.MuninNative&&MuninNative.limpiarFotos&&!U.nm&&!U.ed)MuninNative.limpiarFotos()})}
 function imgGC(){IMG.keys().then(ks=>(ks||[]).forEach(k=>{if(!S.tx.some(x=>x.id===k))IMG.del(k)})).catch(()=>{})}
 function ivClose(){if(U.iv)try{URL.revokeObjectURL(U.iv.url)}catch(e){}U.iv=null;U.cf=null}
 function ivHtml(){const v=U.iv;if(!v)return '';const t=S.tx.find(x=>x.id===v.id)||{};
@@ -1280,17 +1316,25 @@ const AS={rec:null},MIC='<svg viewBox="0 0 24 24" width="24" height="24" fill="n
 const nz=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 const NW={cero:0,dos:2,tres:3,cuatro:4,cinco:5,seis:6,siete:7,ocho:8,nueve:9,diez:10,once:11,doce:12,trece:13,catorce:14,quince:15,dieciseis:16,diecisiete:17,dieciocho:18,diecinueve:19,veinte:20,veintiuno:21,veintidos:22,veintitres:23,veinticuatro:24,veinticinco:25,veintiseis:26,veintisiete:27,veintiocho:28,veintinueve:29,treinta:30,cuarenta:40,cincuenta:50,sesenta:60,setenta:70,ochenta:80,noventa:90,cien:100,ciento:100,doscientos:200,trescientos:300,cuatrocientos:400,quinientos:500,seiscientos:600,setecientos:700,ochocientos:800,novecientos:900};
 const pn=s=>s.includes('.')&&s.includes(',')?+s.replace(/\./g,'').replace(',','.'):s.includes('.')?(/^\d{1,3}(\.\d{3})+$/.test(s)?+s.replace(/\./g,''):+s):+s.replace(',','.');
+// Busca el monto de la orden: «5.000», «5 mil», «2 mil 500», «15 lucas», «un millón y medio», «treinta y cinco mil»…
+// Si hay varios números («2 pizzas por 5000»), toma el mayor.
+const NESC=w=>w==='mil'||w==='k'||/^lucas?$/.test(w)?1e3:/^(?:millon(?:es)?|palos?)$/.test(w)?1e6:0;
 function asNum(t){
-  const m=/(\d+(?:[.,]\d+)*)\s*(k\b|mil\b|millon(?:es)?\b)?/.exec(t);
-  if(m){let v=pn(m[1]);const u=m[2];if(u)v*=u[0]==='m'&&u!=='mil'?1e6:1000;return{v,i:m.index,j:m.index+m[0].length}}
-  let off=0,st=-1,en=0,tot=0,cur=0,f=false;
-  for(const w of t.split(' ')){const a=off;off+=w.length+1;
-    if(w in NW){if(st<0)st=a;cur+=NW[w];f=true;en=a+w.length}
-    else if(f&&w==='y')continue;
-    else if(w==='mil'){if(st<0)st=a;cur=cur||1;tot+=cur*1000;cur=0;f=true;en=a+w.length}
-    else if(/^millon(es)?$/.test(w)){if(st<0)st=a;cur=cur||1;tot+=cur*1e6;cur=0;f=true;en=a+w.length}
-    else if(f)break}
-  return f?{v:tot+cur,i:st,j:en}:null}
+  const Q=[...t.matchAll(/\d+(?:[.,]\d+)*|[a-z]+/g)].map(m=>({w:m[0],i:m.index,j:m.index+m[0].length,d:/^\d/.test(m[0])})),un=w=>/^(?:un|uno|una)$/.test(w);
+  const val=w=>/^\d{1,3}(,\d{3})+(\.\d+)?$/.test(w)?+w.replace(/,/g,''):pn(w);
+  const leer=s=>{let n=s,tot=0,cur=null,esc=0,dig=false,ok=false,fin=0;
+    for(;n<Q.length;n++){const q=Q[n],w=q.w,sg=(Q[n+1]||{}).w||'';if(n>s&&/[.,]/.test(t.slice(Q[n-1].j,q.i)))break;
+      if(q.d){if(cur!==null)break;const v=val(w);if(ok&&!(esc===1e3?/^\d{3}$/.test(w):esc===1e6&&v<1e6&&(NESC(sg)===1e3||v>=1e5)))break;cur=v;dig=true;ok=true;fin=q.j;continue}
+      const e=NESC(w);
+      if(e){if(/^k$|^luca|^palo/.test(w)&&cur===null)break;if(cur===null){if(!ok)tot=e;else if(e>esc)tot*=e;else break}else{if(esc&&e>=esc)break;tot+=cur*e}cur=null;esc=e;dig=false;ok=true;fin=q.j;continue}
+      if(Object.prototype.hasOwnProperty.call(NW,w)){if(dig)break;if(ok&&cur===null&&typeof Q[s].w==='string'&&Q[s].d&&NW[w]<100)break;cur=(cur||0)+NW[w];ok=true;fin=q.j;continue}
+      if(w==='y'&&ok){if(/^medi[oa]$/.test(sg)&&cur===null&&esc){tot+=esc/2;fin=Q[n+1].j;break}if(cur!==null&&!dig&&(sg in NW||un(sg)))continue;break}
+      if(un(w)){if(cur!==null&&!dig&&Q[n-1].w==='y'){cur++;fin=q.j;continue}if(!ok&&NESC(sg)){cur=1;continue}break}
+      if(/^medi[oa]$/.test(w)&&!ok&&NESC(sg)===1e6){cur=.5;continue}
+      break}
+    return ok?{v:tot+(cur||0),i:Q[s].i,j:fin,n}:null};
+  let mejor=null;for(let s=0;s<Q.length;){const r=leer(s);if(r){if(!mejor||r.v>mejor.v)mejor=r;s=Math.max(s+1,r.n)}else s++}
+  return mejor&&{v:mejor.v,i:mejor.i,j:mejor.j}}
 function asAccs(t){const L=[];S.acc.forEach(a=>[a.n,a.e].filter(Boolean).forEach(x=>{const k=nz(x).trim();if(k.length<3)return;const i=(' '+t+' ').indexOf(' '+k+' ');if(i>=0)L.push({a,i,k})}));return L.sort((x,y)=>x.i-y.i)}
 const cap=x=>x.charAt(0).toUpperCase()+x.slice(1);
 const MESN={enero:0,febrero:1,marzo:2,abril:3,mayo:4,junio:5,julio:6,agosto:7,septiembre:8,setiembre:8,octubre:9,noviembre:10,diciembre:11};
@@ -1338,12 +1382,14 @@ function asParse(text){
   if(/\b(que tengo|que hay|mostra\w*|abri\w*)\b/.test(n0)&&!/\b(tarea|reunion|recordame)\b/.test(n0)){
     const d=asDay(n0)||today,L=tview(d).sort((x,y)=>tkey(x).localeCompare(tkey(y))).map(x=>(x.h||x.p?(x.h||tr(x.p))+' · ':'')+x.t);
     return{t:'q',date:d,txt:tr('Agenda de {0}: {1}.',fdate(d),L.length?L.join('; '):tr('no hay nada cargado'))}}
-  if(/\b(tarea|recordame|recordar|anota\w*|agend\w*|reunion|turno|cita|evento)\b/.test(n0)){
+  // «Anotá un gasto de 5 mil» es un movimiento, no una tarea.
+  const cargaMov=num&&/\b(anot\w*|agreg\w*|carg\w*|registr\w*|sum\w*)\s+(un |el |una |la )?(gasto|egreso|pago|compra|ingreso|cobro)\b/.test(n0);
+  if(!cargaMov&&/\b(tarea|recordame|recordar|acordate|acordarme|tengo que|hay que|anota\w*|agend\w*|reunion|turno|cita|evento)\b/.test(n0)){
     const fr=/\b(a la|por la|en la|de la)\s+manana\b|\btemprano\b/.test(n0)?'Mañana':/\b(a la|por la|en la|de la)\s+tarde\b/.test(n0)?'Tarde':/\b(a la|por la|en la|de la)\s+noche\b/.test(n0)?'Noche':'';
-    let h='';const mh=/\ba las (\d{1,2}|[a-z]+)(?:[:.](\d{2}))?(?:\s*(?:hs|horas|h)\b)?(?:\s+de la (manana|tarde|noche))?/.exec(n0);
-    if(mh){let hh=/^\d+$/.test(mh[1])?+mh[1]:NW[mh[1]];if(hh!==undefined&&hh<=24){if(/tarde|noche/.test(mh[3]||'')&&hh<12)hh+=12;h=String(hh).padStart(2,'0')+':'+String(mh[2]?+mh[2]:0).padStart(2,'0')}}
+    let h='';const mh=/\ba la(?:s (\d{1,2}|[a-z]+)| (una)\b)(?:[:.](\d{2}))?(?:\s*(?:hs|horas|h)\b)?(?:\s+(y media|y cuarto|menos cuarto|y diez|y veinte)\b)?(?:\s+de la (manana|tarde|noche))?/.exec(n0);
+    if(mh){let hh=mh[2]?1:/^\d+$/.test(mh[1])?+mh[1]:NW[mh[1]],mi=mh[3]?+mh[3]:{'y media':30,'y cuarto':15,'menos cuarto':45,'y diez':10,'y veinte':20}[mh[4]]||0;if(hh!==undefined&&hh<=24){if(/tarde|noche/.test(mh[5]||'')&&hh<12)hh+=12;if(mh[4]==='menos cuarto')hh=(hh+23)%24;h=String(hh).padStart(2,'0')+':'+String(mi).padStart(2,'0')}}
     const nf=n0.replace(/\b(a la|por la|en la|de la)\s+(manana|tarde|noche)\b/g,' ').replace(/\btemprano\b/g,' '),date=asDay(nf)||today;
-    const RM=[/\b(agrega\w*|anota\w*|agenda\w*|recordame|recordar|tarea|nueva|nuevo)\b/g,/\b(a la|por la|en la|de la)\s+(manana|tarde|noche)\b/g,/\btemprano\b/g,/\ba las [a-z0-9]+(?:[:.]\d{2})?\s*(?:hs|h|horas)?(?:\s+de la (?:manana|tarde|noche))?/g,/\b(el\s+)?(dia\s+)?\d{1,2}\s+de\s+[a-z]+\b/g,/\b(el\s+)?dia\s+\d{1,2}\b/g,/\bel\s+\d{1,2}\b/g,/\b\d{1,2}[\/-]\d{1,2}\b/g,/\bpasado manana\b/g,/\bmanana\b/g,/\bhoy\b/g,/\b(el\s+)?(lunes|martes|miercoles|jueves|viernes|sabado|domingo)\b/g];
+    const RM=[/\b(agrega\w*|anota\w*|agenda\w*|recordame|recordar|acordate|acordarme|tengo que|hay que|tarea|nueva|nuevo)\b/g,/\b(a la|por la|en la|de la)\s+(manana|tarde|noche)\b/g,/\btemprano\b/g,/\ba la(?:s [a-z0-9]+| una\b)(?:[:.]\d{2})?(?:\s*(?:hs|horas|h)\b)?(?:\s+(?:y media|y cuarto|menos cuarto|y diez|y veinte)\b)?(?:\s+de la (?:manana|tarde|noche))?/g,/\b(el\s+)?(dia\s+)?\d{1,2}\s+de\s+[a-z]+\b/g,/\b(el\s+)?dia\s+\d{1,2}\b/g,/\bel\s+\d{1,2}\b/g,/\b\d{1,2}[\/-]\d{1,2}\b/g,/\bpasado manana\b/g,/\bmanana\b/g,/\bhoy\b/g,/\b(el\s+)?(lunes|martes|miercoles|jueves|viernes|sabado|domingo)\b/g];
     const cut=new Array(text.length).fill(false);RM.forEach(re=>{let m;while((m=re.exec(n0)))for(let i=m.index;i<m.index+m[0].length;i++)cut[i]=true});
     let ti=text.split('').filter((_,i)=>!cut[i]).join('').replace(/\s+/g,' ').replace(/^\s*(para|que|de|el|la)\s+/i,'').replace(/\s+(para|que|de|el|la|a|por|en)\s*$/i,'').trim();
     ti=cap(ti||(/\breunion\b/.test(n0)?tr('Reunión'):/\bturno\b/.test(n0)?tr('Turno'):/\bcita\b/.test(n0)?tr('Cita'):tr('Tarea')));
@@ -1353,13 +1399,14 @@ function asParse(text){
     const h=hs[0],neg=/\b(no hice|no cumpli|no complete|recai|fume)\b/.test(t),part=/parcial|medias|un poco/.test(t);
     const st=h.t==='n'?(/\b(recai|fume|no evit\w*)\b/.test(t)?'no':'done'):neg?'no':part?'part':'done';
     return{t:'hab',h,st,date,txt:`${tr('Hábito «{0}»:',h.n)} ${st==='done'?(h.t==='n'?tr('lo evité'):tr('hecho')):st==='part'?tr('parcial'):(h.t==='n'?tr('recaída'):tr('no realizado'))}${dd?' ('+fD(date)+')':''}`}}
-  const isIn=/\b(ingres\w*|cobr\w*|recib\w*|deposit\w*|sueldo|me pagaron|entr(o|aron))\b/.test(t),isOut=/\b(gast\w*|pagu\w*|compr\w*|abon\w*|egres\w*)\b/.test(t);
+  const isIn=/\b(ingres\w*|cobr\w*|recib\w*|deposit\w*|sueldo|me pagaron|entr(o|aron))\b/.test(t),isOut=/\b(gast\w*|pagu\w*|compr\w*|abon\w*|egres\w*|puse|cargue|me salio|me costo)\b/.test(t)||(cargaMov&&!isIn);
   if(num&&(isIn||isOut)){
     const kind=isIn&&!(isOut&&!/me pagaron|me deposit/.test(t))?'in':'out';
     let rest=t.slice(num.j).replace(/^\s*(pesos|dolares|dolar|usd|lucas?)\b/,'');
     const stop='(?=\\s+(?:con|desde|usando|en la cuenta|en el|en la|del|de la|hoy|ayer|anteayer)\\b|$)';
     let m=new RegExp('^\\s*(?:en|de|por|para)\\s+(?:(?:el|la|los|las|un|una|mi|mis)\\s+)?(.+?)'+stop).exec(rest),c=m?m[1]:'';
     if(!c){const b=t.slice(0,num.i),m2=/(?:gast\w*|pagu\w*|compr\w*|abon\w*|cobr\w*|recib\w*)\s+(?:un|una|el|la|los|las)?\s*(.+?)\s*(?:por|a|en|de)?\s*$/.exec(b);c=m2?m2[1]:''}
+    if(!c){const m3=new RegExp('^\\s+(?!(?:con|desde|usando|en|de|del|hoy|ayer|anteayer|y)\\b)([a-z].*?)'+stop).exec(rest);c=m3?m3[1]:''}
     if(c&&acs.some(x=>x.k.includes(c)||c.includes(x.k)))c='';
     c=c.replace(/\b(pesos|dolares)\b/g,'').trim();
     const known=[...CATS,...S.tx.map(x=>x.c)].find(x=>nz(x).trim()===c),cat=known||cap(c||tr('Otros'));
@@ -1382,8 +1429,8 @@ function asExec(c,acId){
   if(c.t==='buy'){a.q+=c.q;a.inv+=c.q*c.p;(a.ops=a.ops||[]).push({d:today,k:'b',q:c.q,p:c.p});setPx(a,c.p,today);const tid=mv('out',c.q,c.p);return{m:tr('Compra registrada{0}.',tid?` ${tr('y debitada de')} ${c.dest.n}`:''),u:()=>{rs();if(tid)S.tx=S.tx.filter(x=>x.id!==tid)}}}
   if(c.t==='sell'){const q=Math.min(c.q,a.q),cost=a.q?a.inv*q/a.q:0;a.real=(a.real||0)+q*c.p-cost;a.inv=Math.max(0,a.inv-cost);a.q-=q;if(a.q<1e-9){a.q=0;a.inv=0}(a.ops=a.ops||[]).push({d:today,k:'s',q,p:c.p});setPx(a,c.p,today);const tid=mv('in',q,c.p);return{m:tid?tr('Venta registrada y acreditada en {0}.',c.dest.n):tr('Venta registrada (sin acreditar en una cuenta).'),u:()=>{rs();if(tid)S.tx=S.tx.filter(x=>x.id!==tid)}}}
   return null}
-// Lo dictado va al cuadro de texto (asRun lee de ahí) y se interpreta.
-function asHeard(t){const el=document.getElementById('astext');if(el)el.value=t;U.as.text=t;asRun()}
+// Lo dictado va al cuadro de texto (asRun lee de ahí) y se interpreta. Si ya había algo y lo nuevo no es una orden completa, se suma.
+function asHeard(t,base){const el=document.getElementById('astext');base=(base||'').trim();if(base){const c=asParse(t);if(!c||c.t==='err')t=base+' '+t}if(el)el.value=t;U.as.text=t;asRun()}
 function asRun(){const A=U.as,el=document.getElementById('astext');if(el)A.text=el.value;A.cmd=asParse(A.text);A.done='';A.msg=A.cmd?'':tr('Escribe o di un comando.')}
 function asConfirm(){const A=U.as,c=A.cmd;if(!c||c.t==='err'||c.t==='ans')return;
   if(c.fin&&locked()){A.msg=tr('Desbloquea con tu PIN para ejecutar comandos de dinero.');return}
@@ -1392,6 +1439,7 @@ function asConfirm(){const A=U.as,c=A.cmd;if(!c||c.t==='err'||c.t==='ans')return
   A.done=r.m;A.undo=r.u;A.cmd=null;A.text='';A.msg=''}
 function asDicErr(e){const A=U.as,c=e&&e.code;if(c==='stopped'||c==='dismissed')return;
   A.msg=c==='not_granted'?tr('El micrófono no está permitido para esta página. Actívalo en el menú Permisos del artefacto o escribe el comando.'):c==='rate_limited'?tr('Demasiados intentos seguidos. Espera unos segundos.'):tr('No se pudo usar el dictado. Escribe el comando.');render()}
+function asCorta(){try{AS.rec&&AS.rec.abort()}catch(x){}if(window.MuninNative&&MuninNative.cancelListen)MuninNative.cancelListen()}
 function asListen(){const A=U.as,SR=window.SpeechRecognition||window.webkitSpeechRecognition;
   if(AS.dic){const d=AS.dic;
     if(A.listening){d.stop().catch(()=>{});return}
@@ -1399,14 +1447,17 @@ function asListen(){const A=U.as,SR=window.SpeechRecognition||window.webkitSpeec
     d.start({language:LANG}).catch(e=>{if(e&&e.code==='unavailable')return d.start().catch(asDicErr);asDicErr(e)});
     return}
   if(window.MuninNative&&MuninNative.canListen&&MuninNative.canListen()){
-    if(A.listening){MuninNative.stopListen();A.listening=false;return}
-    A.listening=true;A.msg='';A.done='';
-    MuninNative.listen().then(t=>{A.listening=false;if(t){asHeard(t)}else A.msg=tr('No te escuché. Prueba de nuevo o escribe el comando.');render()})
-      .catch(e=>{A.listening=false;const m=String(e&&e.message||e||'');A.msg=/permiso/.test(m)?tr('Rumbo necesita permiso para usar el micrófono. Actívalo en Ajustes de Android > Apps > Rumbo > Permisos.'):/disponible|reconocimiento/.test(m)?tr('Este teléfono no tiene el reconocimiento de voz de Google activo. Escribe el comando.'):/cancel|No match|did not/i.test(m)?tr('No te escuché. Prueba de nuevo o escribe el comando.'):tr('No se pudo escuchar. Escribe el comando.');render()});
+    if(A.listening){MuninNative.stopListen();return}
+    const el0=document.getElementById('astext'),base=((el0?el0.value:A.text)||'').trim();A.text=base;A.listening=true;A.msg='';A.done='';A.cmd=null;
+    MuninNative.listen(p=>{const el=document.getElementById('astext');if(el&&A.listening)el.value=(base+' '+p).trim()})
+      .then(t=>{A.listening=false;if(A.open)asHeard(t,base);render()})
+      .catch(e=>{A.listening=false;A.msg=({cancel:'',permiso:tr('Rumbo necesita permiso para usar el micrófono. Actívalo en Ajustes de Android > Apps > Rumbo > Permisos.'),nodisp:tr('Este teléfono no tiene el reconocimiento de voz de Google activo. Escribe el comando.'),nada:tr('No te escuché. Prueba de nuevo o escribe el comando.'),
+        red:tr('El dictado necesita internet y no hay buena conexión. Prueba de nuevo o escribe el comando.'),audio:tr('No se pudo abrir el micrófono. Puede que lo esté usando otra app: ciérrala y prueba de nuevo.'),ocupado:tr('El dictado está ocupado. Espera unos segundos y prueba de nuevo.'),
+        google:tr('El servicio de voz del teléfono no tiene permiso para usar el micrófono. Actívalo en Ajustes de Android > Apps > Google > Permisos.')})[e&&e.code];if(A.msg===undefined)A.msg=tr('No se pudo escuchar. Escribe el comando.');render()});
     return}
   if(!SR){A.msg=tr('Este navegador no permite dictar por voz. Escribe el comando.');return}
   try{AS.rec=new SR();AS.rec.lang=DL;AS.rec.interimResults=false;
-    AS.rec.onresult=e=>{A.listening=false;asHeard(e.results[0][0].transcript);render()};
+    const el0=document.getElementById('astext'),base=((el0?el0.value:A.text)||'').trim();A.text=base;AS.rec.onresult=e=>{A.listening=false;asHeard(e.results[0][0].transcript,base);render()};
     AS.rec.onerror=e=>{A.listening=false;A.msg=(e.error==='not-allowed'||e.error==='service-not-allowed')?tr('El micrófono está bloqueado en este navegador. Escribe el comando.'):tr('No se pudo escuchar ({0}).',e.error);render()};
     AS.rec.onend=()=>{if(A.listening){A.listening=false;render()}};
     AS.rec.start();A.listening=true;A.msg='';A.done=''}catch(x){A.msg=tr('No se pudo iniciar el micrófono. Escribe el comando.')}}
@@ -1533,7 +1584,7 @@ document.addEventListener('click',e=>{
   else if(a==='fxr'){fxLoad(true).then(ok=>toast(ok?tr('Cotizaciones actualizadas.'):tr('No se pudieron actualizar las cotizaciones. Revisa la conexión.')));return}
   else if(a==='cl'){U.bqSel=null;U.gn=false;U.dw=false;U.nc=U.nm=U.nf=U.nk=false;U.hn=null;U.rn=U.on=false;U.ed=null}
   else if(a==='zo'){U.as=U.as||{};Object.assign(U.as,{open:true,cmd:null,done:'',msg:''})}
-  else if(a==='zc'){if(U.as){U.as.open=false;U.as.listening=false;try{AS.rec&&AS.rec.abort()}catch(x){}}}
+  else if(a==='zc'){if(U.as){U.as.open=false;U.as.listening=false;asCorta()}}
   else if(a==='zh')asListen();
   else if(a==='zi')asRun();
   else if(a==='zy')asConfirm();
@@ -1657,6 +1708,7 @@ natSync();document.addEventListener('visibilitychange',()=>{if(document.hidden)n
 if(window.MuninNative&&MuninNative.restore){
   if(S_HAD)MuninNative.persist(S);
   else window.__rest=MuninNative.restore().then(j=>{if(!j)return;const o=JSON.parse(j);if(!o||!['tasks','habits','tx','acc'].every(q=>Array.isArray(o[q])))return;if(!(o.tasks.length||o.habits.length||o.tx.length||o.acc.length))return;S=Object.assign({tasks:[],habits:[],tx:[],acc:[]},o);mig();save();render();toast(tr('Recuperé tus datos guardados en el teléfono.'))}).catch(()=>{})}
+if(window.MuninNative&&MuninNative.limpiarFotos)MuninNative.limpiarFotos();
 if(window.MuninNative&&MuninNative.bioAvail)MuninNative.bioAvail().then(v=>{U.bav=!!v;render()}).catch(()=>{});
 </script>
 <script>if('serviceWorker' in navigator&&location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
