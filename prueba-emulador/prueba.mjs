@@ -12,6 +12,7 @@ const tocar = async re => { const n = ui().find(n => re.test(n.id) || re.test(n.
 let ws, n = 0, esp = {};
 async function conectar() {
   for (let i = 0; i < 30; i++) {
+    if (!/\tdevice/.test(sh('adb devices'))) { log('emulador caido', sh('ps aux | grep -c qemu').trim(), sh('free -m; df -h /').trim()); return false }
     const s = (sh('adb shell cat /proc/net/unix').match(/webview_devtools_remote_\d+/g) || []).pop();
     if (s) { sh(`adb forward tcp:9333 localabstract:${s}`);
       try { const l = await (await fetch('http://127.0.0.1:9333/json')).json(), p = l.find(x => /localhost/.test(x.url)); if (p) { ws = new WebSocket(p.webSocketDebuggerUrl); await new Promise((ok, ko) => { ws.onopen = ok; ws.onerror = ko }); ws.onmessage = m => { const d = JSON.parse(m.data); if (esp[d.id]) { esp[d.id](d); delete esp[d.id] } }; return true } } catch (e) {} }
@@ -25,7 +26,7 @@ async function version(v) {
   log(`\n===== VERSION ${v}`);
   sh(`adb uninstall ${PK}`); log('instalar', sh(`adb install apk${v}/Rumbo-debug.apk`, 120000).trim().slice(-200));
   sh(`adb shell pm grant ${PK} android.permission.RECORD_AUDIO`); sh(`adb shell pm grant ${PK} android.permission.POST_NOTIFICATIONS`);
-  sh('adb logcat -c'); sh(`adb shell monkey -p ${PK} -c android.intent.category.LAUNCHER 1`); await wait(9000);
+  log('antes de abrir', sh('adb devices').trim(), sh('adb shell getprop ro.product.cpu.abilist').trim()); sh('adb logcat -c'); sh(`adb shell monkey -p ${PK} -c android.intent.category.LAUNCHER 1`); await wait(9000);
   if (!await conectar()) { log('NO CONECTA', arriba()); foto(v + '-noconecta'); log(sh('adb logcat -d -t 80 AndroidRuntime:E *:S')); return }
   log('plugins', await js('Object.keys(Capacitor.Plugins).join()')); await js(ABRIR);
   await js(`document.addEventListener('visibilitychange',()=>{(window.__vis=window.__vis||[]).push(document.visibilityState)});1`);

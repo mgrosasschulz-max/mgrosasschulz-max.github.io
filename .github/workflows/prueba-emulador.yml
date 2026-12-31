@@ -41,7 +41,10 @@ jobs:
           target: google_apis
           arch: x86_64
           profile: pixel_6
-          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -camera-back virtualscene -noaudio -no-boot-anim
+          cores: 3
+          ram-size: 4096M
+          disk-size: 6G
+          emulator-options: -no-window -gpu swiftshader -no-snapshot -camera-back emulated -camera-front none -noaudio -no-boot-anim
           script: node prueba-emulador/prueba.mjs
       - name: Guardar el resultado en la rama
         if: always()
