@@ -26,6 +26,7 @@
   async function canal() {
     if (canalListo) return; var ln = P().LocalNotifications;
     try { await ln.createChannel({ id: 'agenda', name: tx('Agenda'), description: tx('Avisos de tareas y eventos'), importance: 4, visibility: 1, vibration: true }); } catch (e) {}
+    try { await ln.createChannel({ id: 'habitos', name: tx('Hábitos'), description: tx('Avisos de tus hábitos'), importance: 4, visibility: 1, vibration: true }); } catch (e) {}
     canalListo = true;
   }
   async function permisoAvisos(pedir) {
@@ -190,7 +191,7 @@
           if (!ok || !notifs.length) return;
           await canal();
           await ln.schedule({ notifications: notifs.map(function (x) {
-            return { id: idDe(x.key), title: x.title, body: x.body, channelId: 'agenda', smallIcon: 'ic_stat_rumbo', schedule: { at: new Date(x.at), allowWhileIdle: true } };
+            return { id: idDe(x.key), title: x.title, body: x.body, channelId: x.ch || 'agenda', smallIcon: 'ic_stat_rumbo', schedule: { at: new Date(x.at), allowWhileIdle: true } };
           }) });
         } catch (e) {}
       }, 300);

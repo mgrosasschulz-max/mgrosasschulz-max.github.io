@@ -192,6 +192,23 @@ details.flt summary{cursor:pointer;padding:12px 0;font-weight:500}
  .qmenu::before{content:"";display:block;width:40px;height:4px;border-radius:2px;background:var(--line);margin:0 auto 6px}
  .qmenu button{min-height:54px;font-size:17px;background:var(--surf2);padding:0 16px}
 }
+/* Hábitos: círculo de un toque, racha y festejo */
+.hq{display:flex;align-items:center;gap:4px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.hqb{flex:1;min-width:0;display:flex;align-items:center;gap:12px;min-height:52px;padding:6px 0;background:none;border:0;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.hqc{flex:none;width:30px;height:30px;padding:0;border-radius:50%;border:2px solid var(--hcl,var(--pos));background:none;color:var(--bg);font:inherit;font-size:16px;font-weight:700;line-height:1;display:flex;align-items:center;justify-content:center}
+button.hqc{position:relative;cursor:pointer;margin:8px 8px 8px 0}button.hqc::after{content:"";position:absolute;inset:-9px}
+.hqc.done{background:var(--hcl,var(--pos))}.hqc.part{background:linear-gradient(90deg,var(--hcl,var(--pos)) 50%,transparent 50%);color:transparent}.hqc.no{border-color:var(--neg);color:var(--neg)}
+.hqt{flex:1;min-width:0;overflow-wrap:anywhere}.hqt b{display:block;font-weight:600}.hqt small{color:var(--mut)}
+.hqr{flex:none;font-weight:700;font-size:15px;white-space:nowrap}.hqr small{color:var(--mut);font-weight:500}.hqr.cero{opacity:.45}
+.hqx{flex:1 1 100%;padding:0 0 12px 42px}
+.hq.pop .hqc{animation:hqpop .4s ease-out}.hq.pop .hqr{animation:hqpop .5s ease-out .1s}
+@keyframes hqpop{0%{transform:scale(1)}45%{transform:scale(1.35)}100%{transform:scale(1)}}
+.fiesta{position:fixed;inset:0;z-index:95;pointer-events:none;overflow:hidden;display:flex;align-items:center;justify-content:center;animation:fiout .4s ease-in 2.3s forwards}
+.fiesta div{background:#161616;color:#fff;border:1px solid rgba(255,255,255,.25);border-radius:18px;padding:18px 26px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.6);animation:hqpop .45s ease-out}
+.fiesta b{display:block;font-size:22px}.fiesta span{font-size:14px;color:#ddd}
+.fiesta i{position:absolute;top:-14px;width:9px;height:14px;border-radius:2px;animation:ficae 2.3s cubic-bezier(.3,.6,.7,1) forwards}
+@keyframes ficae{to{transform:translate(var(--dx),105vh) rotate(var(--gi))}}@keyframes fiout{to{opacity:0}}
+@media (prefers-reduced-motion:reduce){.fiesta i{display:none}.fiesta div,.hq.pop .hqc,.hq.pop .hqr{animation:none}}
 @keyframes qup{from{transform:translateY(30px);opacity:0}to{transform:none;opacity:1}}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 /* ---- Orientación: celular vertical y horizontal ---- */
@@ -351,7 +368,7 @@ nav{padding-left:calc(6px + env(safe-area-inset-left,0px));padding-right:calc(6p
 <div class="wrap"><div class="top"><div><h1 id="ttl"></h1><p class="sub" id="sub"></p></div><div id="act"></div></div><main id="app"></main></div>
 <nav id="nav"></nav>
 <script>window.RUMBO_WEB=1</script>
-<script src="i18n.js?v=47"></script>
+<script src="i18n.js?v=48"></script>
 <script>
 // Idiomas. El español es el texto original: tr('texto') busca la traducción en i18n.js y, si falta, deja el español.
 // {0}, {1}… son los datos que se completan. El idioma se elige la primera vez que se abre la app y en Ajustes > Idioma.
@@ -615,7 +632,7 @@ function avCfg(){const rh=resHora(),HS=['no','06:00','06:30','07:00','07:30','08
   const df=`<label class="fl">${tr('Aviso por defecto para tareas y eventos con hora')}<select data-rmdef>${rmOpts(String(rmDef()),false)}</select></label>`;if(!(window.MuninNative&&MuninNative.sync))return df+'<div style="height:10px"></div>';
   return `<label class="fl">${tr('Aviso por defecto para tareas y eventos con hora')}<select data-rmdef>${rmOpts(String(rmDef()),false)}</select></label><label class="fl" style="margin-top:8px">${tr('Resumen diario de la agenda')}<select data-resh>${HS.map(h=>`<option value="${h}"${h===rh?' selected':''}>${h==='no'?tr('Apagado'):`${tr('Cada mañana a las')} ${h}`}</option>`).join('')}</select></label><div style="height:10px"></div>`}
 function avHtml(){const np=typeof Notification!=='undefined'?Notification.permission:'na';
-  if(window.MuninNative&&MuninNative.sync)return `<h2>${tr('Avisos y ayuda')}</h2><div class="empty" style="padding:0 0 8px;text-align:left">${tr('Las tareas y eventos con hora te avisan con una notificación del teléfono, aunque Rumbo esté cerrada. Cada uno usa el aviso por defecto, y puedes cambiarlo al cargarlo o desde su detalle (▾). Las tareas sin hora llegan en el resumen diario. También puedes agregar el widget «Rumbo · Hoy» manteniendo apretada la pantalla de inicio > Widgets.')}</div>${avCfg()}${conHtml()}<div class="dots" style="gap:8px;flex-wrap:wrap"><button class="chip" data-a="np">${tr('Probar un aviso')}</button><button class="chip" data-a="tv">${tr('Ver tutorial')}</button><a class="chip" href="https://mgrosasschulz-max.github.io/privacidad.html" target="_blank" rel="noopener" style="text-decoration:none">${tr('Política de privacidad')}</a></div>`;
+  if(window.MuninNative&&MuninNative.sync)return `<h2>${tr('Avisos y ayuda')}</h2><div class="empty" style="padding:0 0 8px;text-align:left">${tr('Las tareas y eventos con hora te avisan con una notificación del teléfono, aunque Rumbo esté cerrada. Cada uno usa el aviso por defecto, y puedes cambiarlo al cargarlo o desde su detalle (▾). Las tareas sin hora llegan en el resumen diario. Los hábitos avisan si les pones horario y activas «Recordarme a esa hora». También puedes agregar el widget «Rumbo · Hoy» manteniendo apretada la pantalla de inicio > Widgets.')}</div>${avCfg()}${conHtml()}<div class="dots" style="gap:8px;flex-wrap:wrap"><button class="chip" data-a="np">${tr('Probar un aviso')}</button><button class="chip" data-a="tv">${tr('Ver tutorial')}</button><a class="chip" href="https://mgrosasschulz-max.github.io/privacidad.html" target="_blank" rel="noopener" style="text-decoration:none">${tr('Política de privacidad')}</a></div>`;
   return `<h2>${tr('Avisos y ayuda')}</h2><div class="empty" style="padding:0 0 8px">${np==='granted'?tr('Los avisos están activados. Funcionan mientras la app está abierta.'):np==='denied'?tr('Los avisos están bloqueados en este navegador. Actívalos desde la configuración del sitio.'):np==='na'?tr('Este navegador no ofrece avisos del sistema; verás los recordatorios dentro de la app.'):tr('Activa los avisos para recibir recordatorios de tareas y hábitos mientras la app está abierta.')}</div>${avCfg()}<div class="dots" style="gap:8px;flex-wrap:wrap">${np==='default'?`<button class="chip" data-a="hr">${tr('Activar avisos')}</button>`:''}<button class="chip" data-a="tv">${tr('Ver tutorial')}</button>${window.RUMBO_WEB?`<a class="chip" href="privacidad.html" target="_blank" rel="noopener" style="text-decoration:none">${tr('Política de privacidad')}</a>`:''}</div>`}
 // Cambia el idioma. Los textos fijos se arman al cargar, así que se recarga la app.
 function idiomaPoner(v){if(!IDIOMAS[v])return;const otro=v!==LANG,pide=PICK;try{localStorage.setItem('rumbo-idioma',v)}catch(e){}PICK=false;
@@ -942,10 +959,10 @@ const FRASES=[["No es que tengamos poco tiempo, sino que perdemos mucho.", "Sén
 function fraseSem(dd){const d=new Date((dd||today)+'T12:00'),lun=new Date(d);lun.setDate(d.getDate()-((d.getDay()+6)%7));const w=Math.round((Date.UTC(lun.getFullYear(),lun.getMonth(),lun.getDate())-Date.UTC(2024,0,1))/(7*864e5));return FRASES[((w%FRASES.length)+FRASES.length)%FRASES.length].map(x=>tr(x))}
 function vHoy(){
   const list=tview(today,true).sort((a,b)=>a.done-b.done||a.d.localeCompare(b.d)||(b.pr||0)-(a.pr||0)||tkey(a).localeCompare(tkey(b))),tfOk=t=>!U.tf||(U.tf==='!'?t.pr===3:(t.tg||[]).includes(U.tf));
-  const hd=S.habits.filter(h=>HB.sc(h,today)>=1).length,hdu=S.habits.filter(h=>h.fq==='d'||h.fq==='s'?HB.due(h,today):true).length;
+  const dh=hbDia(today);
   const lk=locked(),fx=S.fx||{},falta=S.acc.some(a=>a.c!==BASE&&accBal(a)&&!rate(a.c)),pat=S.acc.reduce((t,a)=>t+accBal(a)*rate(a.c),0),patL=`${tr('patrimonio en')} ${basePl()}`;
-  return `${(()=>{const [ft,fa]=fraseSem();return `<div class="frase"><small>${tr('Frase de la semana')}</small>«${esc(ft)}»<span class="fa">— ${esc(fa)}</span></div>`})()}<div class="stats"><div class="stat" style="flex:1 1 100%">${lk?`<button class="eye" data-a="pl" aria-label="${tr('Desbloquear para ver el monto')}">${LOCK}</button>`:`<button class="eye" data-a="pv" aria-label="${U.ph?tr('Mostrar monto'):tr('Ocultar monto')}" aria-pressed="${!!U.ph}">${U.ph?EYE0:EYE1}</button>`}<b>${lk?'$ ******':falta?'—':U.ph?'$ ******':(pat<0?'-':'')+money(pat)}</b><span>${falta?`${patL} ${tr('(carga las cotizaciones)')}`:patL+(BASE==='USD'?'':` ${tr('(dólar oficial)')}`)}</span></div><button class="stat${U.tp?' on':''}" data-a="gt" aria-pressed="${!!U.tp}" aria-label="${tr('Ver solo las tareas pendientes de hoy')}"><b>${list.filter(t=>!t.done&&!t.ev).length}</b><span>${tr('tareas pendientes')} ${U.tp?`· ${tr('toca para ver todas')}`:'↓'}</span></button><div class="stat"><b>${hd}/${hdu}</b><span>${tr('hábitos hechos')}</span></div></div>${lk&&U.pp?`<div class="scrim" data-a="pl"></div><div class="panel float" role="dialog" aria-modal="true" aria-label="${tr('Desbloquear')}"><button class="x cl" data-a="pl" aria-label="${tr('Cerrar')}">×</button><h2>${tr('Desbloquear')}</h2>${pinForm()}</div>`:''}
-  ${budAlert()}${debtAlert()}${poHtml()}${resHtml()}
+  return `${(()=>{const [ft,fa]=fraseSem();return `<div class="frase"><small>${tr('Frase de la semana')}</small>«${esc(ft)}»<span class="fa">— ${esc(fa)}</span></div>`})()}<div class="stats"><div class="stat" style="flex:1 1 100%">${lk?`<button class="eye" data-a="pl" aria-label="${tr('Desbloquear para ver el monto')}">${LOCK}</button>`:`<button class="eye" data-a="pv" aria-label="${U.ph?tr('Mostrar monto'):tr('Ocultar monto')}" aria-pressed="${!!U.ph}">${U.ph?EYE0:EYE1}</button>`}<b>${lk?'$ ******':falta?'—':U.ph?'$ ******':(pat<0?'-':'')+money(pat)}</b><span>${falta?`${patL} ${tr('(carga las cotizaciones)')}`:patL+(BASE==='USD'?'':` ${tr('(dólar oficial)')}`)}</span></div><button class="stat${U.tp?' on':''}" data-a="gt" aria-pressed="${!!U.tp}" aria-label="${tr('Ver solo las tareas pendientes de hoy')}"><b>${list.filter(t=>!t.done&&!t.ev).length}</b><span>${tr('tareas pendientes')} ${U.tp?`· ${tr('toca para ver todas')}`:'↓'}</span></button><button class="stat" data-a="gh" aria-label="${tr('Ir a los hábitos de hoy')}"><b>${dh.n}/${dh.tot}</b><span>${tr('hábitos hechos')} ↓</span></button></div>${lk&&U.pp?`<div class="scrim" data-a="pl"></div><div class="panel float" role="dialog" aria-modal="true" aria-label="${tr('Desbloquear')}"><button class="x cl" data-a="pl" aria-label="${tr('Cerrar')}">×</button><h2>${tr('Desbloquear')}</h2>${pinForm()}</div>`:''}
+  ${budAlert()}${debtAlert()}${hbHoy(dh)}${poHtml()}${resHtml()}
   <h2 id="tareas">${U.tp?tr('Tareas pendientes de hoy'):tr('Tareas de hoy')}</h2>${tfChips()}<ul>${(U.tp?list.filter(t=>!t.done&&!t.ev):list).filter(tfOk).map(taskRow).join('')||`<li class="empty">${U.tp?tr('No tienes tareas pendientes. ¡Todo al día!'):tr('Nada pendiente. Agrega tu primera tarea.')}</li>`}</ul>${taskForm(today)}`;
 }
 const TL={efectivo:tr('Efectivo'),banco:tr('Banco'),fondo:tr('Fondo de inversión'),cripto:tr('Cripto'),cedear:'CEDEAR'};
@@ -1338,7 +1355,37 @@ const FQN={d:tr('Diaria'),s:tr('Días elegidos'),w:tr('Semanal'),m:tr('Mensual')
 function hbMig(h){if(!h.log){h.log={};(h.days||[]).forEach(d=>h.log[d]={s:'done'});delete h.days}
  h.c=h.c||'';h.t=h.t||'p';h.fq=h.fq||'d';h.wd=h.wd||[];h.q=h.q||1;h.u=h.u||'c';h.g=h.g||1;h.un=h.un||'';h.h=h.h||'';h.r=!!h.r;h.cd=h.cd||Object.keys(h.log).sort()[0]||today}
 function hbVis(f){const fq=f.elements.fq.value,u=f.elements.u.value;f.querySelectorAll('[data-fq]').forEach(el=>el.hidden=!el.dataset.fq.includes(fq));f.querySelectorAll('[data-gu]').forEach(el=>el.hidden=u==='c')}
-function hbNotify(){try{if(typeof Notification==='undefined'||Notification.permission!=='granted')return;const n=new Date(),t=String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0');S.habits.forEach(h=>{if(h.r&&h.h===t&&!(h.log||{})[today]&&HB.nt[h.id]!==today){HB.nt[h.id]=today;notify(h.n)}})}catch(e){}}
+// Lo que cuenta para el día: los que tocan hoy y, de los semanales o mensuales, solo los que ya se hicieron.
+// Si solo hay semanales o mensuales, cuentan los que todavía no llegaron a su cantidad.
+const hbCant=(h,d)=>HB.days(HB.key(h,d)+(h.fq==='m'?'-01':''),d).reduce((s,x)=>s+HB.sc(h,x),0);
+const hbFijo=h=>h.fq==='d'||h.fq==='s';
+function hbDia(d){
+ const L=S.habits.filter(h=>hbFijo(h)?HB.due(h,d):d>=h.cd&&((h.log||{})[d]||hbCant(h,d)<h.q)),fijos=L.some(hbFijo);
+ const C=L.filter(h=>hbFijo(h)||!fijos||HB.sc(h,d)>=1),n=C.filter(h=>HB.sc(h,d)>=1).length;
+ return{L,C,n,tot:C.length,ok:C.length>0&&n===C.length}}
+// Un toque: pasa a hecho; otro toque lo deshace y recupera el valor que había cargado.
+function hbToque(h,d){h.log=h.log||{};const l=h.log[d];
+ if(l&&l.s==='done'){if(l.pv)h.log[d]=l.pv;else delete h.log[d]}
+ else{const x={s:'done'};if(h.u!=='c')x.v=h.g;if(l){const {pv,...o}=l;x.pv=o}h.log[d]=x}}
+// ¿Corresponde el recordatorio de ese día? No, si ya se registró algo o si ya se cumplió la cantidad del período.
+const hbAvisa=(h,d)=>!!(h.r&&h.h&&d>=h.cd&&!(h.log||{})[d]&&(hbFijo(h)?HB.due(h,d):hbCant(h,d)<h.q));
+function hbFiesta(){
+ const c=['g','b','y','r','p','k','c','o'],e=document.createElement('div');e.className='fiesta';e.setAttribute('role','status');
+ e.innerHTML=[...Array(36)].map((_,i)=>`<i style="left:${Math.round(Math.random()*100)}%;background:var(--hc-${c[i%8]});animation-delay:${(Math.random()*.5).toFixed(2)}s;--dx:${Math.round(Math.random()*120-60)}px;--gi:${Math.round(Math.random()*900-450)}deg"></i>`).join('')+`<div><b>🎉 ${tr('¡Día completo!')}</b><span>${tr('Cumpliste todos tus hábitos de hoy.')}</span></div>`;
+ document.body.appendChild(e);setTimeout(()=>e.remove(),2800);try{navigator.vibrate&&navigator.vibrate([40,60,80])}catch(x){}}
+// Se llama con el estado de antes del cambio: festeja una sola vez por día, al completar el último.
+function hbFestejo(antes){if(!antes&&hbDia(today).ok&&U.fes!==today){U.fes=today;hbFiesta()}}
+const hbUn=(h,n)=>n===1?{d:tr('día'),s:tr('día'),w:tr('semana'),m:tr('mes')}[h.fq]:{d:tr('días'),s:tr('días'),w:tr('semanas'),m:tr('meses')}[h.fq];
+const hbRacha=h=>{const n=HB.runs(h).cur;return `<span class="hqr${n?'':' cero'}" aria-label="${tr('Racha')} ${n} ${hbUn(h,n)}">🔥 ${n} <small>${hbUn(h,n)}</small></span>`};
+const hbSt=(h,d)=>((h.log||{})[d]||{}).s||'',hbIc={done:'✓',no:'✕',part:'',"":''};
+function hbInfo(h,d){const p=[];
+ if(!hbFijo(h))p.push(`${Math.round(hbCant(h,d)*10)/10}/${h.q} ${h.fq==='w'?tr('esta semana'):tr('este mes')}`);
+ if(h.u!=='c'){const l=(h.log||{})[d];p.push(`${l&&l.v!==undefined?l.v:0}/${h.g} ${h.u==='m'?'min':esc(h.un||'u.')}`)}
+ if(h.t==='n')p.push(tr('Abandonar'));if(h.h)p.push(`${h.r?'🔔 ':''}${h.h}`);return p.join(' · ')}
+function hbHoy(D){if(!S.habits.length||!D.L.length)return '<span id="habitos"></span>';
+ const op=U.hho===undefined?!D.ok:U.hho;
+ return `<button class="acc" id="habitos" data-a="hho" data-v="${op?0:1}" aria-expanded="${op}"><span>${tr('Hábitos de hoy')} <small>${D.ok?`✓ ${tr('Día completo')}`:`${D.n}/${D.tot}`}</small></span><span>${op?'▴':'▾'}</span></button>${op?`<div class="accb"><ul>${D.L.map(h=>{const st=hbSt(h,today),i=hbInfo(h,today);return `<li class="hq${U.hpop===h.id?' pop':''}" style="--hcl:${hcv(h)}"><button class="hqb" data-a="ht" data-id="${h.id}" data-d="${today}" aria-pressed="${st==='done'}"><span class="hqc ${st}" aria-hidden="true">${hbIc[st]}</span><span class="hqt"><b>${esc(h.n)}</b>${i?`<small>${i}</small>`:''}</span>${hbRacha(h)}</button></li>`}).join('')}</ul></div>`:''}`}
+function hbNotify(){try{if(typeof Notification==='undefined'||Notification.permission!=='granted')return;const n=new Date(),t=String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0');S.habits.forEach(h=>{if(h.h===t&&hbAvisa(h,today)&&HB.nt[h.id]!==today){HB.nt[h.id]=today;notify(h.n)}})}catch(e){}}
 setInterval(hbNotify,30000);
 function bars(v){const n=v.length,w=300/n;return `<svg viewBox="0 0 300 74" width="100%" height="74" role="img" aria-label="${tr('Gráfico')}">${v.map((x,i)=>x===null?`<rect x="${(i*w+1).toFixed(1)}" y="71" width="${(w-2).toFixed(1)}" height="2" fill="var(--line)"/>`:`<rect x="${(i*w+1).toFixed(1)}" y="${(70-x/100*66).toFixed(1)}" width="${(w-2).toFixed(1)}" height="${Math.max(2,x/100*66).toFixed(1)}" rx="1.5" fill="var(--acc)" opacity="${(.35+x/100*.65).toFixed(2)}"/>`).join('')}</svg>`}
 function hbMarks(h,d){const l=(h.log||{})[d],s=l?l.s:'',n=h.t==='n';
@@ -1346,6 +1393,7 @@ function hbMarks(h,d){const l=(h.log||{})[d],s=l?l.s:'',n=h.t==='n';
 function hbVal(h,d){if(h.u==='c')return '';const l=(h.log||{})[d];
  return `<form class="add" data-f="hv" style="margin-top:6px"><input type="hidden" name="hid" value="${h.id}"><input type="hidden" name="hd" value="${d}"><input type="number" name="v" placeholder="${tr('Meta:')} ${h.g} ${h.u==='m'?'min':esc(h.un||'u.')}" min="0" step="any" value="${l&&l.v!==undefined?l.v:''}" aria-label="${tr('Valor registrado')}"><button class="chip">${tr('Guardar')}</button></form>`}
 const HCOL=[['g',tr('Verde')],['b',tr('Azul')],['y',tr('Ámbar')],['r',tr('Rojo')],['p',tr('Violeta')],['k',tr('Rosa')],['c',tr('Turquesa')],['o',tr('Naranja')]],hcv=h=>`var(--hc-${HCOL.some(c=>c[0]===h.col)?h.col:'g'})`;
+const natAv=()=>!!(window.MuninNative&&MuninNative.sync);
 function hbForm(h){h=h||{fq:'d',wd:[],q:1,u:'c',g:1,t:'p'};
  const cats=[...new Set([...HB.cats,...S.habits.map(x=>x.c)].filter(Boolean))],o=(v,l,c)=>`<option value="${v}"${c===v?' selected':''}>${l}</option>`;
  return `<div class="scrim" data-a="cl"></div><div class="panel float" role="dialog" aria-modal="true" aria-label="${h.id?tr('Editar hábito'):tr('Nuevo hábito')}"><button class="x cl" data-a="cl" aria-label="${tr('Cerrar')}">×</button><h2>${h.id?tr('Editar hábito'):tr('Nuevo hábito')}</h2><form class="add" data-f="hab"><input type="hidden" name="id" value="${h.id||''}">
@@ -1360,11 +1408,10 @@ function hbForm(h){h=h||{fq:'d',wd:[],q:1,u:'c',g:1,t:'p'};
  <label class="fl" data-gu="1"${h.u==='c'?' hidden':''}>${tr('Unidad')}<input type="text" name="un" value="${esc(h.un||'')}" placeholder="${tr('vasos, páginas…')}" maxlength="14"></label>
  <label class="fl">${tr('Horario (opcional)')}<input type="time" name="h" value="${h.h||''}"></label>
  <div class="fl" style="flex:1 1 100%" role="radiogroup" aria-label="${tr('Color del hábito')}">${tr('Color')}<div class="hcp">${HCOL.map(([k,n])=>`<label title="${n}"><input type="radio" name="col" value="${k}" aria-label="${n}"${(HCOL.some(c=>c[0]===h.col)?h.col:'g')===k?' checked':''}><i style="--hcl:var(--hc-${k})"></i></label>`).join('')}</div></div>
- ${typeof Notification!=='undefined'?`<label class="fl" style="flex:1 1 100%;flex-direction:row;align-items:center;gap:8px;flex-wrap:wrap"><input type="checkbox" name="r"${h.r?' checked':''}>${tr('Recordatorio')}<button type="button" class="chip" data-a="hr">${tr('Permitir avisos')}</button></label>`:''}
+ ${natAv()||typeof Notification!=='undefined'?`<label class="fl" style="flex:1 1 100%;flex-direction:row;align-items:center;gap:8px;flex-wrap:wrap"><input type="checkbox" name="r" style="width:22px;height:22px;flex:none"${h.r?' checked':''}>${tr('Recordarme a esa hora')}${natAv()?'':`<button type="button" class="chip" data-a="hr">${tr('Permitir avisos')}</button>`}</label>`:''}
  <button class="main">${tr('Guardar')}</button></form></div>`}
-function hbRow(h,d){const l=(h.log||{})[d],r=HB.runs(h),un={d:tr('días'),s:tr('días'),w:tr('semanas'),m:tr('meses')}[h.fq];let pr='';
- if(h.fq==='w'||h.fq==='m'){const a=h.fq==='m'?d.slice(0,7)+'-01':HB.key(h,d);pr=`${Math.round(HB.days(a,d).reduce((x,y)=>x+HB.sc(h,y),0)*10)/10}/${h.q} ${h.fq==='w'?tr('esta semana'):tr('este mes')} · `}
- return `<li class="row" style="align-items:flex-start"><div class="t"><button class="hd" data-a="ho" data-id="${h.id}"><i class="hdt" style="--hcl:${hcv(h)}"></i><b>${esc(h.n)}</b></button><div><small>${esc(h.c||tr('Sin categoría'))} · ${FQN[h.fq]}${h.t==='n'?` · ${tr('Abandonar')}`:''}${h.h?' · '+h.h:''}</small></div><div><small>${pr}${tr('Racha')} ${r.cur} ${un}</small> <button class="x ar" data-a="he" data-id="${h.id}" aria-label="${tr('Editar hábito')}">✎</button><button class="x ar" data-a="dq" data-t="h" data-id="${h.id}" aria-label="${tr('Eliminar hábito')}">×</button></div>${hbVal(h,d)}</div>${hbMarks(h,d)}</li>`}
+function hbRow(h,d){const st=hbSt(h,d),i=hbInfo(h,d),op=U.hop===h.id;
+ return `<li class="hq${U.hpop===h.id?' pop':''}" style="--hcl:${hcv(h)}"><button class="hqc ${st}" data-a="ht" data-id="${h.id}" data-d="${d}" aria-pressed="${st==='done'}" aria-label="${esc(h.n)}: ${h.t==='n'?tr('Lo evité'):tr('Hecho')}">${hbIc[st]}</button><button class="hqb" data-a="ho" data-id="${h.id}"><span class="hqt"><b>${esc(h.n)}</b><small>${esc(h.c||tr('Sin categoría'))} · ${FQN[h.fq]}${i?' · '+i:''}</small></span>${hbRacha(h)}</button><button class="x" data-a="hop" data-id="${h.id}" aria-expanded="${op}" aria-label="${tr('Más opciones')}: ${esc(h.n)}">${op?'▴':'▾'}</button>${op?`<div class="hqx"><div class="dots" style="gap:8px;align-items:center">${hbMarks(h,d)}<button class="chip" data-a="he" data-id="${h.id}">✎ ${tr('Editar')}</button><button class="chip" data-a="dq" data-t="h" data-id="${h.id}">${tr('Eliminar')}</button></div>${hbVal(h,d)}</div>`:''}</li>`}
 function hbTabs(){return `<div class="seg hbt">${[['hoy',tr('Hoy')],['gri',tr('Control')],['est',tr('Estadísticas')]].map(([k,l])=>`<button class="${(U.hv||'hoy')===k?'on':''}" data-a="cu" data-k="hv" data-v="${k}">${l}</button>`).join('')}</div>`}
 function dlPanel(){if(!U.dl)return '';const x=(U.dl.t==='h'?S.habits:S.obj).find(i=>i.id===U.dl.id);if(!x)return '';
  return `<div class="panel"><h2>${tr('¿Eliminar «{0}»?',esc(x.n))}</h2><div class="empty" style="padding:0 0 8px">${U.dl.t==='h'?tr('Se borra el hábito y todo su historial.'):tr('Se borra solo este elemento. Los hábitos se conservan.')}</div><div class="dots" style="gap:8px"><button class="main" data-a="dy">${tr('Sí, eliminar')}</button><button class="chip" data-a="dn">${tr('Cancelar')}</button></div></div>`}
@@ -1398,11 +1445,11 @@ function vGri(){
   return `${seg}${nav}${sum}<h2>${tr('Control de hábitos')}</h2><div class="gw"><div class="gg ${M==='s'?'hwk':''}" style="--n:${D.length}"><div class="gr gh"><span class="sn"></span>${hdr}</div>${rows}</div></div><div class="empty" style="padding:0 0 10px"><small>${tr('Toca una celda: hecho → parcial → vacío. Las celdas atenuadas son días en que el hábito no corresponde o aún no existía.')}</small></div><h2>${tr('Progreso')} ${M==='s'?tr('de la semana'):tr('del mes')}</h2><div class="stat">${bars(v)}</div>`}
 function vHy(){
  const all=S.habits.filter(h=>h.fq==='d'||h.fq==='s'?HB.due(h,today):true);
- const pts=all.reduce((s,h)=>s+HB.sc(h,today),0),pc=all.length?pts/all.length*100:0;
+ const D=hbDia(today),pts=D.C.reduce((s,h)=>s+HB.sc(h,today),0),pc=D.tot?pts/D.tot*100:0;
  let L=all;if(U.hfc)L=L.filter(h=>(h.c||'')===U.hfc);if(U.hfq)L=L.filter(h=>h.fq===U.hfq);
  if(U.hfs)L=L.filter(h=>{const s=((h.log||{})[today]||{}).s||'';return U.hfs==='pend'?!s:s===U.hfs});
  const cats=[...new Set(S.habits.map(h=>h.c).filter(Boolean))],op=(v,l,c)=>`<option value="${esc(v)}"${c===v?' selected':''}>${esc(l)}</option>`;
- return `<div class="stat"><b>${Math.round(pc)}%</b><span>${Math.floor(pts)} ${tr('de {0} hábitos de hoy',all.length)}</span><div class="pbar"><i style="width:${pc}%"></i></div></div>
+ return `<div class="stat"><b>${Math.round(pc)}%${D.ok?' 🎉':''}</b><span>${D.ok?tr('Día completo'):`${D.n} ${tr('de {0} hábitos de hoy',D.tot)}`}</span><div class="pbar"><i style="width:${pc}%"></i></div></div>
  <div class="add" style="margin:12px 0 0"><label class="fl">${tr('Categoría')}<select data-ui="hfc"><option value="">${tr('Todas')}</option>${cats.map(c=>op(c,c,U.hfc)).join('')}</select></label><label class="fl">${tr('Frecuencia')}<select data-ui="hfq">${op('',tr('Todas'),U.hfq||'')}${Object.entries(FQN).map(([k,l])=>op(k,l,U.hfq)).join('')}</select></label><label class="fl">${tr('Estado')}<select data-ui="hfs">${[['',tr('Todos')],['pend',tr('Pendientes')],['done',tr('Hechos')],['part',tr('Parciales')],['no',tr('No realizados')]].map(([k,l])=>op(k,l,U.hfs||'')).join('')}</select></label></div>
  <h2>${tr('Hoy')}</h2><ul>${L.map(h=>hbRow(h,today)).join('')||`<li class="empty">${S.habits.length?tr('Nada coincide con los filtros.'):tr('Crea tu primer hábito desde la flecha de arriba (▾ → + Hábito).')}</li>`}</ul>`}
 function vHD(h){
@@ -1626,6 +1673,7 @@ function render(){
   act+=`<button class="gear" data-a="cfg" aria-label="${tr('Ajustes')}" aria-pressed="${U.v==='cfg'}">${GEAR}</button>`;$('#act').innerHTML=act;
   const qmob=(U.qm&&((U.v==='fin'&&!locked())||(U.v==='hab'&&!U.hd)))?`<div class="qscrim qmob" data-a="qx"></div><div class="qmenu qmob" role="menu" aria-label="${qLb}">${qIt}</div>`:'';
   $('#app').innerHTML=((U.v==='fin'&&locked())?lockHtml():V[U.v]())+asHtml()+asFab()+qmob+(PICK?idiomaPick():tourHtml());
+  U.hpop=null;
   $('#nav').innerHTML=TABS.map(([k,l])=>`<button class="${U.v===k?'on':''}" data-a="nv" data-v="${k}">${TICON[k]}<span>${l}</span></button>`).join('');
 }
 document.addEventListener('click',e=>{
@@ -1678,9 +1726,13 @@ document.addEventListener('click',e=>{
   else if(a==='hm'){const [y,m]=(U.hm||today.slice(0,7)).split('-').map(Number),dt=new Date(y,m-1+(+b.dataset.n),1);U.hm=dt.getFullYear()+'-'+String(dt.getMonth()+1).padStart(2,'0')}
   else if(a==='hc')U.hc=U.hc===b.dataset.d?null:b.dataset.d;
   else if(a==='hg'){const h=S.habits.find(x=>x.id===id),d=b.dataset.d;if(h&&d<=today&&d>=h.cd){h.log=h.log||{};const l=h.log[d],st=l?l.s:'';if(st==='done')h.log[d]={...l,s:'part'};else if(st)delete h.log[d];else h.log[d]={s:'done'}}}
+  else if(a==='ht'){const h=S.habits.find(x=>x.id===id),d=b.dataset.d;if(h){const an=hbDia(today).ok;hbToque(h,d);U.hpop=hbSt(h,d)==='done'?id:null;hbFestejo(an)}}
+  else if(a==='hho')U.hho=b.dataset.v==='1';
+  else if(a==='hop')U.hop=U.hop===id?null:id;
+  else if(a==='gh'){U.hho=true;setTimeout(()=>{try{document.getElementById('habitos').scrollIntoView({behavior:'smooth',block:'start'})}catch(x){}},40)}
   else if(a==='hgm'){U.hgm=b.dataset.v;U.hgo=0;U.gsx=undefined}
   else if(a==='hgn'){U.hgo=Math.min(0,(U.hgo||0)+(+b.dataset.v));U.gsx=undefined}
-  else if(a==='hs'){const h=S.habits.find(x=>x.id===id),d=b.dataset.d,s=b.dataset.s;h.log=h.log||{};const l=h.log[d];if(s==='clr'||(l&&l.s===s&&l.v===undefined))delete h.log[d];else h.log[d]={...(l||{}),s}}
+  else if(a==='hs'){const h=S.habits.find(x=>x.id===id),d=b.dataset.d,s=b.dataset.s,an=hbDia(today).ok;h.log=h.log||{};const l=h.log[d];if(s==='clr'||(l&&l.s===s&&l.v===undefined))delete h.log[d];else{h.log[d]={...(l||{}),s};delete h.log[d].pv}hbFestejo(an)}
   else if(a==='on')U.on=!U.on;
   else if(a==='dx'){if(U.cf!==id){U.cf=id;render();return}U.cf=null;S.obj=S.obj.filter(x=>x.id!==id)}
   else if(a==='hr'){try{const r=Notification.requestPermission();if(r&&r.then)r.then(()=>render())}catch(x){toast(tr('Este navegador no permite avisos.'))}}
@@ -1782,10 +1834,10 @@ document.addEventListener('submit',e=>{
   if(k==='st'){const t=S.tasks.find(x=>x.id===d.get('id'));if(t)(t.sub=t.sub||[]).push({id:uid(),t:d.get('t').trim(),d:false})}
   if(k==='dj'){const dt=d.get('d'),m=+d.get('m')||0,tx=(d.get('t')||'').trim(),ti=(d.get('ti')||'').trim();if(!dt||dt>today){toast(tr('Elige una fecha de hoy o anterior.'));return}if(m||tx||ti)S.notes[dt]={m,t:tx,ti};else delete S.notes[dt];U.dj=dt===today?null:dt;toast(m||tx||ti?tr('Nota guardada.'):tr('Nota vacía: no se guardó.'))}
   if(k==='ds'){U.df={q:(d.get('q')||'').trim(),m:d.get('m')||'',fr:d.get('fr')||'',to:d.get('to')||''};U.dn=30}
-  if(k==='hab'){const id=d.get('id')||uid();let h=S.habits.find(x=>x.id===id);if(!h){h={id,log:{},cd:today};S.habits.push(h)}
+  if(k==='hab'){if(d.get('r')&&!d.get('h')){toast(tr('Elige un horario para el recordatorio.'));return}const id=d.get('id')||uid();let h=S.habits.find(x=>x.id===id);if(!h){h={id,log:{},cd:today};S.habits.push(h)}
     Object.assign(h,{n:d.get('n').trim(),c:(d.get('c')||'').trim(),t:d.get('t'),fq:d.get('fq'),wd:d.getAll('wd').map(Number),q:Math.max(1,Math.round(+d.get('q'))||1),u:d.get('u'),g:Math.max(0,num(d.get('g'))||1),un:(d.get('un')||'').trim(),h:d.get('h')||'',r:!!d.get('r'),col:HCOL.some(c=>c[0]===d.get('col'))?d.get('col'):'g'});
     if(h.fq==='s'&&!h.wd.length)h.wd=[1,2,3,4,5];U.hn=null}
-  if(k==='hv'){const h=S.habits.find(x=>x.id===d.get('hid')),v=num(d.get('v'));if(h&&v>=0){h.log=h.log||{};h.log[d.get('hd')]={s:v>=h.g?'done':v>0?'part':'no',v}}}
+  if(k==='hv'){const h=S.habits.find(x=>x.id===d.get('hid')),v=num(d.get('v'));if(h&&v>=0){const an=hbDia(today).ok;h.log=h.log||{};h.log[d.get('hd')]={s:v>=h.g?'done':v>0?'part':'no',v};hbFestejo(an)}}
   if(k==='ob'){const hs=d.getAll('hs');if(hs.length&&d.get('due')>today){S.obj.push({id:uid(),n:d.get('n').trim(),due:d.get('due'),hs,cd:today});U.on=false}}
   if(k==='tx'){const c=S.acc.find(x=>x.id===d.get('ac'));
     if(c&&d.get('k')==='tf'){const c2=S.acc.find(x=>x.id===d.get('ac2')),a1=Math.abs(+d.get('a')),a2=Math.abs(+d.get('a2'))||(c2&&c2.c===c.c?a1:0),dt=d.get('d')||today;
@@ -1834,11 +1886,13 @@ function natSync(){if(!(window.MuninNative&&MuninNative.sync))return;clearTimeou
     if(i<7)items.push({d,h:t.h||'',he:t.he||'',t:t.t,ev:!!t.ev,done:!!t.done});
     const rmv=remEff(t);if(rmv!==null&&!t.done){const [H,M]=t.h.split(':').map(Number),at=new Date(+d.slice(0,4),+d.slice(5,7)-1,+d.slice(8),H,M).getTime()-rmv*60000;
       if(at>now)notifs.push({key:t.id+'|'+d,at,title:t.t,body:rmBody(t,rmv)})}});
+    if(i<14)S.habits.forEach(h=>{if(!hbAvisa(h,d))return;const [H,M]=h.h.split(':').map(Number),at=new Date(+d.slice(0,4),+d.slice(5,7)-1,+d.slice(8),H,M).getTime();
+      if(at>now){const r=i===0?HB.runs(h).cur:0;notifs.push({key:'hab|'+h.id+'|'+d,at,ch:'habitos',title:h.n,body:r>1?tr('Llevas {0} {1} seguidos. ¡No cortes la racha!',r,hbUn(h,r)):tr('Es la hora de tu hábito. Márcalo en Rumbo al terminar.')})}});
     const rh=resHora();if(i<14&&rh!=='no'){const L=tview(d,i===0),tk=L.filter(t=>!t.ev&&!t.done).length,ev=L.filter(t=>t.ev).length,[H,M]=rh.split(':').map(Number),at=new Date(+d.slice(0,4),+d.slice(5,7)-1,+d.slice(8),H,M).getTime();
       if(at>now&&(tk||ev)){const pr=L.filter(t=>!t.done).sort((a,b)=>(a.h||'99').localeCompare(b.h||'99')).slice(0,3).map(t=>(t.h?t.h+' ':'')+t.t).join(' · ');
         notifs.push({key:'resumen|'+d,at,title:tr('Tu día en Rumbo'),body:[tk?tk+(tk===1?` ${tr('tarea')}`:` ${tr('tareas')}`):'',ev?ev+(ev===1?` ${tr('evento')}`:` ${tr('eventos')}`):''].filter(Boolean).join(' '+tr('y')+' ')+(pr?': '+pr:'')})}}}
   items.sort((a,b)=>(a.d+(a.h||'99')).localeCompare(b.d+(b.h||'99')));notifs.sort((a,b)=>a.at-b.at);
-  MuninNative.sync({items:items.slice(0,40),loc:DL,md:S.pais==='US',tx:{hoy:tr('Hoy'),dia:tr('Todo el día'),ok:tr('al día'),p1:tr('pendiente'),pn:tr('pendientes'),no:tr('Nada pendiente. ¡Todo al día!')}},notifs.slice(0,64))}catch(e){}},1500)}
+  MuninNative.sync({items:items.slice(0,40),loc:DL,md:S.pais==='US',tx:{hoy:tr('Hoy'),dia:tr('Todo el día'),ok:tr('al día'),p1:tr('pendiente'),pn:tr('pendientes'),no:tr('Nada pendiente. ¡Todo al día!')}},notifs.slice(0,200))}catch(e){}},1500)}
 natSync();document.addEventListener('visibilitychange',()=>{if(document.hidden)natSync();else{bqLoad();calLoad()}});setTimeout(()=>{bqLoad();calLoad()},800);
 // APK: si el almacenamiento del navegador interno está vacío, recupera la copia guardada por Android
 if(window.MuninNative&&MuninNative.restore){
