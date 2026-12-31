@@ -12,6 +12,7 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(RumboCalendarioPlugin.class);
         registerPlugin(RumboVozPlugin.class);
         registerPlugin(RumboImagenPlugin.class);
+        registerPlugin(RumboDrivePlugin.class);
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
     }

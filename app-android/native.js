@@ -217,6 +217,9 @@
     calGet: async function (refs) { return (await P().RumboCalendario.get({ refs: refs })).items || []; },
     calPut: async function (id, cal, ev) { return (await P().RumboCalendario.put({ id: id || 0, cal: cal || 0, ev: ev })).item || null; },
     calDel: async function (id, sy) { return !!(await P().RumboCalendario.del({ id: id || 0, sy: sy || '' })).ok; },
+    // Permiso de Google Drive (solo la carpeta privada de Rumbo). Sin pedir=true nunca muestra una pantalla.
+    driveToken: async function (pedir) { var d = P().RumboDrive; if (!d) return null; return await d.token({ pedir: !!pedir }); },
+    driveOlvida: async function (t) { var d = P().RumboDrive; if (d) try { await d.olvidar({ token: t }); } catch (e) {} },
     // ¿El celular tiene huella (u otra biometría) configurada?
     bioAvail: async function () {
       var b = P().NativeBiometric;
