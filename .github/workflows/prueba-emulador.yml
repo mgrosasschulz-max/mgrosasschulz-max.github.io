@@ -10,7 +10,15 @@ permissions:
 jobs:
   probar:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 14
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { n: a, api: 34, gpu: lavapipe }
+          - { n: b, api: 30, gpu: swiftshader_indirect }
+          - { n: c, api: 33, gpu: guest }
+    env: { CONF: '${{ matrix.n }}' }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -37,17 +45,18 @@ jobs:
       - uses: reactivecircus/android-emulator-runner@v2
         continue-on-error: true
         with:
-          api-level: 34
+          api-level: ${{ matrix.api }}
           target: google_apis
           arch: x86_64
           profile: pixel_6
           cores: 3
           ram-size: 4096M
           disk-size: 6G
-          emulator-options: -no-window -gpu swiftshader -no-snapshot -camera-back emulated -camera-front none -noaudio -no-boot-anim
+          emulator-options: -no-window -gpu ${{ matrix.gpu }} -no-snapshot -camera-back emulated -camera-front none -noaudio -no-boot-anim
           script: node prueba-emulador/prueba.mjs
       - name: Guardar el resultado en la rama
         if: always()
         run: |
           git config user.name github-actions; git config user.email github-actions@github.com
-          git add prueba-emulador; git commit -qm "Resultado de la prueba [skip ci]" || true; git push
+          git add prueba-emulador; git commit -qm "Resultado de la prueba [skip ci]" || true
+          for i in 1 2 3 4 5; do git pull -q --rebase && git push && break; sleep $((RANDOM%8+2)); done
