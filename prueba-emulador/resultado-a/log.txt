@@ -1,0 +1,41 @@
+
+===== VERSION 35
+instalar Performing Streamed Install
+Success
+antes de abrir List of devices attached
+emulator-5554	device x86_64,arm64-v8a
+plugins SpeechRecognition,RumboWidget,RumboCalendario,SystemBars,LocalNotifications,TextRecognition,CapacitorCookies,WebView,Filesystem,NativeBiometric,Share,CapacitorHttp
+al tocar Foto se abre: topResumedActivity=ActivityRecord{9b9dc00 u0 com.google.android.providers.media.module/com.android.providers.media.photopicker.PhotoPickerGetContentActivity t8}
+segundo disparo 
+aceptar 
+de vuelta en topResumedActivity=ActivityRecord{9b9dc00 u0 com.google.android.providers.media.module/com.android.providers.media.photopicker.PhotoPickerGetContentActivity t8}
+no volvio; ui |Cancel ; |Albums ; |More options
+visibilidad SIN RESPUESTA
+FORMULARIO SIN RESPUESTA
+copias de camara ERR ls: /sdcard/Android/data/io.github.mgrosasschulz_max.rumbo/files/Pictures: No such file or directory
+OCR ticket.png SIN RESPUESTA
+OCR ticket.heic SIN RESPUESTA
+errores 
+
+===== VERSION 36
+instalar Performing Streamed Install
+Success
+antes de abrir List of devices attached
+emulator-5554	device x86_64,arm64-v8a
+plugins RumboCalendario,RumboImagen,RumboWidget,SystemBars,LocalNotifications,RumboVoz,TextRecognition,CapacitorCookies,WebView,Filesystem,NativeBiometric,Share,CapacitorHttp
+al tocar Foto se abre: topResumedActivity=ActivityRecord{56f2139 u0 com.android.camera2/com.android.camera.CaptureActivity t9}
+aceptar com.android.camera2:id/done_button
+de vuelta en topResumedActivity=ActivityRecord{dc220e0 u0 io.github.mgrosasschulz_max.rumbo/io.github.mgrosasschulz_max.munin.MainActivity t9}
+visibilidad ["hidden","visible"]
+FORMULARIO {"monto":"","tipo":"out","cat":"escrito antes","fecha":"2026-12-31","foto":1,"peso":39125,"msg":"Reading the receipt…"}
+copias de camara JPEG_20261231_035114_1836865536560370347.jpg
+OCR ticket.png {"f":{"monto":"3950.5","tipo":"out","cat":"groceries","fecha":"2026-12-28","foto":1,"peso":54442,"msg":"Done: check the details I filled in before adding."},"r":{"texto":"CARREFOUR\nIngresos Brutos 901-123\nFecha 28/12/2026\nSUBTOTAL\nTOTAL\nEFECTIVO\nVUELTO\n$ 4.950,50\n$ 3.950,50\n$ 10.000,00\n$ 6.049,50","filas":"CARREFOUR\nIngresos Brutos 901-123\nFecha 28/12/2026\nSUBTOTAL  $ 4.950,50\nTOTAL  $ 3.950,50\nEFECTIVO  $ 10.000,00\nVUELTO  $ 6.049,50"}}
+OCR ticket.heic {"f":{"monto":"","tipo":"out","cat":"","fecha":"2026-12-31","foto":0,"msg":"This image couldn't be opened. Try another photo or a screenshot."},"r":null}
+voz estado {"disponible":true,"permiso":true}
+voz escuchar {"r":"error nada voz nada","ev":["listo:0:","habla:0:","error:7:"]}
+ui dictado ×
+Assistant
+Listening… tap to finish
+Interpret
+copias despues de limpiar (ninguna)
+errores 
