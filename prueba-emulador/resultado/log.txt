@@ -2,11 +2,24 @@
 ===== VERSION 35
 instalar Performing Streamed Install
 Success
+antes de abrir List of devices attached
+emulator-5554	device x86_64,arm64-v8a
+emulador caido 2 total        used        free      shared  buff/cache   available
+Mem:           15700        1479       11962          47        2625       14221
+Swap:           3071           0        3071
+Filesystem            Size  Used Avail Use% Mounted on
+/dev/mapper/cow-root  145G   63G   83G  44% /
 NO CONECTA ?
 ERR - waiting for device -
 
 
 ===== VERSION 36
 instalar ERR adb: device 'emulator-5554' not found
+antes de abrir List of devices attached ERR adb: device 'emulator-5554' not found
+emulador caido 2 total        used        free      shared  buff/cache   available
+Mem:           15700         942       12499          47        2626       14758
+Swap:           3071           0        3071
+Filesystem            Size  Used Avail Use% Mounted on
+/dev/mapper/cow-root  145G   63G   83G  44% /
 NO CONECTA ?
 ERR - waiting for device -
