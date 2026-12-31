@@ -11,6 +11,7 @@ on:
       - 'munin-*.png'
       - 'est/**'
       - 'app-android/**'
+      - 'tests/**'
       - '.github/workflows/android-apk.yml'
   workflow_dispatch:
 
@@ -38,6 +39,10 @@ jobs:
           java-version: 21
 
       # El runner de GitHub ya trae el Android SDK; Gradle baja lo que falte.
+      - name: Pruebas
+        working-directory: .
+        run: node --test tests/*.test.mjs
+
       - name: Instalar dependencias
         run: npm ci
 
@@ -58,7 +63,9 @@ jobs:
           retention-days: 30
 
       # Deja el APK en Releases > "APK de prueba", con un enlace directo para bajarlo desde el celular.
+      # Solo la rama principal de la app pisa los paquetes publicados; las demás dejan el APK como artefacto.
       - name: Publicar en Releases
+        if: github.ref == 'refs/heads/claude/munin-android-capacitor'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -74,6 +81,7 @@ jobs:
   # Paquete para Play Store (.aab), firmado con la llave de subida.
   # Solo corre si existe el secreto RUMBO_UPLOAD_PASSWORD (Settings > Secrets and variables > Actions).
   play:
+    if: github.ref == 'refs/heads/claude/munin-android-capacitor'
     runs-on: ubuntu-latest
     defaults:
       run:

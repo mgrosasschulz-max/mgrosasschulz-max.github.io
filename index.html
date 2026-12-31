@@ -351,7 +351,7 @@ nav{padding-left:calc(6px + env(safe-area-inset-left,0px));padding-right:calc(6p
 <div class="wrap"><div class="top"><div><h1 id="ttl"></h1><p class="sub" id="sub"></p></div><div id="act"></div></div><main id="app"></main></div>
 <nav id="nav"></nav>
 <script>window.RUMBO_WEB=1</script>
-<script src="i18n.js?v=45"></script>
+<script src="i18n.js?v=46"></script>
 <script>
 // Idiomas. El español es el texto original: tr('texto') busca la traducción en i18n.js y, si falta, deja el español.
 // {0}, {1}… son los datos que se completan. El idioma se elige la primera vez que se abre la app y en Ajustes > Idioma.
@@ -401,7 +401,7 @@ function paisAplicar(){const p=PAISES[S.pais]||PAISES.AR;BASE=p[1]||S.mon||'USD'
   SYM={};CURS.concat(Object.keys(MONS)).forEach(c=>{SYM[c]=MONS[c]?MONS[c][2]:c+' '});SYM[BASE]=P.s}
 if(!S.pais){const d=(S.tx.length||S.acc.some(a=>a.c==='ARS'))?['AR']:paisDetect();S.pais=d[0];if(d[1])S.mon=d[1]}
 paisAplicar();
-const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}if(window.MuninNative&&MuninNative.persist)MuninNative.persist(S);natSync()};
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}if(window.MuninNative&&MuninNative.persist)MuninNative.persist(S);natSync();calPronto()};
 if(!S.acc.length){S.acc=[{id:'efe',n:tr('Efectivo'),t:'efectivo',c:BASE,ini:0},{id:'ban',n:tr('Banco'),t:'banco',c:BASE,ini:0}];S.tx.forEach(x=>{x.ac=x.ac||'efe';x.cur=x.cur||BASE});save()}
 const num=v=>parseFloat(String(v).replace(',','.'));
 const $=s=>document.querySelector(s);
@@ -454,7 +454,7 @@ function rmatch(t,date){if(!t.rp||date<t.d)return false;if(t.rp==='d')return tru
   if(t.rp==='w')return a.getDay()===b.getDay();
   if(t.rp==='m'){const dim=new Date(b.getFullYear(),b.getMonth()+1,0).getDate();return Math.min(a.getDate(),dim)===b.getDate()}
   return false}
-function tview(date,over){const L=[];S.tasks.forEach(t=>{
+function tview(date,over){const L=[],cx=calOn();S.tasks.forEach(t=>{if(cx&&t.gc&&t.gc.x&&t.gc.dv===U.calDv)return;
   if(t.rp){if(rmatch(t,date))L.push({...t,d:date,done:!!(t.dn&&t.dn[date]),_s:1})}
   else if(t.d===date||(over&&!t.done&&!t.ev&&t.d<date))L.push(t)});if(EXT.length)EXT.forEach(t=>{if(t.d===date)L.push(t)});return L}
 // Avisos: t.rm sin definir = aviso por defecto; -1 = sin aviso; número = minutos antes.
@@ -471,7 +471,7 @@ function taskRow(t){
   const hr=t.h?esc(t.h)+(t.he?'–'+esc(t.he):''):esc(t.p?tr(t.p):'');
   const pri=t.pr?` <span class="tag" style="border-color:${PRC[t.pr]};color:${PRC[t.pr]}">${PRN[t.pr]}</span>`:'';
   const tg=(t.tg||[]).map(x=>` <span class="tm">#${esc(x)}</span>`).join('');
-  const det=o&&t.ev?`<div class="tkd">${t.h?`<div class="tm">${esc(t.h)}${t.he?' a '+esc(t.he):''}</div>`:`<div class="tm">${tr('Todo el día')}</div>`}${t.lu?`<div style="margin-top:4px">📍 ${/^https?:\/\//.test(t.lu)?`<a href="${esc(t.lu)}" target="_blank" rel="noopener">${esc(t.lu)}</a>`:esc(t.lu)}</div>`:''}${t.ext?`<div class="tm" style="margin-top:6px">${tr('Del calendario «{0}» del teléfono. Se edita allá.',esc(t.cal))}</div>`:rmSel(t)}</div>`:o?`<div class="tkd">${subs.map(x=>`<div class="st${x.d?' done':''}"><button class="chk" data-a="sd" data-id="${t.id}" data-s="${x.id}" aria-label="${tr('Marcar paso')}">${x.d?'✓':''}</button><span class="t">${esc(x.t)}</span><button class="x" data-a="sx" data-id="${t.id}" data-s="${x.id}" aria-label="${tr('Quitar paso')}">×</button></div>`).join('')}<form class="add" data-f="st" style="margin-top:6px"><input type="hidden" name="id" value="${t.id}"><input type="text" name="t" placeholder="${tr('Nuevo paso')}" required maxlength="80"><button class="main">${tr('Agregar paso')}</button></form><div class="dots" style="gap:8px;margin-top:8px"><button class="chip" data-a="pf" data-id="${t.id}">▶ ${tr('Enfocar {0} min',U.pow||25)}</button>${t.pm?`<small style="align-self:center">${t.pm} ${t.pm===1?tr('bloque hecho'):tr('bloques hechos')}</small>`:''}</div>${rmSel(t)}</div>`:'';
+  const det=o&&t.ev?`<div class="tkd">${t.h?`<div class="tm">${esc(t.h)}${t.he?' a '+esc(t.he):''}</div>`:`<div class="tm">${tr('Todo el día')}</div>`}${t.lu?`<div style="margin-top:4px">📍 ${/^https?:\/\//.test(t.lu)?`<a href="${esc(t.lu)}" target="_blank" rel="noopener">${esc(t.lu)}</a>`:esc(t.lu)}</div>`:''}${t.ext?`<div class="tm" style="margin-top:6px">${t.gw&&!t.gr?tr('Del calendario «{0}» del teléfono.',esc(t.cal)):tr('Del calendario «{0}» del teléfono. Se edita allá.',esc(t.cal))}</div>`:rmSel(t)}${U.te===t.id?calForm(t):!t.ext||(t.gw&&!t.gr)?`<div class="dots" style="gap:8px;margin-top:8px;flex-wrap:wrap"><button class="chip" data-a="tee" data-id="${t.id}">${tr('Editar')}</button>${t.ext?`<button class="chip" data-a="txb" data-id="${t.id}">${U.txb===t.id?tr('¿Borrarlo de tu calendario? Toca otra vez'):tr('Borrar')}</button>`:''}</div>`:''}</div>`:o?`<div class="tkd">${subs.map(x=>`<div class="st${x.d?' done':''}"><button class="chk" data-a="sd" data-id="${t.id}" data-s="${x.id}" aria-label="${tr('Marcar paso')}">${x.d?'✓':''}</button><span class="t">${esc(x.t)}</span><button class="x" data-a="sx" data-id="${t.id}" data-s="${x.id}" aria-label="${tr('Quitar paso')}">×</button></div>`).join('')}<form class="add" data-f="st" style="margin-top:6px"><input type="hidden" name="id" value="${t.id}"><input type="text" name="t" placeholder="${tr('Nuevo paso')}" required maxlength="80"><button class="main">${tr('Agregar paso')}</button></form><div class="dots" style="gap:8px;margin-top:8px"><button class="chip" data-a="pf" data-id="${t.id}">▶ ${tr('Enfocar {0} min',U.pow||25)}</button>${t.pm?`<small style="align-self:center">${t.pm} ${t.pm===1?tr('bloque hecho'):tr('bloques hechos')}</small>`:''}</div>${rmSel(t)}</div>`:'';
   return `<li class="row tk ${t.done&&!t.ev?'done':''}${t.ev?' ev':''}">${t.ev?`<span class="chk ev" title="${tr('Evento')}" aria-label="${tr('Evento')}">◷</span>`:`<button class="chk" data-a="tt" data-id="${t.id}" data-d="${t.d}" aria-label="${tr('Marcar tarea')}">${t.done?'✓':''}</button>`}<span class="t">${esc(t.t)}${t.ev?` <span class="tag ev">${t.ext?tr('Calendario'):tr('Evento')}</span>`:''}${t.ev&&t.lu&&!o?` <span class="tm">📍 ${esc(t.lu.length>28?t.lu.slice(0,27)+'…':t.lu)}</span>`:''}${hr?` <span class="tm">${hr}</span>`:''}${pri}${t.rp?` <span class="tm">↻ ${RPN[t.rp]}</span>`:''}${remEff(t)!==null?` <span class="tm" title="${tr('Aviso:')} ${rmTxt(remEff(t))}">🔔</span>`:''}${subs.length?` <span class="tm">${sd}/${subs.length}</span>`:''}${tg}${t.d!==today&&!t._s?` <small>${late?`${tr('Vencida')} · `:''}${fD(t.d)}</small>`:''}</span><button class="x" data-a="to" data-id="${t.id}" aria-label="${t.ev?tr('Detalles del evento'):tr('Detalles de la tarea')}" aria-expanded="${!!o}">${o?'▴':'▾'}</button>${t.ext?'':`<button class="x" data-a="td" data-id="${t.id}" aria-label="${tr('Borrar')}${t.rp?` ${tr('toda la serie')}`:''}">×</button>`}${det}</li>`;
 }
 function taskForm(d){
@@ -610,7 +610,7 @@ function regHtml(){const ks=Object.keys(PAISES).filter(k=>k!=='XX').sort((a,b)=>
   return `<h2>${tr('País y moneda')}</h2><div class="empty" style="padding:0 0 8px;text-align:left">${tr('Rumbo usa la moneda de tu país como principal (patrimonio, totales y calculadora) y trae las cotizaciones de fuentes de ahí.')}</div><label class="fl">${tr('País')}<select data-pais>${ks.map(k=>`<option value="${k}"${k===S.pais?' selected':''}>${esc(paisN(k))}</option>`).join('')}</select></label>${S.pais==='XX'?`<label class="fl" style="margin-top:8px">${tr('Moneda principal')}<select data-mon>${Object.keys(MONS).map(c=>`<option value="${c}"${c===BASE?' selected':''}>${c} · ${esc(monN(c))}</option>`).join('')}</select></label>`:''}<div class="empty" style="padding:10px 0 0;text-align:left">${tr('Moneda principal:')} <b>${esc(monN(BASE))} (${BASE})</b>.<br>${tr('Cotizaciones automáticas desde {0}{1}.',esc(fxFuente()),P.par?`, ${tr('con el dólar oficial y el')} ${P.pn}`:'')}${q.length?`<br>${tr('Tus cuentas en {0} siguen en esa moneda y se convierten con la cotización.',q.join(', '))}`:''}</div>`}
 setTimeout(()=>fxLoad(),1200);setInterval(()=>fxLoad(),5*60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)fxLoad()});
 function conHtml(){const cb=!!(window.MuninNative&&MuninNative.canBanco&&MuninNative.canBanco()),cc=!!(window.MuninNative&&MuninNative.canCal&&MuninNative.canCal());if(!cb&&!cc)return '';
-  return `<h2 style="margin-top:6px">${tr('Conexiones del teléfono')}</h2>${cb?`<div class="empty" style="padding:0 0 8px;text-align:left"><b>${tr('Movimientos del banco.')}</b> ${tr('Rumbo lee los avisos que te mandan las apps de tu banco o billetera (BBVA, Mercado Pago y otras) y te propone el movimiento en Finanzas para que lo confirmes. Solo guarda los avisos con un monto de plata; el resto lo ignora. Todo queda en el teléfono.')}<br>${U.bqOn?`✓ ${tr('Activado.')}`:tr('Para activarlo, toca el botón y habilita «Rumbo» en Acceso a notificaciones.')}</div><div class="dots" style="gap:8px;flex-wrap:wrap;margin-bottom:12px"><button class="chip" data-a="bqa">${U.bqOn?tr('Ajustar el acceso'):tr('Activar lectura de avisos')}</button></div>`:''}${cc?`<div class="empty" style="padding:0 0 8px;text-align:left"><b>${tr('Calendarios del teléfono.')}</b> ${tr('Muestra en tu agenda los eventos de los calendarios del teléfono, incluido Google Calendar. Son de solo lectura y el aviso te llega desde ese calendario.')}<br>${calOn()&&!U.calNo?`✓ ${tr('Activado.')}`:''}</div><div class="dots" style="gap:8px;flex-wrap:wrap;margin-bottom:12px">${calOn()&&!U.calNo?`<button class="chip" data-a="ctx">${tr('Dejar de mostrarlos')}</button>`:`<button class="chip" data-a="cta">${tr('Mostrar mis calendarios')}</button>`}</div>`:''}`}
+  return `<h2 style="margin-top:6px">${tr('Conexiones del teléfono')}</h2>${cb?`<div class="empty" style="padding:0 0 8px;text-align:left"><b>${tr('Movimientos del banco.')}</b> ${tr('Rumbo lee los avisos que te mandan las apps de tu banco o billetera (BBVA, Mercado Pago y otras) y te propone el movimiento en Finanzas para que lo confirmes. Solo guarda los avisos con un monto de plata; el resto lo ignora. Todo queda en el teléfono.')}<br>${U.bqOn?`✓ ${tr('Activado.')}`:tr('Para activarlo, toca el botón y habilita «Rumbo» en Acceso a notificaciones.')}</div><div class="dots" style="gap:8px;flex-wrap:wrap;margin-bottom:12px"><button class="chip" data-a="bqa">${U.bqOn?tr('Ajustar el acceso'):tr('Activar lectura de avisos')}</button></div>`:''}${cc?calHtml():''}`}
 function avCfg(){const rh=resHora(),HS=['no','06:00','06:30','07:00','07:30','08:00','08:30','09:00','10:00'];if(!HS.includes(rh))HS.push(rh);
   const df=`<label class="fl">${tr('Aviso por defecto para tareas y eventos con hora')}<select data-rmdef>${rmOpts(String(rmDef()),false)}</select></label>`;if(!(window.MuninNative&&MuninNative.sync))return df+'<div style="height:10px"></div>';
   return `<label class="fl">${tr('Aviso por defecto para tareas y eventos con hora')}<select data-rmdef>${rmOpts(String(rmDef()),false)}</select></label><label class="fl" style="margin-top:8px">${tr('Resumen diario de la agenda')}<select data-resh>${HS.map(h=>`<option value="${h}"${h===rh?' selected':''}>${h==='no'?tr('Apagado'):`${tr('Cada mañana a las')} ${h}`}</option>`).join('')}</select></label><div style="height:10px"></div>`}
@@ -669,8 +669,8 @@ const OCR_CAT=[[/supermercado|carrefour|coto|d[ií]a\b|jumbo|disco|vea|changomas
 const OCR_ENT=[[/mercado ?pago/i,'Mercado Pago'],[/ual[aá]/i,'Ualá'],[/brubank/i,'Brubank'],[/naranja ?x/i,'Naranja X'],[/bbva|franc[eé]s/i,'BBVA'],[/galicia/i,'Galicia'],[/santander/i,'Santander'],[/macro/i,'Macro'],[/naci[oó]n|bna\b/i,'Banco Nación'],[/provincia|cuenta dni/i,'Banco Provincia'],[/icbc/i,'ICBC'],[/hsbc/i,'HSBC'],[/credicoop/i,'Credicoop'],[/patagonia/i,'Patagonia'],[/supervielle/i,'Supervielle'],[/lemon/i,'Lemon'],[/binance/i,'Binance'],[/prex/i,'Prex'],[/modo\b/i,'MODO']];
 function ocrNum(s){s=s.replace(/\s/g,'');if(/,\d{1,2}$/.test(s))s=s.replace(/\./g,'').replace(',','.');else if(/\.\d{1,2}$/.test(s)&&(s.match(/\./g)||[]).length===1&&!/,/.test(s)){}else s=s.replace(/[.,]/g,'');return +s||0}
 function ocrParse(txt){const T=String(txt||''),L=T.split(/\r?\n/).map(x=>x.trim()).filter(Boolean),r={};
-  const amts=[];const re=/(US\$|U\$S|USD|\$)\s?(\d{1,3}(?:[.\s]\d{3})+(?:,\d{1,2})?|\d+(?:,\d{1,2})?)/g;
-  L.forEach((l,i)=>{let m;re.lastIndex=0;while((m=re.exec(l))){const v=ocrNum(m[2]);if(v>0)amts.push({v,usd:m[1]!=='$',key:/\btotal\b|monto|importe|pagaste|transferiste|enviaste|recibiste|cobraste|pago de|abonaste/i.test(l+' '+(L[i-1]||''))})}});
+  const amts=[];const re=/(US\$|U\$S|USD|ARS|AR\$|\$)\s?(\d{1,3}(?:[.\s]\d{3})+(?:,\d{1,2})?|\d+(?:,\d{1,2})?)/g;
+  L.forEach((l,i)=>{let m;re.lastIndex=0;while((m=re.exec(l))){const v=ocrNum(m[2]);if(v>0)amts.push({v,usd:/^U/.test(m[1]),key:/\btotal\b|monto|importe|pagaste|transferiste|enviaste|recibiste|cobraste|pago de|abonaste/i.test(l+' '+(L[i-1]||''))})}});
   const k=amts.filter(a=>a.key);const pick=(k.length?k:amts).sort((a,b)=>b.v-a.v)[0];if(pick){r.a=pick.v;r.usd=pick.usd}
   let m=/(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2,4})/.exec(T);
   if(m){let y=+m[3];if(y<100)y+=2000;r.d=y+'-'+String(+m[2]).padStart(2,'0')+'-'+String(+m[1]).padStart(2,'0')}
@@ -692,20 +692,147 @@ function bqParse(o){const txt=(o.ti||'')+'\n'+(o.tx||''),r=ocrParse(txt),promo=/
   if(!r.c){const m=/(?:en|a|de)\s+([A-Z0-9][\p{L}0-9 .&*'-]{2,28})/u.exec(o.tx||'');if(m&&!/\d{5,}/.test(m[1]))r.c=m[1].trim()}
   if(promo)r.a=0;
   return r}
+// Mails de bancos y billeteras: saca el movimiento de un aviso. Recibe {from, su (asunto), tx (texto), at (llegada en ms)}.
+// Devuelve {a,usd,k,d,hr,c,e,tipo…}, o {no:'motivo'} si el mail no es un movimiento. Solo acepta remitentes conocidos.
+const ML_DOM=[[/(^|\.)bbva\.com(\.ar)?$/,'BBVA'],[/(^|\.)mercadopago\.com(\.ar)?$/,'Mercado Pago'],[/(^|\.)naranjax\.com$/,'Naranja X']];
+const ML_CUIT={'30703088534':'Mercado Pago'}; // empresas que cobran por DEBIN a nombre propio
+const ML_NUM='(ARS|AR\\$|US\\$|U\\$S|USD|\\$)\\s*(\\d{1,3}(?:\\.\\d{3})+(?:,\\d{1,2})?|\\d+(?:,\\d{1,2})?)';
+function mlTxt(s){return String(s||'').replace(/\]\([^)]*\)/g,' ').replace(/https?:\/\/\S+/g,' ').replace(/(^|\s)#+(?=\s)/g,' ').replace(/\*{4}/g,'····').replace(/[|\[\]*\u00a0\u200b-\u200d\ufeff]/g,' ').replace(/\s+/g,' ').trim()}
+function mlYo(n,yo){const w=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').split(/[^a-z]+/).filter(x=>x.length>1),a=w(n);if(a.length<2)return false;
+  return yo.some(y=>{const b=w(y);if(b.length<2)return false;const [c,l]=a.length<b.length?[a,b]:[b,a];return c.every(x=>l.includes(x))})}
+function mailParse(m,op){const no=x=>({no:x}),yo=[...((op&&op.yo)||[])],cuits=(op&&op.cuits)||[],dir=(/<([^>]+)>/.exec(m.from||'')||[0,m.from||''])[1].trim().toLowerCase(),dom=dir.split('@')[1]||'',D=ML_DOM.find(x=>x[0].test(dom));
+  if(!D)return no('remitente');const su=mlTxt(m.su),T=mlTxt(m.tx),r={e:D[1],fuente:D[1]},p2=n=>String(n).padStart(2,'0');
+  const plata=ant=>{const q=new RegExp(ant+'\\s*:?\\s*'+ML_NUM,'i').exec(T);if(!q)return false;r.a=ocrNum(q[2]);r.usd=/^U/i.test(q[1]);return r.a>0};
+  const at=new Date(m.at||Date.now());r.d=at.getFullYear()+'-'+p2(at.getMonth()+1)+'-'+p2(at.getDate());r.hr=p2(at.getHours())+':'+p2(at.getMinutes());
+  const fecha=(rx)=>{const q=rx.exec(T);if(!q)return;const mo=+q[2],di=+q[1];if(mo<1||mo>12||di<1||di>31)return;r.d=q[3]+'-'+p2(mo)+'-'+p2(di);if(q[4])r.hr=q[4]};
+  if(r.e==='BBVA'){if(dir.split('@')[0]!=='avisos')return no('promo');
+    const hi=/Hola,?\s+([\p{L} ]{5,60}?)\s*[:,]/u.exec(T);if(hi)yo.push(hi[1]);let q;
+    if(/AVISO DEBIN/i.test(su)){r.tipo='debin';if(/DEBITADO/i.test(su))r.k='out';else if(/ACREDITADO/i.test(su))r.k='in';else return no('aviso');
+      if(!plata('Importe'))return no('monto');fecha(/Fecha:? (\d{2})\/(\d{2})\/(\d{4})/);q=/CUIT (?:vendedor|comprador|origen):? ([\d-]{11,13})/i.exec(T);r.cuit=q?q[1].replace(/\D/g,''):'';r.c=ML_CUIT[r.cuit]||'DEBIN';if(ML_CUIT[r.cuit])r.ent2=ML_CUIT[r.cuit]}
+    else if(/TRANSFERENCIA.*ACREDITADA/i.test(su)){r.tipo='transf';r.k='in';if(!plata('Importe'))return no('monto');fecha(/Fecha:? (\d{2})\/(\d{2})\/(\d{4})/);q=/CUI[TL] origen:? ([\d-]{11,13})/i.exec(T);r.cuit=q?q[1].replace(/\D/g,''):'';r.c=tr('Transferencia recibida')}
+    else if(/^Realizaste una transferencia/i.test(su)){r.tipo='transf';r.k='out';if(!plata('Importe'))return no('monto');fecha(/(\d{2})\/(\d{2})\/(\d{4}) - (\d{2}:\d{2})/);
+      q=/Destinatario:? (?:Fecha y hora:? )?(.{2,60}?) (?:\d{2}\/\d{2}\/\d{4}|CUI[LT]|CBU|CVU|Importe)/i.exec(T);r.c=q?q[1]:tr('Transferencia');q=/CUI[LT]:? (?:Motivo:? )?([\d-]{11,13})\b/i.exec(T);r.cuit=q?q[1].replace(/\D/g,''):'';if(q=/Número de referencia:? (?:\d{22} )?(\d{8,20})\b/i.exec(T))r.ref=q[1];if(mlYo(r.c,yo))r.propia=1}
+    else if(/^Ordenaste un[a]? (suscripción|rescate)/i.test(su)){r.tipo='inv';r.propia=1;r.k=/rescate/i.test(su)?'in':'out';if(!plata('Monto'))return no('monto');fecha(/Fecha de la orden:? (\d{2})\/(\d{2})\/(\d{4})/);q=/custodia: Fondo(?: Común de Inversión)?:? (.{2,60}?) Monto/i.exec(T);r.fondo=q?q[1]:'';r.c=r.fondo||'FCI';if(q=/Número de referencia:? (\d{8,20})/i.exec(T))r.ref=q[1]}
+    else return no('aviso');
+    if(r.cuit&&cuits.includes(r.cuit))r.propia=1}
+  else if(r.e==='Mercado Pago'){let q;
+    if(q=/^Pago aprobado en (.+)/i.exec(su)){r.tipo='compra';r.k='out';if(!plata('Pagaste'))return no('monto');r.c=q[1].slice(0,40);
+      if(q=/([\p{L}][\p{L} ]{1,25}?) (Crédito|Débito) ····\s*(\d{4})/u.exec(T.slice(T.search(/Pagaste/i)+8).replace(/^[\s$\d.,USD]+/,''))){const b=q[1];r.medio=/cr/i.test(q[2])?'credito':'debito';r.u4=q[3];const E=BQ_APP.find(x=>x[0].test(b));r.e=E?E[1]:b}
+      if((q=new RegExp('(\\d{1,2}) cuotas? de '+ML_NUM,'i').exec(T))&&+q[1]>1){r.cuotas=+q[1];r.cuota=ocrNum(q[3])}
+      if(q=/activities\?q=(\d+)/.exec(m.tx||''))r.ref=q[1]}
+    else if(/^Tu transferencia fue enviada/i.test(su)){r.tipo='transf';r.k='out';if(!plata('transferencia de'))return no('monto');q=/Nombre y apellido: (.{2,60}?) Entidad: (.{2,40}?) Número/i.exec(T);r.c=q?q[1]:tr('Transferencia');if(q){const n=q[2],E=BQ_APP.find(x=>x[0].test(n));r.ent2=E?E[1]:n}if(mlYo(r.c,yo))r.propia=1}
+    else if(/^Pagaste (el resumen|parte de|el total|tu resumen|tus consumos)|^Pagaste (US|U\$|\$)/i.test(su)){r.tipo='tarjeta';r.k='out';r.propia=1;if(!plata('Pagaste'))return no('monto');r.c=tr('Pago de tarjeta')+' Mercado Pago'}
+    else return no('aviso')}
+  else{let q;if(!/^Ingresó una compra/i.test(su))return no('aviso');r.tipo='compra';r.k='out';r.medio='credito';if(!plata('TU COMPRA'))return no('monto');
+    q=/COMERCIO:?\s*(.{2,60}?)\s*(?:Titular|Adicional|Tarjeta|Plan)/i.exec(T);r.c=q?q[1].replace(/[\s-]+$/,'').slice(0,40):'';
+    if((q=/Plan\s*(\d{1,2})\s*cuotas?/i.exec(T))&&+q[1]>1)r.cuotas=+q[1];if(/en D[ÓO]LARES/i.test(T))r.usd=true;
+    if(q=/(\d{1,2})\/(ENE|FEB|MAR|ABR|MAY|JUN|JUL|AGO|SEP|SET|OCT|NOV|DIC)[A-Z]*(?:\s*-\s*(\d{1,2}:\d{2}))?/i.exec(T)){const mo=OCR_MES[q[2].toLowerCase()];let y=at.getFullYear();if(mo>at.getMonth()+2)y--;r.d=y+'-'+p2(mo)+'-'+p2(q[1]);if(q[3])r.hr=q[3].padStart(5,'0')}}
+  if(!r.c)r.c=r.e;const cat=OCR_CAT.find(x=>x[0].test(r.c));if(cat&&r.tipo==='compra')r.cat=cat[1];r.at=+at;return r}
+// Junta los avisos que cuentan la misma plata: el DEBIN del banco y el "pagaste tu resumen" de la billetera, o la salida y la entrada de un pase propio.
+function mailJuntar(L){const o=L.filter(x=>x&&x.a>0).map(x=>({...x})).sort((x,y)=>x.at-y.at),fuera=new Set();
+  o.forEach((x,i)=>{if(fuera.has(i))return;for(let j=0;j<o.length;j++){if(j===i||fuera.has(j)||fuera.has(i))continue;const y=o[j];if(Math.abs(x.a-y.a)>0.009||!!x.usd!==!!y.usd||Math.abs(x.at-y.at)>10*60000||x.fuente===y.fuente)continue;
+    if(x.tipo==='debin'&&x.k==='out'&&y.tipo==='tarjeta'&&x.ent2===y.fuente){x.tipo='tarjeta';x.propia=1;x.c=y.c;x.junto=1;fuera.add(j)}
+    else if(x.k==='out'&&y.k==='in'&&x.propia&&x.tipo==='transf'&&(y.tipo==='transf'||y.tipo==='debin')&&(!x.ent2||x.ent2===y.e)){x.tf=1;x.ent2=y.e;x.junto=1;fuera.add(j)}}});
+  return o.filter((x,i)=>!fuera.has(i))}
 function bqDup(r){return S.tx.some(x=>Math.abs(x.a-r.a)<0.01&&x.d===r.d&&(!r.e||!x.e||x.e===r.e))}
 async function bqLoad(){if(!(window.MuninNative&&MuninNative.canBanco&&MuninNative.canBanco()))return;try{const o=await MuninNative.bancoPend(),old=JSON.stringify((U.bq||[]).map(x=>x.id));
   U.bqOn=!!o.on;U.bq=(o.items||[]).map(x=>({...x,r:bqParse(x)})).filter(x=>x.r.a>0).sort((a,b)=>b.at-a.at);const ign=(o.items||[]).filter(x=>!(bqParse(x).a>0)).map(x=>x.id);if(ign.length)MuninNative.bancoClear(ign);
   if(old!==JSON.stringify(U.bq.map(x=>x.id))||U.v==='cfg')render()}catch(e){}}
 function bqHtml(){const L=U.bq||[];if(!L.length)return '';
   return `<div class="panel" style="margin:0 0 14px"><h2>${tr('Detectados en avisos del banco ({0})',L.length)}</h2>${L.slice(0,8).map(x=>{const r=x.r,dup=bqDup(r);return `<div class="row" style="flex-wrap:wrap;gap:6px;align-items:center"><span class="t" style="flex:1 1 60%"><b class="${r.k==='in'?'pos':'neg'}">${r.k==='in'?'+':'-'}${money(r.a,r.usd?'USD':BASE)}</b> ${esc(r.c||'')}<br><small>${esc(r.e||x.app||'')} · ${fD(r.d)} ${r.hr}${dup?` · <b>${tr('¿ya cargado?')}</b>`:''}</small></span><button class="chip" data-a="bqc" data-id="${esc(x.id)}">${tr('Cargar')}</button><button class="x" data-a="bqx" data-id="${esc(x.id)}" aria-label="${tr('Descartar')}">×</button></div>`}).join('')}${L.length>1?`<div class="dots" style="margin-top:8px"><button class="chip" data-a="bqt">${tr('Descartar todos')}</button></div>`:''}</div>`}
-// APK: eventos de los calendarios del teléfono (Google Calendar incluido), solo lectura.
-let EXT=[];
+// APK: calendarios del teléfono (Google Calendar incluido). Se leen siempre; se escriben solo si se eligió un calendario de destino.
+// Cada evento de Rumbo unido a uno del teléfono guarda t.gc={dv,id,sy,cal,b,p}: b es la última versión de Rumbo y p la última del teléfono,
+// así se sabe de qué lado cambió. x=1: allá se volvió algo que Rumbo no puede representar y se muestra la versión del teléfono.
+let EXT=[],EXTR=[];
+const CAL={
+ F:['t','d','h','he','lu','rp'],p2:n=>String(n).padStart(2,'0'),
+ ymd(d,u){return u?d.getUTCFullYear()+'-'+this.p2(d.getUTCMonth()+1)+'-'+this.p2(d.getUTCDate()):d.getFullYear()+'-'+this.p2(d.getMonth()+1)+'-'+this.p2(d.getDate())},
+ hm(d){return this.p2(d.getHours())+':'+this.p2(d.getMinutes())},
+ // Evento de Rumbo, solo con los datos que se comparten.
+ ev(t){const he=t.h?(t.he&&t.he>t.h?t.he:(addMin(t.h,60)>t.h?addMin(t.h,60):'23:59')):'';return{t:t.t||'',d:t.d,h:t.h||'',he,lu:t.lu||'',rp:t.rp||''}},
+ // Los meses cortos se cuentan distinto en Rumbo y en Google: una repetición mensual del 29, 30 o 31 queda solo en Rumbo.
+ va(t){return !!(t.ev&&t.t&&/^\d{4}-\d\d-\d\d$/.test(t.d)&&!(t.rp==='m'&&+t.d.slice(8)>28))},
+ aTel(n){const ad=!n.h,at=(d,h)=>new Date(+d.slice(0,4),+d.slice(5,7)-1,+d.slice(8),+h.slice(0,2),+h.slice(3)).getTime(),u=Date.UTC(+n.d.slice(0,4),+n.d.slice(5,7)-1,+n.d.slice(8));
+  return{t:n.t,lu:n.lu,ad,s:ad?u:at(n.d,n.h),e:ad?u+86400000:at(n.d,n.he),rr:n.rp?'FREQ='+{d:'DAILY',w:'WEEKLY',m:'MONTHLY'}[n.rp]:''}},
+ regla(rr,d){if(!rr)return '';const o={};rr.replace(/^RRULE:/i,'').split(';').forEach(x=>{const [k,v]=x.split('=');if(k)o[k.toUpperCase()]=v});const f={DAILY:'d',WEEKLY:'w',MONTHLY:'m'}[o.FREQ];if(!f)return null;
+  for(const k in o){if(k==='FREQ'||k==='WKST'||(k==='INTERVAL'&&o[k]==='1'))continue;if(k==='BYDAY'&&f==='w'&&o[k]===['SU','MO','TU','WE','TH','FR','SA'][new Date(d+'T12:00').getDay()])continue;if(k==='BYMONTHDAY'&&f==='m'&&+o[k]===+d.slice(8))continue;return null}
+  return f==='m'&&+d.slice(8)>28?null:f},
+ // Evento del teléfono en el formato de Rumbo, o null si Rumbo no lo puede representar sin perder algo.
+ deTel(i){if(i.x||i.gu>1||i.e<i.s)return null;const a=new Date(i.s),b=new Date(i.e),d=this.ymd(a,i.ad),n={t:i.t||tr('(sin título)'),d,h:'',he:'',lu:i.lu||'',rp:''};
+  if(i.ad){if(i.e-i.s>86400000)return null}else{n.h=this.hm(a);n.he=this.hm(b);if(this.ymd(b)!==d||n.he<=n.h)return null}
+  const r=this.regla(i.rr,d);if(r===null)return null;n.rp=r;return n},
+ ig(a,b){return !!a&&!!b&&this.F.every(k=>(a[k]||'')===(b[k]||''))},
+ // Decide qué hacer con un evento unido. it: evento del teléfono, o null si no está.
+ paso(t,it){const g=t.gc;if(!it||it.no)return{q:'falta'};const P=this.deTel(it);if(!P)return{q:'raro'};
+  const R=this.ev(t),cr=!this.ig(R,g.b),cp=!this.ig(P,g.p);if(!cr&&!cp)return{q:g.x?'baja':'nada',v:P,P};if(!cr)return{q:'baja',v:P,P};if(!it.w)return{q:'baja',v:P,P};if(!cp)return{q:'sube',v:R,P};
+  // Cambió en los dos lados: se junta dato por dato; si es el mismo dato, queda el del calendario. La fecha y las horas van juntas.
+  const v={...R},G=[['t'],['lu'],['d','h','he','rp']];G.forEach(q=>{if(q.some(k=>(P[k]||'')!==((g.p||{})[k]||'')))q.forEach(k=>v[k]=P[k])});return{q:this.ig(v,P)?'baja':'junta',v,P}},
+ pon(t,v){t.t=v.t;t.d=v.d;['h','he','lu','rp'].forEach(k=>{if(v[k])t[k]=v[k];else delete t[k]})},
+ // Qué mandar al cambiar: solo lo distinto, para no pisar nada más.
+ dif(v,P){const w=this.aTel(v),o={};if(!P||v.t!==P.t)o.t=w.t;if(!P||(v.lu||'')!==(P.lu||''))o.lu=w.lu;if(!P||['d','h','he','rp'].some(k=>(v[k]||'')!==(P[k]||'')))Object.assign(o,{s:w.s,e:w.e,ad:w.ad,rr:w.rr});return o},
+ une(t,it,b){t.gc={dv:U.calDv,id:it.id,sy:it.sy||'',cal:it.cal,b:b||this.ev(t),p:this.deTel(it)}}
+};
 function calOn(){return localStorage.getItem('rumbo-cal-tel')==='1'}
-async function calLoad(){if(!(window.MuninNative&&MuninNative.canCal&&MuninNative.canCal()&&calOn()))return;try{if(!(await MuninNative.calStatus())){U.calNo=true;return}U.calNo=false;
-  const from=new Date(HB.add(today,-31)+'T00:00').getTime(),to=new Date(HB.add(today,62)+'T00:00').getTime(),L=await MuninNative.calEventos(from,to),p2=n=>String(n).padStart(2,'0');
-  const ymd=(d,u)=>u?d.getUTCFullYear()+'-'+p2(d.getUTCMonth()+1)+'-'+p2(d.getUTCDate()):d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate()),hm=d=>p2(d.getHours())+':'+p2(d.getMinutes());
-  const old=JSON.stringify(EXT);EXT=L.map(e=>{const a=new Date(e.s),b=new Date(e.e),o={id:'x'+e.id,t:e.t||tr('(sin título)'),d:ymd(a,e.ad),ev:1,ext:1,cal:e.cal||tr('Teléfono'),lu:e.lu||'',rm:-1,done:false};if(!e.ad){o.h=hm(a);const eb=ymd(b,false);o.he=eb===o.d?hm(b):'23:59';if(o.he<=o.h)delete o.he}return o});
-  if(old!==JSON.stringify(EXT)){render();natSync()}}catch(e){}}
+function calDest(){return +(localStorage.getItem('rumbo-cal-dest')||0)}
+function calNo(){try{return JSON.parse(localStorage.getItem('rumbo-cal-no'))||[]}catch(e){return []}}
+function calNat(){return !!(window.MuninNative&&MuninNative.canCal&&MuninNative.canCal()&&MuninNative.calGet)}
+// Arma lo que se ve en la agenda: los eventos del teléfono, sin los que ya son de Rumbo ni los calendarios ocultos.
+function calArma(){const mios=new Set(S.tasks.filter(t=>t.gc&&!t.gc.x&&t.gc.dv===U.calDv).map(t=>t.gc.id)),no=calNo(),out=[];
+  EXTR.forEach(e=>{if(mios.has(e.ev)||no.includes(e.ci))return;const a=new Date(e.s),b=new Date(e.e),d=CAL.ymd(a,e.ad),o={id:'x'+e.id,t:e.t||tr('(sin título)'),d,ev:1,ext:1,cal:e.cal||tr('Teléfono'),lu:e.lu||'',rm:-1,done:false,ge:e.ev,gr:e.r?1:0,gw:e.w?1:0};
+    if(!e.ad){o.h=CAL.hm(a);o.he=CAL.ymd(b)===d?CAL.hm(b):'23:59';if(o.he<=o.h)delete o.he;out.push(o);return}
+    const n=Math.min(62,Math.max(1,Math.round((e.e-e.s)/86400000)));for(let i=0;i<n;i++)out.push(i?{...o,id:o.id+'_'+i,d:HB.add(d,i)}:o)});
+  EXT=out}
+// Al restaurar una copia, los eventos se vuelven a unir por su identificador de Google; los que no estén allá se conservan en Rumbo.
+function calSuelta(){delete S.gdel;S.tasks.forEach(t=>{if(t.gc)t.gc.dv='-'})}
+async function calLoad(){if(!(calNat()&&calOn()))return;if(U.calBusy){U.calOtra=true;return}U.calBusy=true;
+  try{const st=await MuninNative.calStatus();if(!st.on){U.calNo=true;return}U.calNo=false;U.calDv=st.dv||'';U.calW=!!st.w;
+    const antes=JSON.stringify([EXT,S.tasks]),leer=async()=>{let z=HB.add(today,62);if(calDest())S.tasks.forEach(t=>{if(t.ev&&!t.gc&&!t.gl&&CAL.va(t)&&t.d>=z)z=HB.add(t.d,1)});EXTR=await MuninNative.calEventos(new Date(HB.add(today,-31)+'T00:00').getTime(),new Date(z+'T00:00').getTime())};
+    U.calL=await MuninNative.calLista();await leer();if(U.calW&&calUsa()&&await calSync())await leer();
+    calArma();if(antes!==JSON.stringify([EXT,S.tasks])){save();const ae=document.activeElement;if(!(ae&&/INPUT|TEXTAREA|SELECT/.test(ae.tagName)))render()}}
+  catch(e){U.calErr=String(e&&e.message||e)}finally{U.calBusy=false;if(U.calOtra){U.calOtra=false;calPronto()}}}
+function calUsa(){return !!(calDest()||(S.gdel||[]).length||S.tasks.some(t=>t.gc))}
+function calPronto(){if(!(calNat()&&calOn()&&calUsa()))return;clearTimeout(window.__calT);window.__calT=setTimeout(calLoad,700)}
+// Ida y vuelta. Devuelve true si escribió algo en el teléfono.
+async function calSync(){let hubo=false;const N=MuninNative,vivo=t=>S.tasks.includes(t),cals=U.calL||[],dest=cals.find(c=>c.id===calDest()&&c.w);
+  // 1. Lo que se borró en Rumbo se borra allá. Solo cuentan los borrados hechos a mano, nunca una restauración ni un "borrar todo".
+  for(const g of [...(S.gdel||[])]){let ok=true;if(g.dv===U.calDv){try{ok=await N.calDel(g.id,g.sy);hubo=true;if(!ok)toast(tr('Ese evento tiene invitados o no se puede cambiar: sigue en tu calendario.'))}catch(e){continue}}S.gdel=(S.gdel||[]).filter(x=>x!==g)}
+  // 2. Eventos ya unidos.
+  const L=S.tasks.filter(t=>t.gc),R=L.length?await N.calGet(L.map(t=>({id:t.gc.dv===U.calDv?t.gc.id:0,sy:t.gc.sy}))):[],faltan=[];
+  for(let i=0;i<L.length;i++){const t=L[i],it=R[i]||null;if(!vivo(t)||!t.gc)continue;const g=t.gc;
+    if(g.dv!==U.calDv){if(it){g.dv=U.calDv;g.id=it.id;g.cal=it.cal}else{const m=calPar(t);if(m){const z=(await N.calGet([{id:m}]))[0];if(z)CAL.une(t,z)}continue}}
+    const r=CAL.paso(t,it);
+    if(r.q==='falta'){const c=cals.find(c=>c.id===g.cal);if(c&&c.sy)faltan.push(t);continue}
+    g.id=it.id;g.sy=it.sy||g.sy;g.cal=it.cal;
+    if(r.q==='raro'){g.x=1;continue}delete g.x;
+    if(r.q==='baja'){CAL.pon(t,r.v);g.b=CAL.ev(t);g.p=r.P}
+    else if(r.q==='sube'||r.q==='junta'){try{const z=await N.calPut(it.id,0,CAL.dif(r.v,r.P));hubo=true;if(!vivo(t))continue;if(r.q==='junta')CAL.pon(t,r.v);g.b=r.v;g.p=z?CAL.deTel(z):r.v}catch(e){U.calErr=String(e&&e.message||e)}}}
+  // 3. Borrados allá. Si faltan muchos juntos puede ser que el teléfono esté rearmando el calendario: se pregunta en vez de borrar.
+  const unidos=L.filter(t=>vivo(t)&&t.gc&&t.gc.dv===U.calDv).length;
+  if(faltan.length>3&&faltan.length*2>unidos){if(U.calDuda!==faltan.length)toast(tr('{0} eventos ya no están en tu calendario. Decide qué hacer en Ajustes.',faltan.length));U.calDuda=faltan.length;U.calFal=faltan.map(t=>t.id)}
+  else{U.calDuda=0;U.calFal=[];if(faltan.length){const f=new Set(faltan);S.tasks=S.tasks.filter(t=>!f.has(t));toast(faltan.length===1?tr('«{0}» se borró en tu calendario y también en Rumbo.',faltan[0].t):tr('{0} eventos se borraron en tu calendario y también en Rumbo.',faltan.length))}}
+  // 4. Eventos de Rumbo que todavía no están allá: si ya hay uno igual se unen, si no se crean.
+  if(dest)for(const t of S.tasks.filter(t=>t.ev&&!t.gc&&!t.gl&&CAL.va(t)&&(t.rp||t.d>=today))){if(!vivo(t))continue;
+    try{const m=calPar(t);if(m){const z=(await N.calGet([{id:m}]))[0];if(z&&CAL.ig(CAL.deTel(z),CAL.ev(t))){CAL.une(t,z);save();continue}}
+      const b=CAL.ev(t),z=await N.calPut(0,dest.id,CAL.aTel(b));hubo=true;if(!z)continue;if(vivo(t)){CAL.une(t,z,b);save()}else await N.calDel(z.id,z.sy)}catch(e){U.calErr=String(e&&e.message||e);break}}
+  return hubo}
+// Busca en el teléfono un evento igual que no esté unido a otro de Rumbo.
+function calPar(t){const n=CAL.ev(t),us=new Set(S.tasks.filter(x=>x!==t&&x.gc&&x.gc.dv===U.calDv).map(x=>x.gc.id)),e=EXTR.find(e=>!us.has(e.ev)&&!!e.r===!!n.rp&&(e.t||'').trim().toLowerCase()===n.t.trim().toLowerCase()&&(n.h?!e.ad&&CAL.hm(new Date(e.s))===n.h:e.ad)&&(n.rp?rmatch(t,CAL.ymd(new Date(e.s),e.ad)):CAL.ymd(new Date(e.s),e.ad)===n.d));return e?e.ev:0}
+function calBorrado(t){if(t&&t.gc&&!t.gc.x&&calNat()&&calOn())(S.gdel=S.gdel||[]).push({dv:t.gc.dv,id:t.gc.id,sy:t.gc.sy})}
+// Cambia o borra un evento que nació en el calendario del teléfono.
+async function calExt(id,v){const t=EXT.find(x=>x.id===id);if(!t)return;
+  try{if(!U.calW){const st=await MuninNative.calPedir(true);U.calW=!!st.w;if(!st.w){toast(tr('Sin permiso para cambiar el calendario.'));return}}
+    const it=(await MuninNative.calGet([{id:t.ge}]))[0];if(!it){toast(tr('Ese evento ya no está en tu calendario.'));await calLoad();return}
+    const P=CAL.deTel(it);if(!P||it.rr||!it.w){toast(tr('Este evento tiene invitados o una repetición: cámbialo desde tu calendario.'));return}
+    if(v)await MuninNative.calPut(it.id,0,CAL.dif({...v,rp:''},P));else if(!(await MuninNative.calDel(it.id,it.sy)))throw new Error('no');
+    U.te=null;await calLoad();toast(v?tr('Cambio guardado en tu calendario.'):tr('Evento borrado de tu calendario.'))}
+  catch(e){toast(tr('El calendario no aceptó el cambio. Prueba de nuevo.'))}}
+function calForm(t){return `<form data-f="evt" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px"><input type="hidden" name="id" value="${t.id}"><label class="fl" style="flex:1 1 100%">${tr('Título')}<input type="text" name="t" value="${esc(t.t)}" required maxlength="200"></label><label class="fl">${tr('Fecha')}<input type="date" name="d" value="${t.ext?t.d:(S.tasks.find(x=>x.id===t.id)||t).d}" required></label><label class="fl">${tr('Desde')}<input type="time" name="h" value="${t.h||''}"></label><label class="fl">${tr('Hasta')}<input type="time" name="he" value="${t.he||''}"></label><label class="fl" style="flex:1 1 100%">${tr('Lugar')}<input type="text" name="lu" value="${esc(t.lu||'')}" maxlength="200"></label>${t.ext?'':`<label class="fl">${tr('Repetir')}<select name="rp"><option value="">${tr('No se repite')}</option>${['d','w','m'].map(k=>`<option value="${k}"${t.rp===k?' selected':''}>${RPN[k]}</option>`).join('')}</select></label>`}<div class="dots" style="gap:8px;flex:1 1 100%"><button class="main">${tr('Guardar')}</button><button type="button" class="chip" data-a="tex">${tr('Cancelar')}</button></div></form>`}
+function calHtml(){const on=calOn()&&!U.calNo,L=U.calL||[],no=calNo(),dd=calDest(),W=L.filter(c=>c.w);
+  return `<div class="empty" style="padding:0 0 8px;text-align:left"><b>${tr('Calendarios del teléfono.')}</b> ${tr('Muestra en tu agenda los eventos de los calendarios del teléfono, incluido Google Calendar.')}${on?`<br>✓ ${tr('Activado.')}`:''}</div>
+  ${on&&L.length?`<div style="margin:0 0 10px">${L.map(c=>`<label style="display:flex;gap:8px;align-items:center;padding:6px 0"><input type="checkbox" data-calv="${c.id}"${no.includes(c.id)?'':' checked'}><span>${esc(c.n||c.ac)}${c.ac&&c.ac!==c.n?` <small>${esc(c.ac)}</small>`:''}</span></label>`).join('')}</div>`:''}
+  ${on?`<label class="fl" style="margin-bottom:6px">${tr('Guardar los eventos de Rumbo en')}<select data-cald><option value="0">${tr('Solo en Rumbo')}</option>${W.map(c=>`<option value="${c.id}"${c.id===dd?' selected':''}>${esc(c.n||c.ac)}${c.ac&&c.ac!==c.n?' · '+esc(c.ac):''}</option>`).join('')}</select></label><div class="empty" style="padding:0 0 8px;text-align:left">${tr('Si eliges un calendario, tus eventos de hoy en adelante se copian ahí, y lo que cambies o borres en un lado se cambia o se borra en el otro. Las tareas quedan solo en Rumbo.')}</div>`:''}
+  ${on&&U.calDuda?`<div class="empty" style="padding:0 0 8px;text-align:left"><b>${tr('{0} eventos ya no están en tu calendario.',U.calDuda)}</b></div><div class="dots" style="gap:8px;flex-wrap:wrap;margin-bottom:12px"><button class="chip" data-a="cdq">${tr('Conservarlos en Rumbo')}</button><button class="chip" data-a="cdb">${tr('Borrarlos también en Rumbo')}</button></div>`:''}
+  <div class="dots" style="gap:8px;flex-wrap:wrap;margin-bottom:12px">${on?`<button class="chip" data-a="ctx">${tr('Dejar de mostrarlos')}</button>`:`<button class="chip" data-a="cta">${tr('Mostrar mis calendarios')}</button>`}</div>`}
 async function ocrImage(fl){const st=document.getElementById('ocr-st'),f=document.querySelector('form[data-f="tx"]');if(!f)return;
   const say=t=>{if(st){st.hidden=false;st.textContent=t}};
   try{const dt=new DataTransfer();dt.items.add(fl);f.elements.im.files=dt.files}catch(e){}
@@ -1470,7 +1597,10 @@ document.addEventListener('click',e=>{
   else if(a==='djx'){const k='n'+b.dataset.d;if(U.cf!==k){U.cf=k;render();return}U.cf=null;delete S.notes[b.dataset.d];U.dr=null;if(U.dj===b.dataset.d)U.dj=null;toast(tr('Nota borrada.'))}
   else if(a==='dsc'){U.df={};U.dn=30}
   else if(a==='dm')U.dn=(U.dn||30)+30;
-  else if(a==='td'){S.tasks=S.tasks.filter(x=>x.id!==id);if(U.pot===id)U.pot=''}
+  else if(a==='tee'){U.te=id;U.txb=null}
+  else if(a==='tex')U.te=null;
+  else if(a==='txb'){if(U.txb!==id){U.txb=id;render();return}U.txb=null;calExt(id,null);return}
+  else if(a==='td'){calBorrado(S.tasks.find(x=>x.id===id));S.tasks=S.tasks.filter(x=>x.id!==id);if(U.pot===id)U.pot=''}
   else if(a==='xx'){const t=S.tx.find(x=>x.id===id);if(t&&t.im)IMG.del(id);S.tx=S.tx.filter(x=>x.id!==id&&!(t&&t.tf&&x.tf===t.tf))}
   else if(a==='ap'||a==='au'||a==='as'||a==='ae'||a==='te'){U.ed={k:a,id};U.cf=null}
   else if(a==='ec')U.ed=null;
@@ -1528,8 +1658,9 @@ document.addEventListener('click',e=>{
   else if(a==='bqx'){MuninNative.bancoClear([b.dataset.id]);U.bq=(U.bq||[]).filter(x=>x.id!==b.dataset.id)}
   else if(a==='bqt'){MuninNative.bancoClear((U.bq||[]).map(x=>x.id));U.bq=[]}
   else if(a==='bqa'){MuninNative.bancoAbrir();return}
-  else if(a==='cta'){MuninNative.calPedir().then(ok=>{if(ok){localStorage.setItem('rumbo-cal-tel','1');U.calNo=false;calLoad();toast(tr('Listo: tus calendarios del teléfono se ven en la agenda.'))}else toast(tr('Sin permiso de calendario. Puedes darlo en Ajustes de Android > Apps > Rumbo > Permisos.'));render()});return}
-  else if(a==='ctx'){localStorage.setItem('rumbo-cal-tel','0');EXT=[];natSync();toast(tr('Ya no se muestran los calendarios del teléfono.'))}
+  else if(a==='cta'){MuninNative.calPedir().then(st=>{if(st.on){localStorage.setItem('rumbo-cal-tel','1');U.calNo=false;calLoad().then(()=>render());toast(tr('Listo: tus calendarios del teléfono se ven en la agenda.'))}else toast(tr('Sin permiso de calendario. Puedes darlo en Ajustes de Android > Apps > Rumbo > Permisos.'));render()});return}
+  else if(a==='ctx'){localStorage.setItem('rumbo-cal-tel','0');EXT=[];EXTR=[];natSync();toast(tr('Ya no se muestran los calendarios del teléfono.'))}
+  else if(a==='cdq'||a==='cdb'){const f=new Set(U.calFal||[]);if(a==='cdb')S.tasks=S.tasks.filter(t=>!f.has(t.id));else S.tasks.forEach(t=>{if(f.has(t.id)){delete t.gc;t.gl=1}});U.calDuda=0;U.calFal=[]}
   else if(a==='fxr'){fxLoad(true).then(ok=>toast(ok?tr('Cotizaciones actualizadas.'):tr('No se pudieron actualizar las cotizaciones. Revisa la conexión.')));return}
   else if(a==='cl'){U.bqSel=null;U.gn=false;U.dw=false;U.nc=U.nm=U.nf=U.nk=false;U.hn=null;U.rn=U.on=false;U.ed=null}
   else if(a==='zo'){U.as=U.as||{};Object.assign(U.as,{open:true,cmd:null,done:'',msg:''})}
@@ -1584,7 +1715,10 @@ document.addEventListener('click',e=>{
   else if(a==='cm'){U.m+=+b.dataset.n;if(U.m<0){U.m=11;U.y--}if(U.m>11){U.m=0;U.y++}}
   save();render();
 });
-document.addEventListener('change',e=>{const sel=e.target;if(sel.dataset&&sel.dataset.pais!==undefined){paisCambiar(sel.value);return}if(sel.dataset&&sel.dataset.mon!==undefined){paisCambiar('XX',sel.value);return}if(sel.dataset&&sel.dataset.fxa!==undefined){localStorage.setItem('rumbo-fx-auto',sel.checked?'1':'0');if(sel.checked)fxLoad(true);render();return}if(sel.dataset&&sel.dataset.rmid){const t=S.tasks.find(x=>x.id===sel.dataset.rmid);if(t){if(sel.value==='')delete t.rm;else t.rm=+sel.value;save();render();toast(sel.value===''?tr('Aviso por defecto.'):rmTxt(+sel.value)+'.')}return}if(sel.dataset&&sel.dataset.rmdef!==undefined){localStorage.setItem('rumbo-aviso-def',sel.value);natSync();render();toast(tr('Aviso por defecto: {0}.',rmTxt(+sel.value)));return}if(sel.dataset&&sel.dataset.resh!==undefined){localStorage.setItem('rumbo-resumen',sel.value);natSync();render();toast(sel.value==='no'?tr('Resumen diario apagado.'):tr('Resumen diario a las {0}.',sel.value));return}if(sel.dataset&&sel.dataset.ocr!==undefined){const fl=sel.files&&sel.files[0];if(fl)ocrImage(fl);sel.value='';return}if(sel.dataset&&sel.dataset.tty!==undefined){const f=sel.form,ev=sel.value==='ev';f.elements.t.placeholder=ev?tr('Nuevo evento (ej. reunión con el contador)'):tr('Nueva tarea');f.querySelectorAll('[data-evo]').forEach(x=>x.hidden=!ev);if(ev){const dt=f.querySelector('details.tfx');if(dt)dt.open=true}return}if(sel.dataset&&sel.dataset.bkf!==undefined){const fl=sel.files&&sel.files[0];if(fl){const r=new FileReader();r.onload=()=>{U.bk=String(r.result||'');U.rc=false;U.msg=tr('Archivo cargado. Toca Restaurar para recuperar esos datos.');render()};r.onerror=()=>toast(tr('No se pudo leer el archivo.'));r.readAsText(fl)}sel.value='';return}if(sel.dataset&&sel.dataset.ics!==undefined){const fl=sel.files&&sel.files[0];if(fl){const r=new FileReader();r.onload=()=>icsImport(String(r.result||''));r.onerror=()=>toast(tr('No se pudo leer el archivo.'));r.readAsText(fl)}sel.value='';return}if(sel.dataset&&sel.dataset.ui){U[sel.dataset.ui]=sel.value;render();return}if(sel.form&&sel.form.dataset.f==='hab'){hbVis(sel.form);return}if(sel.name==='k'&&sel.form&&sel.form.dataset.f==='tx'){const tf=sel.value==='tf',f=sel.form;f.querySelectorAll('[data-tf]').forEach(el=>el.hidden=!tf);f.querySelectorAll('[data-nt]').forEach(el=>el.hidden=tf);f.elements.c.required=!tf;f.elements.ac2.required=tf;return}if(sel.name==='t'&&sel.form&&sel.form.dataset.f==='acc'){const iv=!['efectivo','banco'].includes(sel.value);sel.form.querySelectorAll('[data-for]').forEach(el=>{el.hidden=(el.dataset.for==='inv')!==iv})}});
+document.addEventListener('change',e=>{const sel=e.target;if(sel.dataset&&sel.dataset.calv!==undefined){const k=+sel.dataset.calv,L=calNo().filter(x=>x!==k);if(!sel.checked)L.push(k);localStorage.setItem('rumbo-cal-no',JSON.stringify(L));calArma();natSync();return}
+  if(sel.dataset&&sel.dataset.cald!==undefined){const v=sel.value;if(v==='0'){localStorage.setItem('rumbo-cal-dest','0');toast(tr('Los eventos nuevos quedan solo en Rumbo.'));render();return}
+    MuninNative.calPedir(true).then(st=>{U.calW=!!st.w;if(st.w){localStorage.setItem('rumbo-cal-dest',v);toast(tr('Listo: tus eventos van y vienen con ese calendario.'));calLoad().then(()=>render())}else{toast(tr('Sin permiso para cambiar el calendario.'));render()}});return}
+  if(sel.dataset&&sel.dataset.pais!==undefined){paisCambiar(sel.value);return}if(sel.dataset&&sel.dataset.mon!==undefined){paisCambiar('XX',sel.value);return}if(sel.dataset&&sel.dataset.fxa!==undefined){localStorage.setItem('rumbo-fx-auto',sel.checked?'1':'0');if(sel.checked)fxLoad(true);render();return}if(sel.dataset&&sel.dataset.rmid){const t=S.tasks.find(x=>x.id===sel.dataset.rmid);if(t){if(sel.value==='')delete t.rm;else t.rm=+sel.value;save();render();toast(sel.value===''?tr('Aviso por defecto.'):rmTxt(+sel.value)+'.')}return}if(sel.dataset&&sel.dataset.rmdef!==undefined){localStorage.setItem('rumbo-aviso-def',sel.value);natSync();render();toast(tr('Aviso por defecto: {0}.',rmTxt(+sel.value)));return}if(sel.dataset&&sel.dataset.resh!==undefined){localStorage.setItem('rumbo-resumen',sel.value);natSync();render();toast(sel.value==='no'?tr('Resumen diario apagado.'):tr('Resumen diario a las {0}.',sel.value));return}if(sel.dataset&&sel.dataset.ocr!==undefined){const fl=sel.files&&sel.files[0];if(fl)ocrImage(fl);sel.value='';return}if(sel.dataset&&sel.dataset.tty!==undefined){const f=sel.form,ev=sel.value==='ev';f.elements.t.placeholder=ev?tr('Nuevo evento (ej. reunión con el contador)'):tr('Nueva tarea');f.querySelectorAll('[data-evo]').forEach(x=>x.hidden=!ev);if(ev){const dt=f.querySelector('details.tfx');if(dt)dt.open=true}return}if(sel.dataset&&sel.dataset.bkf!==undefined){const fl=sel.files&&sel.files[0];if(fl){const r=new FileReader();r.onload=()=>{U.bk=String(r.result||'');U.rc=false;U.msg=tr('Archivo cargado. Toca Restaurar para recuperar esos datos.');render()};r.onerror=()=>toast(tr('No se pudo leer el archivo.'));r.readAsText(fl)}sel.value='';return}if(sel.dataset&&sel.dataset.ics!==undefined){const fl=sel.files&&sel.files[0];if(fl){const r=new FileReader();r.onload=()=>icsImport(String(r.result||''));r.onerror=()=>toast(tr('No se pudo leer el archivo.'));r.readAsText(fl)}sel.value='';return}if(sel.dataset&&sel.dataset.ui){U[sel.dataset.ui]=sel.value;render();return}if(sel.form&&sel.form.dataset.f==='hab'){hbVis(sel.form);return}if(sel.name==='k'&&sel.form&&sel.form.dataset.f==='tx'){const tf=sel.value==='tf',f=sel.form;f.querySelectorAll('[data-tf]').forEach(el=>el.hidden=!tf);f.querySelectorAll('[data-nt]').forEach(el=>el.hidden=tf);f.elements.c.required=!tf;f.elements.ac2.required=tf;return}if(sel.name==='t'&&sel.form&&sel.form.dataset.f==='acc'){const iv=!['efectivo','banco'].includes(sel.value);sel.form.querySelectorAll('[data-for]').forEach(el=>{el.hidden=(el.dataset.for==='inv')!==iv})}});
 document.addEventListener('submit',e=>{
   e.preventDefault();const f=e.target,d=new FormData(f),k=f.dataset.f;
   if(k==='task'){const h=d.get('h')||'',tg=[...new Set((d.get('tg')||'').split(',').map(x=>x.trim().replace(/^#/,'').toLowerCase()).filter(Boolean))].slice(0,5),rm=d.get('rm');
@@ -1592,6 +1726,8 @@ document.addEventListener('submit',e=>{
     if(d.get('ty')==='ev'){t.ev=1;const lu=(d.get('lu')||'').trim();if(lu)t.lu=lu}
     if(h){t.h=h;if(d.get('he')&&d.get('he')>h)t.he=d.get('he');else if(t.ev)t.he=addMin(h,60)<h?'23:59':addMin(h,60);if(rm!==''&&rm!==null)t.rm=+rm}
     if(+d.get('pr'))t.pr=+d.get('pr');if(tg.length)t.tg=tg;if(d.get('rp'))t.rp=d.get('rp');S.tasks.push(t)}
+  if(k==='evt'){const id=d.get('id'),h=d.get('h')||'',v={t:d.get('t').trim(),d:d.get('d'),h,he:h&&d.get('he')>h?d.get('he'):'',lu:(d.get('lu')||'').trim(),rp:d.get('rp')||''};if(!v.t||!v.d)return;Object.assign(v,CAL.ev(v));
+    if(id[0]==='x'&&EXT.some(x=>x.id===id)){calExt(id,v);return}const t=S.tasks.find(x=>x.id===id);if(t){CAL.pon(t,v);delete t.gl}U.te=null}
   if(k==='st'){const t=S.tasks.find(x=>x.id===d.get('id'));if(t)(t.sub=t.sub||[]).push({id:uid(),t:d.get('t').trim(),d:false})}
   if(k==='dj'){const dt=d.get('d'),m=+d.get('m')||0,tx=(d.get('t')||'').trim(),ti=(d.get('ti')||'').trim();if(!dt||dt>today){toast(tr('Elige una fecha de hoy o anterior.'));return}if(m||tx||ti)S.notes[dt]={m,t:tx,ti};else delete S.notes[dt];U.dj=dt===today?null:dt;toast(m||tx||ti?tr('Nota guardada.'):tr('Nota vacía: no se guardó.'))}
   if(k==='ds'){U.df={q:(d.get('q')||'').trim(),m:d.get('m')||'',fr:d.get('fr')||'',to:d.get('to')||''};U.dn=30}
@@ -1617,7 +1753,7 @@ document.addEventListener('submit',e=>{
   if(k==='bk'){const t=d.get('j').trim();U.bk=t;let o;try{o=JSON.parse(t)}catch(x){}
     if(!o||!['tasks','habits','tx','acc'].every(q=>Array.isArray(o[q]))||!o.acc.length){U.rc=false;U.msg=tr('El respaldo no es válido.');render();return}
     if(!U.rc){U.rc=true;U.msg=tr('Esto reemplaza todos los datos actuales. Toca de nuevo para confirmar.');render();return}
-    S=o;mig();U.rc=false;U.bk='';U.msg=tr('Datos restaurados.')}
+    S=o;calSuelta();mig();U.rc=false;U.bk='';U.msg=tr('Datos restaurados.')}
   if(k==='ed'){const E=U.ed;if(!E)return;const a=S.acc.find(x=>x.id===E.id),t=S.tx.find(x=>x.id===E.id);
     if(E.k==='ae'){const wl=liq(a),b0=accBal(a);a.n=d.get('n').trim()||a.n;a.e=(d.get('e')||'').trim();a.t=d.get('t');a.c=d.get('c');
       if(wl&&!liq(a)){a.v=b0;a.inv=b0;a.q=1;a.p=b0;a.hist=[{d:today,p:b0}];delete a.ini}else if(!wl&&liq(a)){a.ini=b0;delete a.v;delete a.inv;delete a.q;delete a.p;delete a.hist}else if(!wl&&d.get('q')!==null){const q=num(d.get('q')),i=num(d.get('i'));if(q>=0)a.q=q;if(i>=0)a.inv=i;a.v=a.q*a.p}
@@ -1656,7 +1792,7 @@ natSync();document.addEventListener('visibilitychange',()=>{if(document.hidden)n
 // APK: si el almacenamiento del navegador interno está vacío, recupera la copia guardada por Android
 if(window.MuninNative&&MuninNative.restore){
   if(S_HAD)MuninNative.persist(S);
-  else window.__rest=MuninNative.restore().then(j=>{if(!j)return;const o=JSON.parse(j);if(!o||!['tasks','habits','tx','acc'].every(q=>Array.isArray(o[q])))return;if(!(o.tasks.length||o.habits.length||o.tx.length||o.acc.length))return;S=Object.assign({tasks:[],habits:[],tx:[],acc:[]},o);mig();save();render();toast(tr('Recuperé tus datos guardados en el teléfono.'))}).catch(()=>{})}
+  else window.__rest=MuninNative.restore().then(j=>{if(!j)return;const o=JSON.parse(j);if(!o||!['tasks','habits','tx','acc'].every(q=>Array.isArray(o[q])))return;if(!(o.tasks.length||o.habits.length||o.tx.length||o.acc.length))return;S=Object.assign({tasks:[],habits:[],tx:[],acc:[]},o);calSuelta();mig();save();render();toast(tr('Recuperé tus datos guardados en el teléfono.'))}).catch(()=>{})}
 if(window.MuninNative&&MuninNative.bioAvail)MuninNative.bioAvail().then(v=>{U.bav=!!v;render()}).catch(()=>{});
 </script>
 <script>if('serviceWorker' in navigator&&location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>

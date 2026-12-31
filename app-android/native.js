@@ -129,11 +129,15 @@
     bancoPend: async function () { var b = P().RumboBanco; if (!b) return { on: false, items: [] }; return await b.pending(); },
     bancoAbrir: function () { var b = P().RumboBanco; if (b) return b.openSettings(); },
     bancoClear: function (ids) { var b = P().RumboBanco; if (b && ids.length) return b.clear({ ids: ids }); },
-    // Calendarios del teléfono (solo lectura).
+    // Calendarios del teléfono: lectura y, si se elige un calendario de destino, también escritura.
     canCal: function () { return !!P().RumboCalendario; },
-    calStatus: async function () { var c = P().RumboCalendario; if (!c) return false; return !!(await c.status()).on; },
-    calPedir: async function () { var c = P().RumboCalendario; if (!c) return false; return !!(await c.request()).on; },
+    calStatus: async function () { var c = P().RumboCalendario; if (!c) return { on: false }; return await c.status(); },
+    calPedir: async function (w) { var c = P().RumboCalendario; if (!c) return { on: false }; return await c.request({ w: !!w }); },
+    calLista: async function () { var c = P().RumboCalendario; if (!c) return []; return (await c.calendars()).items || []; },
     calEventos: async function (from, to) { var c = P().RumboCalendario; if (!c) return []; return (await c.events({ from: from, to: to })).items || []; },
+    calGet: async function (refs) { return (await P().RumboCalendario.get({ refs: refs })).items || []; },
+    calPut: async function (id, cal, ev) { return (await P().RumboCalendario.put({ id: id || 0, cal: cal || 0, ev: ev })).item || null; },
+    calDel: async function (id, sy) { return !!(await P().RumboCalendario.del({ id: id || 0, sy: sy || '' })).ok; },
     // ¿El celular tiene huella (u otra biometría) configurada?
     bioAvail: async function () {
       var b = P().NativeBiometric;
