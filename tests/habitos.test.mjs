@@ -8,7 +8,7 @@ const code = corte('const HB={', 'const FQN=') + '\n' + corte('const hbCant=', '
 const HOY = '2026-06-10'; // miércoles
 const iso = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
 const S = { habits: [] };
-const api = new Function('S', 'today', 'iso', 'tr', code + ';return{HB,hbDia,hbToque,hbAvisa}')(S, HOY, iso, x => x);
+const api = new Function('S', 'today', 'iso', 'tr', code + ';return{HB,hbDia,hbToque,hbAvisa,hbDescanso}')(S, HOY, iso, x => x);
 const h = o => ({ id: o.n, log: {}, cd: '2026-06-01', fq: 'd', wd: [], q: 1, u: 'c', g: 1, h: '', r: false, ...o });
 const pon = (...L) => { S.habits = L; };
 
@@ -47,4 +47,17 @@ test('Recordatorios semanales y mensuales paran al cumplir la cantidad y vuelven
   assert.equal(api.hbAvisa(w, '2026-06-12'), false); assert.equal(api.hbAvisa(w, '2026-06-15'), true);
   const m = h({ n: 'm', r: true, h: '08:00', fq: 'm', q: 1, log: { '2026-06-02': { s: 'done' } } });
   assert.equal(api.hbAvisa(m, '2026-06-30'), false); assert.equal(api.hbAvisa(m, '2026-07-01'), true);
+});
+test('Un día de descanso no suma ni corta la racha, no baja el porcentaje y no avisa', () => {
+  const a = h({ n: 'a', r: true, h: '08:00' }); for (let i = 1; i < 9; i++) a.log['2026-06-0' + i] = { s: 'done' };
+  a.log['2026-06-09'] = { s: 'rest' }; assert.equal(api.HB.runs(a).cur, 8); assert.equal(api.HB.pct([a], '2026-06-01', '2026-06-09'), 100);
+  a.log[HOY] = { s: 'rest' }; assert.equal(api.hbAvisa(a, HOY), false); assert.equal(api.HB.runs(a).cur, 8);
+  delete a.log['2026-06-09']; delete a.log[HOY]; assert.equal(api.HB.runs(a).cur, 0);
+});
+test('El botón de descanso respeta lo ya marcado y se deshace', () => {
+  const a = h({ n: 'a' }), b = h({ n: 'b' }), w = h({ n: 'w', fq: 'w', q: 2 }), l = h({ n: 'l', fq: 's', wd: [1] }); pon(a, b, w, l); api.hbToque(a, HOY);
+  assert.equal(api.hbDescanso(HOY), true); assert.equal(a.log[HOY].s, 'done'); assert.equal(b.log[HOY].s, 'rest'); assert.deepEqual([w.log, l.log], [{}, {}]);
+  const D = api.hbDia(HOY); assert.deepEqual([D.n, D.tot, D.de, D.L.length], [1, 1, 1, 3]);
+  assert.equal(api.hbDescanso(HOY), false); assert.deepEqual(b.log, {}); assert.equal(a.log[HOY].s, 'done');
+  api.hbDescanso(HOY); api.hbToque(b, HOY); assert.equal(b.log[HOY].s, 'done'); api.hbToque(b, HOY); assert.equal(b.log[HOY].s, 'rest');
 });
