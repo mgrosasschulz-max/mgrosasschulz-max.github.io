@@ -1,0 +1,45 @@
+
+===== VERSION 35
+instalar Performing Streamed Install
+Success
+antes de abrir List of devices attached
+emulator-5554	device x86_64,x86,arm64-v8a,armeabi-v7a,armeabi
+plugins SpeechRecognition,RumboWidget,RumboCalendario,SystemBars,LocalNotifications,TextRecognition,CapacitorCookies,WebView,Filesystem,NativeBiometric,Share,CapacitorHttp
+al tocar Foto se abre: mResumedActivity: ActivityRecord{8c48791 u0 com.google.android.documentsui/com.android.documentsui.picker.PickActivity t9}
+segundo disparo 
+aceptar 
+de vuelta en mResumedActivity: ActivityRecord{8c48791 u0 com.google.android.documentsui/com.android.documentsui.picker.PickActivity t9}
+no volvio; ui | ; | ; | ; | ; com.google.android.documentsui:id/sub_menu_list|List view ; |Show roots ; com.google.android.documentsui:id/option_menu_search|Search ; |More options
+visibilidad ["hidden","visible"]
+FORMULARIO {"monto":"","tipo":"out","cat":"","fecha":"2026-12-31","foto":0,"msg":""}
+copias de camara ERR ls: /sdcard/Android/data/io.github.mgrosasschulz_max.rumbo/files/Pictures: Permission denied
+OCR ticket.png SIN RESPUESTA
+OCR ticket.heic SIN RESPUESTA
+errores --------- beginning of main
+--------- beginning of system
+--------- beginning of kernel
+--------- beginning of crash
+
+===== VERSION 36
+instalar Performing Streamed Install
+Success
+antes de abrir List of devices attached
+emulator-5554	device x86_64,x86,arm64-v8a,armeabi-v7a,armeabi
+plugins RumboCalendario,RumboImagen,RumboWidget,SystemBars,LocalNotifications,RumboVoz,TextRecognition,CapacitorCookies,WebView,Filesystem,NativeBiometric,Share,CapacitorHttp
+al tocar Foto se abre: mResumedActivity: ActivityRecord{c4e4d9e u0 com.android.camera2/com.android.camera.CaptureActivity t10}
+aceptar com.android.camera2:id/done_button
+de vuelta en mResumedActivity: ActivityRecord{14508a7 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t8}
+no volvio; ui |Apps list ; com.google.android.apps.nexuslauncher:id/universal_smartspace_container| ; com.google.android.apps.nexuslauncher:id/clock|Thursday, Dec 31 ; com.google.android.apps.nexuslauncher:id/title_weather_text|Partly cloudy, 37°F ; |Messages ; |Chrome ; com.google.android.apps.nexuslauncher:id/search_container_all_apps|Search ; com.google.android.apps.nexuslauncher:id/mic_icon|Voice search
+visibilidad SIN RESPUESTA
+FORMULARIO SIN RESPUESTA
+copias de camara ERR ls: /sdcard/Android/data/io.github.mgrosasschulz_max.rumbo/files/Pictures: Permission denied
+OCR ticket.png SIN RESPUESTA
+OCR ticket.heic SIN RESPUESTA
+voz estado SIN RESPUESTA
+voz escuchar SIN RESPUESTA
+ui dictado SIN RESPUESTA
+copias despues de limpiar ERR ls: /sdcard/Android/data/io.github.mgrosasschulz_max.rumbo/files/Pictures: Permission denied
+errores --------- beginning of main
+--------- beginning of kernel
+--------- beginning of system
+--------- beginning of crash
