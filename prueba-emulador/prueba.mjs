@@ -29,28 +29,12 @@ async function version(v) {
   log('antes de abrir', sh('adb devices').trim(), sh('adb shell getprop ro.product.cpu.abilist').trim()); sh('adb logcat -c'); sh(`adb shell monkey -p ${PK} -c android.intent.category.LAUNCHER 1`); await wait(9000);
   if (!await conectar()) { log('NO CONECTA', arriba()); foto(v + '-noconecta'); log(sh('adb logcat -d -t 80 AndroidRuntime:E *:S')); return }
   log('plugins', await js('Object.keys(Capacitor.Plugins).join()')); await js(ABRIR);
-  await js(`document.addEventListener('visibilitychange',()=>{(window.__vis=window.__vis||[]).push(document.visibilityState)});1`);
-  await js(`document.querySelector('.ocrm').open=true;document.querySelector('form[data-f="tx"]').elements.c.value='escrito antes';document.querySelector('input[data-ocr][capture]').click();1`);
-  await wait(6000); log('al tocar Foto se abre:', arriba()); foto(v + '-1-foto');
-  for (const re of [/^NEXT$/i, /while using/i, /^allow$/i, /^next$/i, /^ok$/i]) { const t = await tocar(re); if (t) log('dialogo', t) }
-  sh('adb shell input keyevent 27'); await wait(5000); let t = await tocar(/shutter_button$/); if (!ui().some(x => /done_button|^done$/i.test(x.id + ' ' + x.d))) { log('segundo disparo', t); await wait(4000) }
-  foto(v + '-2-tomada'); log('aceptar', await tocar(/done_button$|:id\/btn_done|^Done$/i)); await wait(9000);
-  log('de vuelta en', arriba()); foto(v + '-3-vuelta'); if (!arriba().includes(PK)) { log('no volvio; ui', ui().filter(x => x.c === 'true').map(x => x.id + '|' + x.d).join(' ; ')); sh('adb shell input keyevent 4'); await wait(3000) }
-  log('visibilidad', await js('window.__vis')); log('FORMULARIO', await js(ESTADO));
-  log('copias de camara', sh(`adb shell ls /sdcard/Android/data/${PK}/files/Pictures`).trim());
-  for (const [f, m] of [['ticket.png', 'image/png'], ['ticket.heic', 'image/heic']]) {
-    await js(`U.nm=false;render();` + ABRIR);
-    const b = readFileSync(f).toString('base64');
-    log('OCR', f, await js(`(async()=>{const u=Uint8Array.from(atob('${b}'),c=>c.charCodeAt(0));if(MuninNative.ocr&&!MuninNative.__o){MuninNative.__o=MuninNative.ocr;MuninNative.ocr=async x=>window.__r=await MuninNative.__o(x)}window.__r=null;await ocrImage(new File([u],'${f}',{type:'${m}'}));return {f:${ESTADO},r:window.__r}})()`));
+  for (const f of ['ticket.png', 'ticket.jpg', 'ticket.heic', 'ticket420.heic', 'ticketj.heic']) {
+    sh('adb logcat -c'); let b = ''; try { b = readFileSync(f).toString('base64') } catch (e) { log(f, 'no existe'); continue }
+    log('convertir', f, b.length, await js(`Capacitor.Plugins.RumboImagen.jpeg({data:'${b}'}).then(r=>'ok '+r.data.length,e=>'error '+e.message)`));
+    log(sh('adb logcat -d').split('\n').filter(l => /heif|heic|hevc|ImageDecoder|skia|RumboImagen|codec2|MediaCodec/i.test(l)).slice(-12).join('\n'));
   }
-  foto(v + '-4-ocr');
-  if (v === '36') {
-    log('voz estado', await js('Capacitor.Plugins.RumboVoz.estado()'));
-    log('voz escuchar', await js(`(async()=>{const ev=[];Capacitor.Plugins.RumboVoz.addListener('voz',e=>ev.push(e.tipo+':'+e.codigo+':'+e.texto));const r=await Promise.race([MuninNative.listen(()=>{}).then(t=>'ok '+t,e=>'error '+e.code+' '+e.message),new Promise(r=>setTimeout(()=>r('sigue escuchando'),20000))]);MuninNative.cancelListen();return{r,ev}})()`));
-    await js(`U.nm=false;U.as={open:true,text:''};render();1`); await js(`document.querySelector('[data-a=zh]').click();1`); await wait(2500); foto('36-5-dictado'); log('ui dictado', await js(`document.querySelector('[role=dialog]').innerText`));
-    await js('MuninNative.limpiarFotos();1'); await wait(1500); log('copias despues de limpiar', sh(`adb shell ls /sdcard/Android/data/${PK}/files/Pictures`).trim() || '(ninguna)');
-  }
-  log('errores', sh('adb logcat -d AndroidRuntime:E *:S').trim().slice(-1500)); ws.close();
+  ws.close();
 }
-for (const v of ['35', '36']) { try { await version(v) } catch (e) { log('FALLO', v, String(e.stack)) } }
+for (const v of ['36']) { try { await version(v) } catch (e) { log('FALLO', v, String(e.stack)) } }
 process.exit(0);
