@@ -1,0 +1,15 @@
+
+===== VERSION 35
+instalar ERR Performing Streamed Install
+adb: failed to install apk35/Rumbo-debug.apk: Failure [INSTALL_FAILED_NO_MATCHING_ABIS: INSTALL_FAILED_NO_MATCHING_ABIS: Failed to extract native libraries, res=-113]
+antes de abrir List of devices attached
+emulator-5554	device x86_64
+NO CONECTA topResumedActivity=ActivityRecord{dc70b54 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity} t8}
+
+
+===== VERSION 36
+instalar ERR Performing Streamed Install
+adb: failed to install apk36/Rumbo-debug.apk: Failure [INSTALL_FAILED_NO_MATCHING_ABIS: INSTALL_FAILED_NO_MATCHING_ABIS: Failed to extract native libraries, res=-113]
+antes de abrir List of devices attached
+emulator-5554	device x86_64
+NO CONECTA topResumedActivity=ActivityRecord{dc70b54 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity} t8}
