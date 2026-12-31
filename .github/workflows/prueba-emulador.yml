@@ -1,0 +1,50 @@
+name: Prueba en Android simulado
+# Temporal: prueba cámara, lector y micrófono en un emulador. No publica nada en Releases.
+on:
+  push:
+    branches: [claude/prueba-emulador]
+    paths: ['prueba-emulador/prueba.*', '.github/workflows/prueba-emulador.yml']
+permissions:
+  contents: write
+  actions: read
+jobs:
+  probar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - name: Bajar la version 35 y la nueva
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          R=${{ github.repository }}
+          for n in 35 36; do
+            id=$(gh api "repos/$R/actions/workflows/android-apk.yml/runs?per_page=30" --jq ".workflow_runs[]|select(.run_number==$n)|.id")
+            gh run download "$id" -R "$R" -n Rumbo-apk -D "apk$n"
+          done
+          ls -l apk35 apk36
+          sudo apt-get update -qq; sudo apt-get install -y -qq libheif-examples libheif-plugin-x265 imagemagick >/dev/null || sudo apt-get install -y -qq libheif-examples imagemagick >/dev/null
+          convert -size 900x1100 xc:white -font DejaVu-Sans -pointsize 40 -fill black \
+            -annotate +60+90 'CARREFOUR' -annotate +60+170 'Ingresos Brutos 901-123' -annotate +60+250 'Fecha 28/12/2026' \
+            -annotate +60+400 'SUBTOTAL' -annotate +600+400 '$ 4.950,50' -annotate +60+480 'TOTAL' -annotate +600+480 '$ 3.950,50' \
+            -annotate +60+560 'EFECTIVO' -annotate +600+560 '$ 10.000,00' -annotate +60+640 'VUELTO' -annotate +600+640 '$ 6.049,50' ticket.png
+          heif-enc -q 80 ticket.png -o ticket.heic; ls -l ticket.*
+      - name: KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        continue-on-error: true
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -camera-back virtualscene -noaudio -no-boot-anim
+          script: node prueba-emulador/prueba.mjs
+      - name: Guardar el resultado en la rama
+        if: always()
+        run: |
+          git config user.name github-actions; git config user.email github-actions@github.com
+          git add prueba-emulador; git commit -qm "Resultado de la prueba [skip ci]" || true; git push
