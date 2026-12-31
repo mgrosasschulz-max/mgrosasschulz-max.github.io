@@ -29,7 +29,7 @@ async function version(v) {
   log('antes de abrir', sh('adb devices').trim(), sh('adb shell getprop ro.product.cpu.abilist').trim()); sh('adb logcat -c'); sh(`adb shell monkey -p ${PK} -c android.intent.category.LAUNCHER 1`); await wait(9000);
   if (!await conectar()) { log('NO CONECTA', arriba()); foto(v + '-noconecta'); log(sh('adb logcat -d -t 80 AndroidRuntime:E *:S')); return }
   log('plugins', await js('Object.keys(Capacitor.Plugins).join()')); await js(ABRIR);
-  for (const f of ['ticket.png', 'ticket.jpg', 'ticket.heic', 'ticket420.heic', 'ticketj.heic']) {
+  for (const f of ['ticket.png', 'ticket.jpg', 'ticket.heic', 'color.png', 'color.heic']) {
     sh('adb logcat -c'); let b = ''; try { b = readFileSync(f).toString('base64') } catch (e) { log(f, 'no existe'); continue }
     log('convertir', f, b.length, await js(`Capacitor.Plugins.RumboImagen.jpeg({data:'${b}'}).then(r=>'ok '+r.data.length,e=>'error '+e.message)`));
     log(sh('adb logcat -d').split('\n').filter(l => /heif|heic|hevc|ImageDecoder|skia|RumboImagen|codec2|MediaCodec/i.test(l)).slice(-12).join('\n'));
