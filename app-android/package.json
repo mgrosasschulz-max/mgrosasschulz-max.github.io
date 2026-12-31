@@ -9,7 +9,6 @@
     "icons": "bash scripts/icons.sh"
   },
   "dependencies": {
-    "@capacitor-community/speech-recognition": "8.0.0",
     "@capacitor-mlkit/text-recognition": "8.2.2",
     "@capacitor/android": "^9.2.0",
     "@capacitor/core": "^9.2.0",
