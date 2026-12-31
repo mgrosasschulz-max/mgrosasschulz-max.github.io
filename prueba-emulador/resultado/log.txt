@@ -1,0 +1,12 @@
+
+===== VERSION 35
+instalar Performing Streamed Install
+Success
+NO CONECTA ?
+ERR - waiting for device -
+
+
+===== VERSION 36
+instalar ERR adb: device 'emulator-5554' not found
+NO CONECTA ?
+ERR - waiting for device -
