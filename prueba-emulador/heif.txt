@@ -1,0 +1,37 @@
+ heif-info  libheif version: 1.21.2
+------------------------------------
+Usage: heif-info [options] <HEIF-image>
+
+options:
+  -d, --dump-boxes     show a low-level dump of all MP4 file boxes
+      --disable-limits disable all security limits (do not use in production environment)
+  -h, --help           show help
+  -v, --version        show version
+MIME type: image/heic
+main brand: heix
+compatible brands: mif1, heix, miaf
+
+image: 900x1100 (id=1), primary
+  colorspace: monochrome
+  bit depth: 8
+  color profile: nclx
+  alpha channel: no 
+  depth channel: no
+metadata:
+  none
+transformations:
+  none
+region annotations:
+  none
+text items:
+  none
+properties:
+none
+MIME items:
+-rw-r--r-- 1 runner runner 40285 Dec 31 03:55 ticket.heic
+-rw-r--r-- 1 runner runner 54569 Dec 31 03:55 ticket.jpg
+-rw-r--r-- 1 runner runner 24618 Dec 31 03:55 ticket.png
+-rw-r--r-- 1 runner runner 40285 Dec 31 03:55 ticket420.heic
+-rw-r--r-- 1 runner runner 47593 Dec 31 03:55 ticketj.heic
+libheif-aomdec.so
+libheif-x265.so
