@@ -128,11 +128,12 @@ nav{border-width:1px 0 0}
 .chip input{margin-right:6px;vertical-align:middle}
 .eye{position:absolute;top:0;right:0;z-index:1;background:none;border:0;color:var(--mut);padding:12px;min-width:44px;min-height:44px;cursor:pointer;line-height:0}
 .stat:has(.eye) b{padding-right:40px}
-@media (max-width:899px){.fxrow{flex-wrap:nowrap;overflow-x:auto;scroll-snap-type:x proximity;margin-right:-18px;padding-right:18px;scrollbar-width:none}.fxrow::-webkit-scrollbar{display:none}.fxrow .stat{flex:0 0 172px;scroll-snap-align:start}}
+@media (max-width:899px){.fxrow{display:grid;grid-template-columns:1fr 1fr}.fxrow .stat{padding:11px 13px}.fxrow .stat:only-child{grid-column:1/-1}.fxrow .stat span{display:block;line-height:1.35;margin-top:2px}.fxrow .stat>b{line-height:1.3;font-size:22px}}
 button.stat.on{border-color:var(--acc)}
 button.stat{font:inherit;color:inherit;text-align:left;cursor:pointer;display:block}
 .sub::first-letter,.mhead b::first-letter,.mh::first-letter,.cap1::first-letter{text-transform:uppercase}
 .cap1{display:block}
+.cdia{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:22px 0 8px}.cdia h2{margin:0;min-width:0}.cdia .chip{flex:none;min-height:44px;padding:8px 14px}.cadd{margin:0 0 14px}
 .t.cap1{display:inline-block}
 .gear{background:none;border:1px solid var(--line);color:var(--ink);border-radius:var(--r);width:44px;height:44px;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
 .gear[aria-pressed="true"]{border-color:var(--acc)}
@@ -403,7 +404,7 @@ nav{padding-left:calc(6px + env(safe-area-inset-left,0px));padding-right:calc(6p
 <div class="wrap"><div class="top"><div><h1 id="ttl"></h1><p class="sub" id="sub"></p></div><div id="act"></div></div><main id="app"></main></div>
 <nav id="nav"></nav>
 <script>window.RUMBO_WEB=1</script>
-<script src="i18n.js?v=51"></script>
+<script src="i18n.js?v=52"></script>
 <script>
 // Idiomas. El español es el texto original: tr('texto') busca la traducción en i18n.js y, si falta, deja el español.
 // {0}, {1}… son los datos que se completan. El idioma se elige la primera vez que se abre la app y en Ajustes > Idioma.
@@ -1225,7 +1226,7 @@ function vRes(){
   const ars=r=>r?P.s+(pes+uS*r).toLocaleString(LOC,{maximumFractionDigits:0}):'—';
   const st=(v,l)=>`<div class="stat"><b>${v}</b><span>${l}</span></div>`,fr=v=>P.s+(+v).toLocaleString(LOC,{maximumFractionDigits:v<1?4:2}),pl=basePl(),par=dol&&P.pn;
   const fxOtras=CURS.filter(c=>c!==BASE&&c!=='USD'&&fx[c.toLowerCase()]).map(c=>' · '+c+' '+fr(fx[c.toLowerCase()])).join('');
-  const fxHtml=S.acc.length?`<div class="stats fxrow" style="margin:10px 0 2px">${dol?st(usd(fx.ofi),tr('Total en USD oficial'))+(par?st(usd(fx.blue),`${tr('Total en USD')} ${par}`):'')+st(ars(fx.ofi),tr('Total en {0} (dólar oficial)',pl))+(par?st(ars(fx.blue),tr('Total en {0} (dólar {1})',pl,par)):''):st(ars(1),tr('Total en dólares'))}</div><div class="sub" style="margin:6px 0 0;text-transform:none;font-size:12px">${fx.d?`${(new Date(today)-new Date(fx.d))/864e5>=3?`⚠ ${tr('Cotizaciones desactualizadas')} · `:''}${fxCuando()}: ${dol?`${tr('dólar oficial')} ${fx.ofi?fr(fx.ofi):'—'}${par?' · '+par+' '+(fx.blue?fr(fx.blue):'—'):''}`:''}${dol?fxOtras:fxOtras.slice(3)}`:tr('Carga las cotizaciones desde la flechita de arriba (Cotizaciones) para ver estos totales.')}${miss.length?` ${tr('Falta la cotización de: {0}.',miss.join(', '))}`:''}</div>`:'';
+  const fxHtml=S.acc.length?`<div class="stats fxrow" style="margin:10px 0 2px">${dol?st(usd(fx.ofi),tr('Total en {0} · {1}','USD',tr('oficial')))+(par?st(usd(fx.blue),tr('Total en {0} · {1}','USD',par)):'')+st(ars(fx.ofi),tr('Total en {0} · {1}',pl,tr('oficial')))+(par?st(ars(fx.blue),tr('Total en {0} · {1}',pl,par)):''):st(ars(1),tr('Total en dólares'))}</div><div class="sub" style="margin:6px 0 0;text-transform:none;font-size:12px">${fx.d?`${(new Date(today)-new Date(fx.d))/864e5>=3?`⚠ ${tr('Cotizaciones desactualizadas')} · `:''}${fxCuando()}: ${dol?`${tr('dólar oficial')} ${fx.ofi?fr(fx.ofi):'—'}${par?' · '+par+' '+(fx.blue?fr(fx.blue):'—'):''}`:''}${dol?fxOtras:fxOtras.slice(3)}`:tr('Carga las cotizaciones desde la flechita de arriba (Cotizaciones) para ver estos totales.')}${miss.length?` ${tr('Falta la cotización de: {0}.',miss.join(', '))}`:''}</div>`:'';
   const kcPanel=U.nk?`<div class="scrim" data-a="cl"></div><div class="panel float" role="dialog" aria-modal="true" aria-label="${tr('Calculadora del mes')}"><button class="x cl" data-a="cl" aria-label="${tr('Cerrar')}">×</button>${kcHtml()}</div>`:'';
   const fxPanel=U.nf?`<div class="scrim" data-a="cl"></div><div class="panel float" role="dialog" aria-modal="true" aria-label="${tr('Cotizaciones')}"><button class="x cl" data-a="cl" aria-label="${tr('Cerrar')}">×</button><h2>${tr('Cotizaciones')}</h2><div class="empty" style="padding:0 0 8px;text-align:left;font-size:13px">${fxAuto()?`${tr('Se actualizan solas al abrir la app y cada 30 minutos, con fuentes de {0}: {1}. Puedes cambiar el país en Ajustes &gt; País y moneda.',esc(P.n),esc(fxFuente()))} ${fx.src==='auto'?tr('Última actualización: {0}.',fxCuando(1)):''}`:tr('La actualización automática está apagada: se usan los valores que cargaste.')}</div><div class="dots" style="gap:8px;flex-wrap:wrap;margin-bottom:10px"><label class="chip" style="cursor:pointer;display:inline-flex;align-items:center;gap:6px"><input type="checkbox" data-fxa ${fxAuto()?'checked':''} style="width:18px;height:18px;min-width:0;margin:0">${tr('Actualizar automáticamente')}</label><button class="chip" data-a="fxr">${tr('Actualizar ahora')}</button></div><div class="sub" style="margin:0 0 6px;text-transform:none;font-size:12px">${tr('O cárgalas a mano (al guardar, se apaga la actualización automática):')}</div><form class="add" data-f="fx">${fxForm(fx)}<button class="main">${tr('Guardar cotizaciones')}</button></form></div>`:'';
   const fmt=L=>CURS.filter(c=>L.some(a=>a.c===c)).map(c=>{const v=tot(L,c);return `<span>${v<0?'-':''}${money(v,c)} <small>${c}</small></span>`}).join('<i> · </i>');
@@ -1310,6 +1311,8 @@ function csvMov(){
   const q=v=>{v=String(v==null?'':v);if(/^[=+\-@\t\r]/.test(v)&&!/^-?[\d.,]+$/.test(v))v="'"+v;return /[";\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v},an=id=>(S.acc.find(a=>a.id===id)||{}).n||'';
   const rows=[[tr('Fecha'),tr('Tipo'),tr('Categoría'),tr('Entidad'),tr('Cuenta'),tr('Moneda'),tr('Monto')]].concat(movList().map(x=>[x.d,x.tr?(x.tf?tr('Entre cuentas'):tr('Venta/operación')):x.k==='in'?tr('Ingreso'):tr('Egreso'),x.c,x.e||'',an(x.ac),x.cur,String(x.k==='in'?x.a:-x.a).replace('.',',')]));
   return '﻿'+rows.map(r=>r.map(q).join(';')).join('\r\n')}
+// Título del día con «+ Agregar» al lado: el formulario se abre al tocarlo.
+const calDia=(t,sub='')=>`<div class="cdia"><div style="min-width:0"><h2 class="cap1">${t}</h2>${sub}</div><button class="chip${U.ca?'':' on'}" data-a="ca" aria-expanded="${!!U.ca}">${U.ca?tr('Cerrar'):'+ '+tr('Agregar')}</button></div>${U.ca?`<div class="cadd">${taskForm(U.sel)}</div>`:''}`;
 function vCalM(){
   const first=new Date(U.y,U.m,1),off=(first.getDay()+6)%7,n=new Date(U.y,U.m+1,0).getDate();
   let cells=WDL.map(d=>`<div class="w">${d}</div>`).join('')+'<div class="day o"></div>'.repeat(off);
@@ -1319,8 +1322,8 @@ function vCalM(){
   const dl=tview(U.sel);
   const lbl=new Date(U.sel+'T12:00').toLocaleDateString(DL,{weekday:'long',day:'numeric',month:'long'});
   return `<div class="mhead"><button data-a="cm" data-n="-1" aria-label="${tr('Mes anterior')}">‹</button><b>${new Date(U.y,U.m,1).toLocaleDateString(DL,{month:'long',year:'numeric'})}</b><button data-a="cm" data-n="1" aria-label="${tr('Mes siguiente')}">›</button></div>
-  <div class="grid">${cells}</div><h2 class="cap1">${lbl}</h2>
-  <ul>${dl.slice().sort((a,b)=>tkey(a).localeCompare(tkey(b))).map(taskRow).join('')||`<li class="empty">${tr('Sin agenda para este día. Agrega una tarea o reunión abajo.')}</li>`}</ul>${taskForm(U.sel)}`;
+  <div class="grid">${cells}</div>${calDia(lbl)}
+  <ul>${dl.slice().sort((a,b)=>tkey(a).localeCompare(tkey(b))).map(taskRow).join('')||`<li class="empty">${tr('Sin agenda para este día. Toca «+ Agregar» para sumar una tarea o reunión.')}</li>`}</ul>`;
 }
 const addMin=(h,m)=>{const [H,M]=h.split(':').map(Number);let t=Math.min(H*60+M+m,23*60+59);return String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0')};
 const monOf=d=>HB.add(d,-((HB.D(d).getDay()+6)%7));
@@ -1364,8 +1367,8 @@ function vWeek(){const mo=monOf(U.sel),days=HB.days(mo,HB.add(mo,6)),a=HB.D(mo),
   const n=tview(U.sel).length;
   return `${nv}
   <div class="wk" role="group" aria-label="${tr('Días de la semana')}">${strip}</div>
-  <h2 class="cap1" style="margin:6px 0 0">${dayLbl(U.sel)}${U.sel===today?` · ${tr('hoy')}`:''}</h2><div class="sub" style="text-transform:none;margin:0 0 4px">${n?n+(n===1?` ${tr('evento')}`:` ${tr('eventos')}`):tr('Sin eventos')}</div>
-  ${dayTimeline(U.sel)}<h3 class="wkh" style="margin-top:18px">${tr('Agregar')}</h3>${taskForm(U.sel)}`}
+  ${calDia(dayLbl(U.sel)+(U.sel===today?` · ${tr('hoy')}`:''),`<div class="sub" style="text-transform:none;margin:0">${n?n+(n===1?` ${tr('evento')}`:` ${tr('eventos')}`):tr('Sin eventos')}</div>`)}
+  ${dayTimeline(U.sel)}`}
 function vAgenda(){const days=HB.days(today,HB.add(today,29)).filter(d=>tview(d).length),late=S.tasks.filter(t=>!t.rp&&!t.done&&!t.ev&&t.d<today).sort((x,y)=>x.d.localeCompare(y.d));
   return `${late.length?`<h2>${tr('Vencidas')}</h2><ul>${late.map(taskRow).join('')}</ul>`:''}<h2>${tr('Próximos 30 días')}</h2>${days.map(d=>dayBlock(d,null)).join('')||`<div class="empty">${tr('No tienes nada agendado en los próximos 30 días.')}</div>`}`}
 function vCal(){const vw=U.cvw||'m',bt=(v,l)=>`<button class="${vw===v?'on':''}" data-a="cu" data-k="cvw" data-v="${v}">${l}</button>`;
@@ -1744,12 +1747,12 @@ const CHDN='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="
 function ajustaTotales(){
   const F=new Map();
   document.querySelectorAll('#app .stat>b,#app .big').forEach(el=>{el.style.removeProperty('font-size');el.classList.remove('corta');
-    const k=el.matches('.big')?el.parentNode:el.parentNode.parentNode,y=el.matches('.big')?'big':el.parentNode.offsetTop;
+    const k=el.matches('.big')?el.parentNode:el.parentNode.parentNode,y=el.matches('.big')?'big':k.matches('.fxrow')?'fx':el.parentNode.offsetTop;
     if(!F.has(k))F.set(k,{});(F.get(k)[y]=F.get(k)[y]||[]).push(el)});
   const falta=el=>{const c=getComputedStyle(el),r=document.createRange();r.selectNodeContents(el);return (el.clientWidth-parseFloat(c.paddingLeft)-parseFloat(c.paddingRight))/r.getBoundingClientRect().width};
   F.forEach(g=>Object.values(g).forEach(L=>{let px=parseFloat(getComputedStyle(L[0]).fontSize);
-    for(let i=0;i<4&&px>13;i++){const q=Math.min(...L.map(falta).filter(x=>x>0));if(!(q<1))return;
-      px=Math.max(13,Math.floor(px*q*2)/2-(i?.5:0));L.forEach(el=>el.style.setProperty('font-size',px+'px','important'))}
+    for(let i=0;i<4&&px>11;i++){const q=Math.min(...L.map(falta).filter(x=>x>0));if(!(q<1))return;
+      px=Math.max(11,Math.floor(px*q*2)/2-(i?.5:0));L.forEach(el=>el.style.setProperty('font-size',px+'px','important'))}
     L.forEach(el=>{if(falta(el)<1)el.classList.add('corta')})}));
   // Entidades con más de una moneda: si no entran en un renglón, un monto debajo del otro.
   document.querySelectorAll('#app .entb').forEach(b=>{b.classList.remove('pila');const [n,m]=b.children;if(!m||m.children.length<2)return;
@@ -1772,7 +1775,7 @@ function render(){const sem=U.v==='cal'&&U.cvw==='s'&&ANCHO.matches,wb=document.
 }
 document.addEventListener('click',e=>{
   const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,id=b.dataset.id;if(a!=='qm')U.qm=false;if(U.unl){if(Date.now()-U.last>lockMs())lockNow();else U.last=Date.now()}if(a!=='ax'&&a!=='hx'&&a!=='dx'&&a!=='gx'&&a!=='djx'&&a!=='dbx'&&a!=='ivx'&&a!=='nlx'&&a!=='nlc')U.cf=null;if(a!=='bc'&&a!=='bs'){U.msg='';U.rc=false}
-  if(a==='nv'){U.hdy=0;U.wh='';if(b.dataset.v==='fin'&&U.v!=='fin'){U.fs='res';U.fa=null}U.fsm=false;U.v=b.dataset.v;U.ed=null;U.fa=null;U.dl=null;U.pm=''}
+  if(a==='nv'){U.ca=false;U.hdy=0;U.wh='';if(b.dataset.v==='fin'&&U.v!=='fin'){U.fs='res';U.fa=null}U.fsm=false;U.v=b.dataset.v;U.ed=null;U.fa=null;U.dl=null;U.pm=''}
   else if(a==='tt'){const t=S.tasks.find(x=>x.id===id);if(t){if(t.rp){const dd=b.dataset.d||today;t.dn=t.dn||{};if(t.dn[dd])delete t.dn[dd];else t.dn[dd]=1}else{t.done=!t.done;if(t.done)t.fd=today;else delete t.fd}}}
   else if(a==='to'){U.to=U.to||{};U.to[id]=!U.to[id]}
   else if(a==='mno')U.mno=U.mno===false;
@@ -1877,7 +1880,7 @@ document.addEventListener('click',e=>{
   else if(a==='zu'){if(U.as&&U.as.undo){U.as.undo();U.as.undo=null;U.as.done=tr('Cambio deshecho.')}}
   else if(a==='va'){U.fa=id;U.ed=null}
   else if(a==='vb'){U.fa=null;U.ed=null}
-  else if(a==='cu'){U[b.dataset.k]=b.dataset.v;U.dl=null}
+  else if(a==='cu'){U.ca=false;U[b.dataset.k]=b.dataset.v;U.dl=null}
   else if(a==='gd'){U.v='fin';U.fs='deu';U.fa=null}
   else if(a==='dw'){U.dw=!U.dw}
   else if(a==='dbx'){if(U.cf!==id){U.cf=id;render();return}U.cf=null;S.debt=S.debt.filter(x=>x.id!==id)}
@@ -1916,6 +1919,7 @@ document.addEventListener('click',e=>{
   else if(a==='mfc'){U.mf={};U.mn=60;U.mfo=true}
   else if(a==='mm')U.mn=(U.mn||60)+60;
   else if(a==='mx'){saveFile('munin-movimientos.csv',csvMov(),'text/csv;charset=utf-8');return}
+  else if(a==='ca'){U.ca=!U.ca;render();if(U.ca){const q=document.querySelector('.cadd [name=t]');if(q)q.focus()}return}
   else if(a==='cd'){U.sel=b.dataset.d;U.wh=''}
   else if(a==='wge'){U.sel=b.dataset.d;U.wh='';U.to={[id]:!(U.to||{})[id]}}
   else if(a==='wgn'){const h=Math.max(0,Math.min(47,Math.floor((e.clientY-b.getBoundingClientRect().top)/WPH*2)));U.sel=b.dataset.d;U.wh=String(h>>1).padStart(2,'0')+(h%2?':30':':00');render();const q=document.querySelector('.wgl aside [name=t]');if(q)q.focus({preventScroll:true});return}
@@ -1928,7 +1932,7 @@ document.addEventListener('change',e=>{const sel=e.target;if(sel.dataset&&sel.da
   if(sel.dataset&&sel.dataset.pais!==undefined){paisCambiar(sel.value);return}if(sel.dataset&&sel.dataset.mon!==undefined){paisCambiar('XX',sel.value);return}if(sel.dataset&&sel.dataset.fxa!==undefined){localStorage.setItem('rumbo-fx-auto',sel.checked?'1':'0');if(sel.checked)fxLoad(true);render();return}if(sel.dataset&&sel.dataset.rmid){const t=S.tasks.find(x=>x.id===sel.dataset.rmid);if(t){if(sel.value==='')delete t.rm;else t.rm=+sel.value;save();render();toast(sel.value===''?tr('Aviso por defecto.'):rmTxt(+sel.value)+'.')}return}if(sel.dataset&&sel.dataset.rmdef!==undefined){localStorage.setItem('rumbo-aviso-def',sel.value);natSync();render();toast(tr('Aviso por defecto: {0}.',rmTxt(+sel.value)));return}if(sel.dataset&&sel.dataset.resh!==undefined){localStorage.setItem('rumbo-resumen',sel.value);natSync();render();toast(sel.value==='no'?tr('Resumen diario apagado.'):tr('Resumen diario a las {0}.',sel.value));return}if(sel.dataset&&sel.dataset.ocr!==undefined){const fl=sel.files&&sel.files[0];if(fl)ocrImage(fl);sel.value='';return}if(sel.dataset&&sel.dataset.tty!==undefined){const f=sel.form,ev=sel.value==='ev';f.elements.t.placeholder=ev?tr('Nuevo evento (ej. reunión con el contador)'):tr('Nueva tarea');f.querySelectorAll('[data-evo]').forEach(x=>x.hidden=!ev);if(ev){const dt=f.querySelector('details.tfx');if(dt)dt.open=true}return}if(sel.dataset&&sel.dataset.bkf!==undefined){const fl=sel.files&&sel.files[0];if(fl){const r=new FileReader();r.onload=()=>{U.bk=String(r.result||'');U.rc=false;U.msg=tr('Archivo cargado. Toca Restaurar para recuperar esos datos.');render()};r.onerror=()=>toast(tr('No se pudo leer el archivo.'));r.readAsText(fl)}sel.value='';return}if(sel.dataset&&sel.dataset.ics!==undefined){const fl=sel.files&&sel.files[0];if(fl){const r=new FileReader();r.onload=()=>icsImport(String(r.result||''));r.onerror=()=>toast(tr('No se pudo leer el archivo.'));r.readAsText(fl)}sel.value='';return}if(sel.dataset&&sel.dataset.ui){U[sel.dataset.ui]=sel.value;render();return}if(sel.form&&sel.form.dataset.f==='hab'){hbVis(sel.form);return}if(sel.name==='k'&&sel.form&&sel.form.dataset.f==='tx'){const tf=sel.value==='tf',f=sel.form;f.querySelectorAll('[data-tf]').forEach(el=>el.hidden=!tf);f.querySelectorAll('[data-nt]').forEach(el=>el.hidden=tf);f.elements.c.required=!tf;f.elements.ac2.required=tf;return}if(sel.name==='t'&&sel.form&&sel.form.dataset.f==='acc'){const iv=!['efectivo','banco'].includes(sel.value);sel.form.querySelectorAll('[data-for]').forEach(el=>{el.hidden=(el.dataset.for==='inv')!==iv})}});
 document.addEventListener('submit',e=>{
   e.preventDefault();const f=e.target,d=new FormData(f),k=f.dataset.f;
-  if(k==='task'){U.wh='';const h=d.get('h')||'',tg=[...new Set((d.get('tg')||'').split(',').map(x=>x.trim().replace(/^#/,'').toLowerCase()).filter(Boolean))].slice(0,5),rm=d.get('rm');
+  if(k==='task'){U.wh='';U.ca=false;const h=d.get('h')||'',tg=[...new Set((d.get('tg')||'').split(',').map(x=>x.trim().replace(/^#/,'').toLowerCase()).filter(Boolean))].slice(0,5),rm=d.get('rm');
     const t={id:uid(),t:d.get('t').trim(),d:d.get('d')||today,done:false};
     if(d.get('ty')==='ev'){t.ev=1;const lu=(d.get('lu')||'').trim();if(lu)t.lu=lu}
     if(h){t.h=h;if(d.get('he')&&d.get('he')>h)t.he=d.get('he');else if(t.ev)t.he=addMin(h,60)<h?'23:59':addMin(h,60);if(rm!==''&&rm!==null)t.rm=+rm}
