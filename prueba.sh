@@ -11,3 +11,4 @@ $A shell am force-stop $P; $A shell monkey -p $P -c android.intent.category.LAUN
 echo "PID2 $($A shell pidof $P)"
 # v43
 # v44
+# final
