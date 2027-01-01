@@ -36,6 +36,7 @@ small{font-size:12px;font-weight:400}
 .stats{display:flex;flex-wrap:wrap;gap:10px}
 .stat{flex:1 1 140px;min-width:0;overflow-wrap:anywhere;background:var(--surf);border-radius:var(--r);padding:12px 14px}
 .stat b{display:block;font-size:28px;font-weight:700}
+.stat>b,.big{white-space:nowrap}.stat>b.corta,.big.corta{white-space:normal;overflow-wrap:anywhere}
 .stat span{font-size:12px;color:var(--mut)}
 ul{list-style:none;margin:0;padding:0}
 .row{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--line)}
@@ -126,7 +127,7 @@ nav{border-width:1px 0 0}
 .chip input{margin-right:6px;vertical-align:middle}
 .eye{position:absolute;top:0;right:0;z-index:1;background:none;border:0;color:var(--mut);padding:12px;min-width:44px;min-height:44px;cursor:pointer;line-height:0}
 .stat:has(.eye) b{padding-right:40px}
-@media (max-width:899px){.fxrow{flex-wrap:nowrap;overflow-x:auto;scroll-snap-type:x proximity;margin-right:-18px;padding-right:18px;scrollbar-width:none}.fxrow::-webkit-scrollbar{display:none}.fxrow .stat{flex:0 0 150px;scroll-snap-align:start}}
+@media (max-width:899px){.fxrow{flex-wrap:nowrap;overflow-x:auto;scroll-snap-type:x proximity;margin-right:-18px;padding-right:18px;scrollbar-width:none}.fxrow::-webkit-scrollbar{display:none}.fxrow .stat{flex:0 0 172px;scroll-snap-align:start}}
 button.stat.on{border-color:var(--acc)}
 button.stat{font:inherit;color:inherit;text-align:left;cursor:pointer;display:block}
 .sub::first-letter,.mhead b::first-letter,.mh::first-letter,.cap1::first-letter{text-transform:uppercase}
@@ -392,6 +393,9 @@ nav{padding-left:calc(6px + env(safe-area-inset-left,0px));padding-right:calc(6p
 .lgs{display:flex;flex-direction:column;gap:8px}
 .lgb{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:50px;padding:0 16px;border:1px solid var(--line);border-radius:12px;background:none;color:var(--ink);font:inherit;font-size:16px;cursor:pointer}
 .lgb.on{border-color:var(--acc);font-weight:700}
+/* Barra de abajo sin transparencia: un botón claro por detrás la dejaba ilegible */
+@media (max-width:899px){:root nav{background:var(--glass),var(--bg)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+:root[data-estilo="aurora"] nav{background:linear-gradient(rgba(255,255,255,.1),rgba(255,255,255,.1)),var(--bg)!important}}
 </style>
 </head>
 <body>
@@ -1736,6 +1740,19 @@ AS.tts=null;try{if(window.claude&&claude.use)claude.use('tts').then(t=>{AS.tts=t
 const asFab=()=>U.as&&U.as.open?'':`<button class="fab" data-a="zo" aria-label="${tr('Asistente de voz')}">${MIC}</button>`;
 const V={hoy:vHoy,hab:vHab,fin:vFin,cal:vCal,dia:vDia,cfg:vCfg};
 const CHDN='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>',CHUP='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg>';
+// Los totales largos achican la letra hasta entrar en un renglón; los que comparten fila quedan del mismo tamaño.
+function ajustaTotales(){
+  const F=new Map();
+  document.querySelectorAll('#app .stat>b,#app .big').forEach(el=>{el.style.removeProperty('font-size');el.classList.remove('corta');
+    const k=el.matches('.big')?el.parentNode:el.parentNode.parentNode,y=el.matches('.big')?'big':el.parentNode.offsetTop;
+    if(!F.has(k))F.set(k,{});(F.get(k)[y]=F.get(k)[y]||[]).push(el)});
+  const falta=el=>{const c=getComputedStyle(el),r=document.createRange();r.selectNodeContents(el);return (el.clientWidth-parseFloat(c.paddingLeft)-parseFloat(c.paddingRight))/r.getBoundingClientRect().width};
+  F.forEach(g=>Object.values(g).forEach(L=>{let px=parseFloat(getComputedStyle(L[0]).fontSize);
+    for(let i=0;i<4&&px>13;i++){const q=Math.min(...L.map(falta).filter(x=>x>0));if(!(q<1))return;
+      px=Math.max(13,Math.floor(px*q*2)/2-(i?.5:0));L.forEach(el=>el.style.setProperty('font-size',px+'px','important'))}
+    L.forEach(el=>{if(falta(el)<1)el.classList.add('corta')})}))}
+addEventListener('resize',()=>ajustaTotales());
+if(document.fonts&&document.fonts.addEventListener)document.fonts.addEventListener('loadingdone',()=>ajustaTotales());
 function render(){const sem=U.v==='cal'&&U.cvw==='s'&&ANCHO.matches,wb=document.querySelector('.wgb');if(wb)U.wsc=wb.scrollTop;document.body.classList.toggle('ancha',sem);
   $('#ttl').textContent={hoy:tr('Hoy'),hab:tr('Hábitos'),fin:tr('Finanzas'),cal:tr('Calendario'),dia:tr('Diario'),cfg:tr('Ajustes')}[U.v];
   $('#sub').textContent=new Date().toLocaleDateString(DL,{weekday:'long',day:'numeric',month:'long'});
@@ -1745,7 +1762,7 @@ function render(){const sem=U.v==='cal'&&U.cvw==='s'&&ANCHO.matches,wb=document.
   act+=`<button class="gear" data-a="cfg" aria-label="${tr('Ajustes')}" aria-pressed="${U.v==='cfg'}">${GEAR}</button>`;$('#act').innerHTML=act;
   const qmob=(U.qm&&((U.v==='fin'&&!locked())||(U.v==='hab'&&!U.hd)))?`<div class="qscrim qmob" data-a="qx"></div><div class="qmenu qmob" role="menu" aria-label="${qLb}">${qIt}</div>`:'';
   $('#app').innerHTML=((U.v==='fin'&&locked())?lockHtml():V[U.v]())+asHtml()+asFab()+qmob+(PICK?idiomaPick():tourHtml());
-  U.hpop=null;
+  ajustaTotales();U.hpop=null;
   if(sem){const w=document.querySelector('.wgb');if(w)w.scrollTop=U.wsc===undefined?7*WPH-8:U.wsc}
   $('#nav').innerHTML=TABS.map(([k,l])=>`<button class="${U.v===k?'on':''}" data-a="nv" data-v="${k}">${TICON[k]}<span>${l}</span></button>`).join('');
 }
