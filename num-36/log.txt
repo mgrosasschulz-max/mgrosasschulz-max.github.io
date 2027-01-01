@@ -1,0 +1,19 @@
+instalar Performing Streamed Install
+Success
+webview Current WebView Update Service state
+idioma app Locales for io.github.mgrosasschulz_max.rumbo for user 0 are [es-AR]
+ua Mozilla/5.0 (Linux; Android 16; sdk_gphone64_x86_64 Build/BEes-AR1,5
+escribo 50.000 campo: [false,"",false]
+   se guarda: []
+escribo 1.234.567 campo: [false,"",false]
+   se guarda: []
+escribo 50.000,50 campo: [false,"",false]
+   se guarda: []
+escribo 50000,5 campo: [false,"",false]
+   se guarda: []
+escribo 1,5 campo: [false,"",false]
+   se guarda: []
+escribo 50000 campo: [false,"",false]
+   se guarda: []
+antes de atrás topResumedActivity=ActivityRecord{232872128 u0 io.github.mgrosasschulz_max.rumbo/io.github.mgrosasschulz_max.munin.MainActivity t7}
+atrás con cuadro abierto: topResumedActivity=ActivityRecord{60755344 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t6}
