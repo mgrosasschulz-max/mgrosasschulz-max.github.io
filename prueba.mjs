@@ -31,7 +31,7 @@ log('ua', await js('navigator.userAgent.slice(0,60)+navigator.language+(1.5).toL
 await js(`(localStorage.setItem('rumbo-idioma','es'),localStorage.setItem('rumbo-tour','1'),PICK=false,U.tour=null,LANG='es',render(),1)`);
 for (const t of ['50.000', '1.234.567', '50.000,50', '50000,5', '1,5', '50000']) {
   await js(`(S.tx=[],U.v='fin',U.fs='res',U.nm=false,render(),U.nm=true,render(),1)`); await wait(700);
-  const r = await js(`(()=>{const e=document.querySelector('form[data-f=tx] [name=a]');e.scrollIntoView({block:'center'});const t=e.getBoundingClientRect();return [(t.x+40)*devicePixelRatio,(t.y+20)*devicePixelRatio+(window.outerHeight-innerHeight)*0]})()`);
+  const r = await js(`(()=>{const e=document.querySelector('form[data-f=tx] [name=a]');e.scrollIntoView({block:'center'});const t=e.getBoundingClientRect();return [(t.x+40)*devicePixelRatio,(t.y+20)*devicePixelRatio+128]})()`);
   await js(`(document.querySelector('form[data-f=tx] [name=a]').focus(),1)`);
   sh(`adb shell input tap ${Math.round(r[0])} ${Math.round(r[1])}`); await wait(1500); sh(`adb shell input text '${t}'`); await wait(900);
   if (t === '50.000') foto('numero');
@@ -40,7 +40,7 @@ for (const t of ['50.000', '1.234.567', '50.000,50', '50000,5', '1,5', '50000'])
 }
 await js(`(U.nm=false,U.v='dia',render(),1)`); await wait(800);
 await js(`(document.querySelector('form[data-f=dj] textarea').scrollIntoView({block:'center'}),1)`);
-const r = await js(`(()=>{const t=document.querySelector('form[data-f=dj] textarea').getBoundingClientRect();return [(t.x+50)*devicePixelRatio,(t.y+60)*devicePixelRatio]})()`);
+const r = await js(`(()=>{const t=document.querySelector('form[data-f=dj] textarea').getBoundingClientRect();return [(t.x+50)*devicePixelRatio,(t.y+60)*devicePixelRatio+128]})()`);
 sh(`adb shell input tap ${Math.round(r[0])} ${Math.round(r[1])}`); await wait(3000); foto('teclado');
 sh('adb shell input keyevent 4'); await wait(1500);
 await js(`(U.v='fin',U.fs='res',U.nm=true,render(),1)`); await wait(1200); log('antes de atrás', arriba()); sh('adb shell input keyevent 4'); await wait(3000); log('atrás con cuadro abierto:', arriba()); foto('atras');
