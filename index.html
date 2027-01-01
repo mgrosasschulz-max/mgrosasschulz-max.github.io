@@ -395,6 +395,9 @@ nav{padding-left:calc(6px + env(safe-area-inset-left,0px));padding-right:calc(6p
 .lgs{display:flex;flex-direction:column;gap:8px}
 .lgb{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:50px;padding:0 16px;border:1px solid var(--line);border-radius:12px;background:none;color:var(--ink);font:inherit;font-size:16px;cursor:pointer}
 .lgb.on{border-color:var(--acc);font-weight:700}
+/* Franja detrás de la hora del celular: aparece al deslizar, para que el texto no se superponga */
+body::after{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:25;pointer-events:none;opacity:0;transition:opacity .15s}
+:root.desl body::after{opacity:1}
 /* Barra de abajo sin transparencia: un botón claro por detrás la dejaba ilegible */
 @media (max-width:899px){:root nav{background:var(--glass),var(--bg)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 :root[data-estilo="aurora"] nav{background:linear-gradient(rgba(255,255,255,.1),rgba(255,255,255,.1)),var(--bg)!important}}
@@ -483,8 +486,11 @@ const ESTILOS={base:{n:tr('Base'),c:null,sw:'linear-gradient(135deg,#000 50%,#ED
  aurora:{n:tr('Aurora'),c:'#0b1020',sw:'linear-gradient(135deg,#24c6dc,#8e44ff,#ff6aa2)',f:'Plus+Jakarta+Sans:wght@400;500;600;700'},
  brutal:{n:tr('Brutalista'),c:'#fff4d6',sw:'linear-gradient(135deg,#ff90e8 50%,#ffd166 50%)',f:'Space+Grotesk:wght@500;700',light:1}};
 const estilo=()=>{try{const e=localStorage.getItem('munin-estilo');return ESTILOS[e]?e:'base'}catch(x){return 'base'}};
+// En el teléfono, la hora y los íconos de arriba se ven claros u oscuros según el fondo de la app (DARK = íconos claros).
+function barraTel(claro){try{const B=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.SystemBars;if(B)B.setStyle({style:claro?'LIGHT':'DARK'}).catch(()=>{})}catch(e){}}
 function applyTheme(){const {t,a}=prefs(),mq=window.matchMedia?matchMedia('(prefers-color-scheme: light)'):null,tono=TONOS[t]?t:'',light=!!tono||t==='light'||(t==='auto'&&mq&&mq.matches),r=document.documentElement,c=ACENT[a];if(!r)return;
   const es=estilo(),E=ESTILOS[es];
+  barraTel(es!=='base'?!!E.light:light);
   if(es!=='base'){r.dataset.estilo=es;r.dataset.tema=E.light?'light':'dark';delete r.dataset.tono;r.style.removeProperty('--acc');r.style.removeProperty('--on');
     if(E.f&&!document.getElementById('fx-'+es)){const l=document.createElement('link');l.id='fx-'+es;l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family='+E.f+'&display=swap';document.head.appendChild(l)}
     const m=document.querySelector('meta[name=theme-color]');if(m)m.content=E.c;return}
@@ -1764,6 +1770,7 @@ function ajustaTotales(){
     const w=el=>{const r=document.createRange();r.selectNodeContents(el);return r.getBoundingClientRect().width};
     b.style.whiteSpace='nowrap';m.style.maxWidth='none';const no=w(n)+w(m)+8>b.clientWidth;b.style.whiteSpace=m.style.maxWidth='';b.classList.toggle('pila',no)})}
 addEventListener('resize',()=>ajustaTotales());
+addEventListener('scroll',()=>document.documentElement.classList.toggle('desl',scrollY>4),{passive:true});
 if(document.fonts&&document.fonts.addEventListener)document.fonts.addEventListener('loadingdone',()=>ajustaTotales());
 function render(){const sem=U.v==='cal'&&U.cvw==='s'&&ANCHO.matches,wb=document.querySelector('.wgb');if(wb)U.wsc=wb.scrollTop;document.body.classList.toggle('ancha',sem);
   $('#ttl').textContent={hoy:tr('Hoy'),hab:tr('Hábitos'),fin:tr('Finanzas'),cal:tr('Calendario'),dia:tr('Diario'),cfg:tr('Ajustes')}[U.v];
