@@ -1,0 +1,11 @@
+instalar Performing Streamed Install
+Success
+webview Current WebView Update Service state
+versión versionCode=55
+BIEN permiso de alarmas apagado de entrada 
+   campo: 50.
+MAL  monto 50.000 [50]
+   campo: 1.234
+MAL  monto 1.234.567 [1234]
+   campo: SIN RESPUESTA
+MAL  monto 50.000,50 "SIN RESPUESTA"
