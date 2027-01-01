@@ -9,3 +9,4 @@ $A logcat -d > salida/log.txt; echo "FATALES: $(grep -cE "FATAL EXCEPTION|ANR in
 grep -A12 'FATAL EXCEPTION' salida/log.txt | head -30; grep -E 'Capacitor/Console' salida/log.txt | head
 $A shell am force-stop $P; $A shell monkey -p $P -c android.intent.category.LAUNCHER 1; sleep 8
 echo "PID2 $($A shell pidof $P)"
+# v43
