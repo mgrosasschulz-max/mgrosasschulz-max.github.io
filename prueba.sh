@@ -10,3 +10,4 @@ grep -A12 'FATAL EXCEPTION' salida/log.txt | head -30; grep -E 'Capacitor/Consol
 $A shell am force-stop $P; $A shell monkey -p $P -c android.intent.category.LAUNCHER 1; sleep 8
 echo "PID2 $($A shell pidof $P)"
 # v43
+# v44
