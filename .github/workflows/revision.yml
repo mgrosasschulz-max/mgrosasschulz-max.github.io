@@ -6,7 +6,7 @@ jobs:
   probar:
     runs-on: ubuntu-latest
     timeout-minutes: 20
-    strategy: { fail-fast: false, matrix: { api: [34, 36] } }
+    strategy: { fail-fast: false, matrix: { api: [36] } }
     steps:
       - uses: actions/checkout@v4
       - env: { GH_TOKEN: '${{ github.token }}' }
@@ -25,10 +25,10 @@ jobs:
           cores: 3
           ram-size: 4096M
           disk-size: 6G
-          emulator-options: -no-window -gpu lavapipe -no-snapshot -camera-back emulated -camera-front none -noaudio -no-boot-anim
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -camera-back emulated -camera-front none -noaudio -no-boot-anim
           script: node prueba.mjs
       - if: always()
         run: |
           git config user.name github-actions; git config user.email github-actions@github.com
-          git add res-*; git commit -qm "Resultado [skip ci]" || true
+          git add num-*; git commit -qm "Resultado [skip ci]" || true
           for i in 1 2 3 4 5; do git pull -q --rebase && git push && break; sleep $((RANDOM%8+2)); done
