@@ -1018,8 +1018,9 @@ function vHoy(){
   const lk=locked(),fx=S.fx||{},falta=S.acc.some(a=>a.c!==BASE&&accBal(a)&&!rate(a.c)),pat=S.acc.reduce((t,a)=>t+accBal(a)*rate(a.c),0),patL=`${tr('patrimonio en')} ${basePl()}`;
   return `${(()=>{const [ft,fa]=fraseSem();return `<div class="frase"><small>${tr('Frase de la semana')}</small>«${esc(ft)}»<span class="fa">— ${esc(fa)}</span></div>`})()}${gu?`<p class="guia">${gu}</p>`:''}${budAlert()}${debtAlert()}
   <div class="stats" style="margin-top:14px"><div class="stat" style="flex:1 1 100%">${lk?`<button class="eye" data-a="pl" aria-label="${tr('Desbloquear para ver el monto')}">${LOCK}</button>`:`<button class="eye" data-a="pv" aria-label="${U.ph?tr('Mostrar monto'):tr('Ocultar monto')}" aria-pressed="${!!U.ph}">${U.ph?EYE0:EYE1}</button>`}<b>${lk?'$ ******':falta?'—':U.ph?'$ ******':(pat<0?'-':'')+money(pat)}</b><span>${falta?`${patL} ${tr('(carga las cotizaciones)')}`:patL+(BASE==='USD'?'':` ${tr('(dólar oficial)')}`)}</span></div></div>${lk&&U.pp?`<div class="scrim" data-a="pl"></div><div class="panel float" role="dialog" aria-modal="true" aria-label="${tr('Desbloquear')}"><button class="x cl" data-a="pl" aria-label="${tr('Cerrar')}">×</button><h2>${tr('Desbloquear')}</h2>${pinForm()}</div>`:''}
+  ${poHtml()}${resHtml()}
   ${calDia(tr('Tareas de hoy'),'',today,'tareas')}${tks.length?`<div style="margin:0 0 6px"><small style="color:var(--mut)">${tr('{0} de {1} hechas',tkd,tks.length)}</small><div class="pbar" role="progressbar" aria-label="${tr('Avance de las tareas de hoy')}" aria-valuemin="0" aria-valuemax="${tks.length}" aria-valuenow="${tkd}"><i style="width:${Math.round(tkd/tks.length*100)}%;background:var(--pos)"></i></div></div>`:''}${tfChips()}<ul>${list.filter(tfOk).map(taskRow).join('')||`<li class="empty">${tr('Nada pendiente. Agrega tu primera tarea.')}</li>`}</ul>${manHtml()}
-  ${hbHoy(dh)}${poHtml()}${resHtml()}`;
+  ${hbHoy(dh)}`;
 }
 const TL={efectivo:tr('Efectivo'),banco:tr('Banco'),fondo:tr('Fondo de inversión'),cripto:tr('Cripto'),cedear:'CEDEAR'};
 const liq=a=>a.t==='efectivo'||a.t==='banco';
