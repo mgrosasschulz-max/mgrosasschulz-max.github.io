@@ -1,6 +1,6 @@
 // Cambia este número y el de i18n.js?v= (acá y en index.html) cada vez que subas una versión nueva
-const CACHE='rumbo-v55';
-const BASE=['./','./index.html','./i18n.js?v=52','./sync.js?v=1','./manifest.webmanifest','./munin-192.png','./munin-512.png','./privacidad.html'];
+const CACHE='rumbo-v56';
+const BASE=['./','./index.html','./i18n.js?v=53','./sync.js?v=1','./manifest.webmanifest','./munin-192.png','./munin-512.png','./privacidad.html'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(BASE)));self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==CACHE).map(x=>caches.delete(x)))));self.clients.claim()});
 self.addEventListener('fetch',e=>{
