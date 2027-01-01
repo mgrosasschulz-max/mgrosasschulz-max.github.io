@@ -20,7 +20,6 @@ async function conectar() {
   } return false;
 }
 const js = (e, ms = 40000) => new Promise(r => { const id = ++n; const t = setTimeout(() => r('SIN RESPUESTA'), ms); esp[id] = d => { clearTimeout(t); r(d.result?.exceptionDetails ? 'EXC ' + (d.result.exceptionDetails.exception?.description || '') : d.result?.result?.value) }; ws.send(JSON.stringify({ id, method: 'Runtime.evaluate', params: { expression: e, awaitPromise: true, returnByValue: true, userGesture: true } })) });
-const atras = async () => { sh('adb shell input keyevent 4'); await wait(5000) };
 const d = n => `HB.add(today,${n})`;
 log('instalar', sh('adb install Rumbo-debug.apk', 180000).trim().slice(-80));
 sh(`adb shell pm grant ${PK} android.permission.POST_NOTIFICATIONS`);

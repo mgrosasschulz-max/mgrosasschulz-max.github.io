@@ -25,7 +25,7 @@ jobs:
           cores: 3
           ram-size: 4096M
           disk-size: 6G
-          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -camera-back emulated -camera-front none -noaudio -no-boot-anim
+          emulator-options: -no-window -gpu ${{ matrix.api == 34 && 'lavapipe' || 'swiftshader_indirect' }} -no-snapshot -camera-back emulated -camera-front none -noaudio -no-boot-anim
           script: node prueba.mjs
       - if: always()
         run: |
