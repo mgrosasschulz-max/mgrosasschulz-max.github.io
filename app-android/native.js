@@ -37,6 +37,8 @@
     p = await ln.requestPermissions();
     return p.display === 'granted';
   }
+  // «Alarmas y recordatorios»: si falta, hay que programar sin hora exacta; si no, el plugin abre ese ajuste de Android en cada aviso.
+  async function hayExacto() { try { return (await P().LocalNotifications.checkExactNotificationSetting()).exact_alarm === 'granted'; } catch (e) { return false; } }
   // Una escucha puede tener varios tramos: Android corta en cada pausa, así que se sigue escuchando
   // hasta que no se habla por 2,5 segundos o se toca para terminar.
   var voz = null, vozOido = false, vozN = 0;
@@ -189,18 +191,24 @@
           if (pend && pend.notifications && pend.notifications.length)
             await ln.cancel({ notifications: pend.notifications.map(function (x) { return { id: x.id }; }) });
           if (!ok || !notifs.length) return;
-          await canal();
+          await canal(); var ex = await hayExacto();
           await ln.schedule({ notifications: notifs.map(function (x) {
-            return { id: idDe(x.key), title: x.title, body: x.body, channelId: x.ch || 'agenda', smallIcon: 'ic_stat_rumbo', schedule: { at: new Date(x.at), allowWhileIdle: true } };
+            return { id: idDe(x.key), title: x.title, body: x.body, channelId: x.ch || 'agenda', smallIcon: 'ic_stat_rumbo', isExactNotification: ex, schedule: { at: new Date(x.at), allowWhileIdle: true } };
           }) });
         } catch (e) {}
       }, 300);
+    },
+    // ¿Puede avisar a la hora exacta? Con pedir=true abre ese ajuste de Android, solo cuando la persona lo toca.
+    exacto: async function (pedir) {
+      var ln = P().LocalNotifications; if (!ln) return true;
+      if (pedir) await ln.changeExactNotificationSetting();
+      return await hayExacto();
     },
     testNotif: async function () {
       var ln = P().LocalNotifications; if (!ln) return false;
       if (!(await permisoAvisos(true))) return false;
       await canal();
-      await ln.schedule({ notifications: [{ id: 2147000000, title: 'Rumbo', body: tx('Así te van a llegar los avisos de tus tareas y eventos.'), channelId: 'agenda', smallIcon: 'ic_stat_rumbo', schedule: { at: new Date(Date.now() + 5000), allowWhileIdle: true } }] });
+      await ln.schedule({ notifications: [{ id: 2147000000, title: 'Rumbo', body: tx('Así te van a llegar los avisos de tus tareas y eventos.'), channelId: 'agenda', smallIcon: 'ic_stat_rumbo', isExactNotification: await hayExacto(), schedule: { at: new Date(Date.now() + 5000), allowWhileIdle: true } }] });
       return true;
     },
     // Movimientos del banco leídos de las notificaciones del teléfono.

@@ -3,6 +3,16 @@
    Si falta una clave, la app muestra el texto en español. */
 (function () {
   const T = {
+  "No entiendo ese monto. Escríbelo solo con números, por ejemplo {0}.": ["I don't understand that amount. Type numbers only, for example {0}.","Não entendi esse valor. Escreva só números, por exemplo {0}.","Non capisco questo importo. Scrivi solo numeri, per esempio {0}.","Je ne comprends pas ce montant. Saisissez uniquement des chiffres, par exemple {0}."],
+  "Tienes una cuota que {0}.": ["You have an installment that is {0}.","Você tem uma parcela que {0}.","Hai una rata che {0}.","Vous avez une échéance {0}."],
+  "Cuota {0} de {1}: {2} ({3})": ["Installment {0} of {1}: {2} ({3})","Parcela {0} de {1}: {2} ({3})","Rata {0} di {1}: {2} ({3})","Échéance {0} sur {1} : {2} ({3})"],
+  "Avisos a la hora exacta": ["Reminders at the exact time","Avisos na hora exata","Avvisi all'ora esatta","Rappels à l'heure exacte"],
+  "Para avisarte al minuto, Android necesita que permitas «Alarmas y recordatorios». Si prefieres no hacerlo, los avisos llegan igual, pero pueden demorarse. Lo puedes cambiar en Ajustes > Avisos y ayuda.": ["To remind you right on time, Android needs you to allow “Alarms & reminders”. If you'd rather not, reminders still arrive, but they may be delayed. You can change this in Settings > Reminders and help.","Para avisar você no minuto certo, o Android precisa que você permita “Alarmes e lembretes”. Se preferir não permitir, os avisos chegam do mesmo jeito, mas podem atrasar. Você pode mudar isso em Configurações > Avisos e ajuda.","Per avvisarti al minuto, Android richiede il permesso «Sveglie e promemoria». Se preferisci non darlo, gli avvisi arrivano comunque, ma possono ritardare. Puoi cambiarlo in Impostazioni > Avvisi e aiuto.","Pour vous prévenir à la minute, Android a besoin que vous autorisiez « Alarmes et rappels ». Sinon, les rappels arrivent quand même, mais parfois en retard. Vous pouvez le modifier dans Réglages > Rappels et aide."],
+  "Permitir": ["Allow","Permitir","Consenti","Autoriser"],
+  "Ahora no": ["Not now","Agora não","Non ora","Pas maintenant"],
+  "Permitir avisos a la hora exacta": ["Allow reminders at the exact time","Permitir avisos na hora exata","Consenti avvisi all'ora esatta","Autoriser les rappels à l'heure exacte"],
+  "Listo: los avisos te van a llegar a la hora exacta.": ["Done: reminders will arrive at the exact time.","Pronto: os avisos vão chegar na hora exata.","Fatto: gli avvisi arriveranno all'ora esatta.","C'est fait : les rappels arriveront à l'heure exacte."],
+  "No se pudo abrir ese ajuste.": ["That setting couldn't be opened.","Não foi possível abrir esse ajuste.","Impossibile aprire quell'impostazione.","Impossible d'ouvrir ce réglage."],
   "pesos": ["pesos","pesos","pesos","pesos"],
   "dólares": ["dollars","dólares","dollari","dollars"],
   "Otro país": ["Other country","Outro país","Altro paese","Autre pays"],
@@ -177,7 +187,7 @@
   "Estilo:": ["Style:","Estilo:","Stile:","Style :"],
   "Pastel:": ["Pastel:","Pastel:","Pastello:","Pastel :"],
   "Color:": ["Color:","Cor:","Colore:","Couleur :"],
-  "El estilo define sus propios colores y letras. El modo, el pastel y el color de abajo se aplican cuando volvés a Base.": ["The style sets its own colors and fonts. The mode, pastel and color below apply when you go back to Base.","O estilo define suas próprias cores e letras. O modo, o pastel e a cor abaixo valem quando você volta para Base.","Lo stile ha colori e caratteri propri. La modalità, il pastello e il colore qui sotto si applicano quando torni a Base.","Le style définit ses propres couleurs et polices. Le mode, le pastel et la couleur ci-dessous s'appliquent quand vous revenez à Base."],
+  "El estilo define sus propios colores y letras. El modo, el pastel y el color de abajo se aplican cuando vuelves a Base.": ["The style sets its own colors and fonts. The mode, pastel and color below apply when you go back to Base.","O estilo define suas próprias cores e letras. O modo, o pastel e a cor abaixo valem quando você volta para Base.","Lo stile ha colori e caratteri propri. La modalità, il pastello e il colore qui sotto si applicano quando torni a Base.","Le style définit ses propres couleurs et polices. Le mode, le pastel et la couleur ci-dessous s'appliquent quand vous revenez à Base."],
   "Oscuro": ["Dark","Escuro","Scuro","Sombre"],
   "Claro": ["Light","Claro","Chiaro","Clair"],
   "Automático": ["Automatic","Automático","Automatico","Automatique"],
@@ -272,11 +282,11 @@
   "Ajustes": ["Settings","Configurações","Impostazioni","Paramètres"],
   "Volver": ["Back","Voltar","Indietro","Retour"],
   "Tus datos se guardan en este dispositivo": ["Your data is saved on this device","Seus dados ficam salvos neste aparelho","I tuoi dati restano su questo dispositivo","Vos données sont enregistrées sur cet appareil"],
-  "Confirmá para borrar todos los datos": ["Confirm to delete all data","Confirme para apagar todos os dados","Conferma per eliminare tutti i dati","Confirmez pour supprimer toutes les données"],
+  "Confirma para borrar todos los datos": ["Confirm to delete all data","Confirme para apagar todos os dados","Conferma per eliminare tutti i dati","Confirmez pour supprimer toutes les données"],
   "Confirmá tu huella para activarla": ["Confirm your fingerprint to turn it on","Confirme sua digital para ativar","Conferma la tua impronta per attivarla","Confirmez votre empreinte pour l'activer"],
   "Desbloquear Rumbo": ["Unlock Rumbo","Desbloquear o Rumbo","Sblocca Rumbo","Déverrouiller Rumbo"],
   "No se activó la huella.": ["Fingerprint wasn't turned on.","A digital não foi ativada.","L'impronta non è stata attivata.","L'empreinte n'a pas été activée."],
-  "No se pudo verificar la huella. Usá tu PIN.": ["Couldn't verify the fingerprint. Use your PIN.","Não foi possível verificar a digital. Use seu PIN.","Impossibile verificare l'impronta. Usa il PIN.","Impossible de vérifier l'empreinte. Utilisez votre code PIN."],
+  "No se pudo verificar la huella. Usa tu PIN.": ["Couldn't verify the fingerprint. Use your PIN.","Não foi possível verificar a digital. Use seu PIN.","Impossibile verificare l'impronta. Usa il PIN.","Impossible de vérifier l'empreinte. Utilisez votre code PIN."],
   "Huella activada.": ["Fingerprint turned on.","Digital ativada.","Impronta attivata.","Empreinte activée."],
   "Usar huella": ["Use fingerprint","Usar digital","Usa impronta","Utiliser l'empreinte"],
   "supermercado": ["groceries","supermercado","supermercato","supermarché"],
@@ -328,7 +338,7 @@
   "Desbloquear con huella:": ["Unlock with fingerprint:","Desbloquear com digital:","Sblocca con impronta:","Déverrouiller avec l'empreinte :"],
   "Activada": ["On","Ativada","Attiva","Activée"],
   "Activar": ["Turn on","Ativar","Attiva","Activer"],
-  "Creá un PIN para poder desbloquear también con tu huella.": ["Create a PIN to be able to unlock with your fingerprint too.","Crie um PIN para poder desbloquear também com sua digital.","Crea un PIN per poter sbloccare anche con l'impronta.","Créez un code PIN pour pouvoir aussi déverrouiller avec votre empreinte."],
+  "Crea un PIN para poder desbloquear también con tu huella.": ["Create a PIN to be able to unlock with your fingerprint too.","Crie um PIN para poder desbloquear também com sua digital.","Crea un PIN per poter sbloccare anche con l'impronta.","Créez un code PIN pour pouvoir aussi déverrouiller avec votre empreinte."],
   "Libre para gastar": ["Free to spend","Livre para gastar","Libero da spendere","Libre à dépenser"],
   "Ahorro": ["Savings","Poupança","Risparmio","Épargne"],
   "Inversión": ["Investment","Investimento","Investimento","Investissement"],
@@ -810,7 +820,7 @@
   "Ingreso de {0}": ["Income of {0}","Receita de {0}","Entrata di {0}","Revenu de {0}"],
   "Egreso de {0}": ["Expense of {0}","Despesa de {0}","Uscita di {0}","Dépense de {0}"],
   "elige la cuenta": ["choose the account","escolha a conta","scegli il conto","choisissez le compte"],
-  "No entendí el comando. Prueba con: «agregá reunión el día 16 a la mañana», «qué tengo mañana», «gasté 5 mil en comida con el Galicia», «pasé 10 mil de efectivo al banco», «hice gimnasio», «agregá tarea llamar al médico mañana», «compré 100 de Money Market a 2,3», «cuánto gasté este mes en comida», «cuánto tengo en el Galicia», «cómo voy con el presupuesto», «dame el resumen de la semana» o «empezar enfoque».": ["I didn't understand the command. Try: “add meeting on the 16th in the morning”, “what do I have tomorrow”, “I spent 5 thousand on food with Galicia”, “I moved 10 thousand from cash to bank”, “I did gym”, “add task call the doctor tomorrow”, “I bought 100 of Money Market at 2.3”, “how much did I spend this month on food”, “how much do I have in Galicia”, “how am I doing with the budget”, “give me the summary of the week” or “start focus”.","Não entendi o comando. Tente: “adicione reunião no dia 16 de manhã”, “o que tenho amanhã”, “gastei 5 mil em comida com o Nubank”, “transferi 10 mil de dinheiro para o banco”, “fiz academia”, “adicione tarefa ligar para o médico amanhã”, “comprei 100 de Money Market a 2,3”, “quanto gastei este mês em comida”, “quanto tenho no Nubank”, “como estou com o orçamento”, “me dê o resumo da semana” ou “começar foco”.","Non ho capito il comando. Prova con: «aggiungi riunione il 16 di mattina», «cosa ho domani», «ho speso 50 per cibo con Intesa», «ho trasferito 100 da contanti a banca», «ho fatto palestra», «aggiungi attività chiamare il medico domani», «ho comprato 100 di Money Market a 2,3», «quanto ho speso questo mese per cibo», «quanto ho in Intesa», «come vado con il budget», «dammi il riepilogo della settimana» o «avvia focus».","Je n'ai pas compris la commande. Essayez : « ajoute réunion le 16 au matin », « qu'est-ce que j'ai demain », « j'ai dépensé 50 en repas avec Revolut », « j'ai transféré 100 de espèces à banque », « j'ai fait gym », « ajoute tâche appeler le médecin demain », « j'ai acheté 100 de Money Market à 2,3 », « combien j'ai dépensé ce mois-ci en repas », « combien j'ai sur Revolut », « où en est le budget », « donne-moi le résumé de la semaine » ou « démarrer concentration »."],
+  "No entendí el comando. Prueba con: «agrega reunión el día 16 a la mañana», «qué tengo mañana», «gasté 5 mil en comida con el Galicia», «pasé 10 mil de efectivo al banco», «hice gimnasio», «agrega tarea llamar al médico mañana», «compré 100 de Money Market a 2,3», «cuánto gasté este mes en comida», «cuánto tengo en el Galicia», «cómo voy con el presupuesto», «dame el resumen de la semana» o «empezar enfoque».": ["I didn't understand the command. Try: “add meeting on the 16th in the morning”, “what do I have tomorrow”, “I spent 5 thousand on food with Galicia”, “I moved 10 thousand from cash to bank”, “I did gym”, “add task call the doctor tomorrow”, “I bought 100 of Money Market at 2.3”, “how much did I spend this month on food”, “how much do I have in Galicia”, “how am I doing with the budget”, “give me the summary of the week” or “start focus”.","Não entendi o comando. Tente: “adicione reunião no dia 16 de manhã”, “o que tenho amanhã”, “gastei 5 mil em comida com o Nubank”, “transferi 10 mil de dinheiro para o banco”, “fiz academia”, “adicione tarefa ligar para o médico amanhã”, “comprei 100 de Money Market a 2,3”, “quanto gastei este mês em comida”, “quanto tenho no Nubank”, “como estou com o orçamento”, “me dê o resumo da semana” ou “começar foco”.","Non ho capito il comando. Prova con: «aggiungi riunione il 16 di mattina», «cosa ho domani», «ho speso 50 per cibo con Intesa», «ho trasferito 100 da contanti a banca», «ho fatto palestra», «aggiungi attività chiamare il medico domani», «ho comprato 100 di Money Market a 2,3», «quanto ho speso questo mese per cibo», «quanto ho in Intesa», «come vado con il budget», «dammi il riepilogo della settimana» o «avvia focus».","Je n'ai pas compris la commande. Essayez : « ajoute réunion le 16 au matin », « qu'est-ce que j'ai demain », « j'ai dépensé 50 en repas avec Revolut », « j'ai transféré 100 de espèces à banque », « j'ai fait gym », « ajoute tâche appeler le médecin demain », « j'ai acheté 100 de Money Market à 2,3 », « combien j'ai dépensé ce mois-ci en repas », « combien j'ai sur Revolut », « où en est le budget », « donne-moi le résumé de la semaine » ou « démarrer concentration »."],
   "Cargado:": ["Added:","Lançado:","Registrato:","Ajouté :"],
   "Movimiento a": ["Transfer to","Transferência para","Trasferimento a","Virement vers"],
   "Movimiento desde": ["Transfer from","Transferência de","Trasferimento da","Virement depuis"],
@@ -1090,6 +1100,8 @@
     return out.join('');
   }
   const hora = (h, m, pm) => { h = +h; if (pm === 1 && h < 12) h += 12; if (pm === 0 && h === 12) h = 0; return ' a las ' + h + ':' + String(m || 0).padStart(2, '0') + ' ' };
+  const rango = (a, am, b, bm) => ' de ' + a + ':' + (am || '00') + ' a ' + b + ':' + (bm || '00') + ' ';
+  const pm12 = (h, p) => { h = +h; p = (p || '')[0]; if (/p/i.test(p) && h < 12) h += 12; if (/a/i.test(p) && h === 12) h = 0; return h };
   const meses = L => { const o = {}; L.split(' ').forEach((w, i) => w.split('/').forEach(x => { o[x] = MES[i] })); return o };
   const palabras = o => Object.keys(o).sort((a, b) => b.length - a.length).join('|');
   const dias = L => L.split(' ').map((w, i) => [w, ' el ' + DIA[i] + ' ']);
@@ -1104,6 +1116,7 @@
       evento: /^(?!.*\b(?:spent|paid|pay|spend)\b).*\b(?:meeting|appointment)\b/i,
       tarea: /^\s*(?:please\s+)?(?:(?:add|create|make|new|schedule|set|set up|put|book|note|write down)\s+(?:an?\s+|the\s+)?(?:new\s+)?(?:(?:task|to-?do|reminder|event)\b\s*(?:to\b|for\b|:)?)?|remind me\s+(?:to|about|of)?|(?:task|reminder|event)\b\s*(?:to\b|:)?|(?=(?:meeting|appointment)\b))/i,
       cuando: [
+        [rx('(?:from|between)\\s+(\\d{1,2})(?:[:.](\\d{2}))?\\s*([ap]\\.?m\\.?)?\\s*(?:to|until|till|and|-)\\s*(\\d{1,2})(?:[:.](\\d{2}))?\\s*([ap]\\.?m\\.?)?'), (m, a, am, p, b, bm, q) => rango(pm12(a, p || (q && +a < +b && +b !== 12 ? q : '')), am, pm12(b, q), bm)],
         [rx('(?:for\\s+|on\\s+)?(?:the\\s+)?day after tomorrow'), ' pasado mañana '],
         [rx('(?:for\\s+)?tomorrow morning'), ' mañana' + M], [rx('(?:for\\s+)?tomorrow afternoon'), ' mañana' + T], [rx('(?:for\\s+)?tomorrow (?:evening|night)'), ' mañana' + N],
         [rx('(?:for\\s+)?tonight|this evening'), ' hoy' + N], [rx('this morning'), ' hoy' + M], [rx('this afternoon'), ' hoy' + T],
@@ -1142,6 +1155,7 @@
       evento: /^(?!.*(?:gast|pag|cobr|receb)).*(?:reunião|consulta|compromisso)/iu,
       tarea: /^\s*(?:por favor\s+)?(?:(?:adicion[aeor]+|adicionar|cri[ae]r?|agend[ae]r?|marc(?:ar|a|que)|anot[ae]r?|nov[ao]|coloc(?:ar|a|que)|inclu[aií]r?)\s+(?:uma?\s+|a\s+|o\s+)?(?:nov[ao]\s+)?(?:(?:tarefa|lembrete|evento)(?![\p{L}])\s*(?:de|para|:)?(?![\p{L}]))?|(?:me\s+)?lembr(?:e|a|ar)(?:-me|\s+me)?\s+(?:de|que|para)?(?![\p{L}])|(?:tarefa|lembrete|evento)(?![\p{L}])\s*(?:de(?![\p{L}])|para(?![\p{L}])|:)?|(?=(?:reunião|reuniao|consulta|compromisso)(?![\p{L}])))/iu,
       cuando: [
+        [rx('(?:das|de|entre(?:\\s+as)?)\\s+(\\d{1,2})(?:\\s*h\\s*(\\d{2})?|[:.](\\d{2}))?\\s+(?:às|as|a|até|até as|até às|e|e as)\\s+(\\d{1,2})(?:\\s*h\\s*(\\d{2})?|[:.](\\d{2}))?'), (m, a, x, y, b, z, w) => rango(a, x || y, b, z || w)],
         [rx('(?:para\\s+)?depois de amanhã'), ' pasado mañana '],
         [rx('(?:às|as|à)\\s+(\\d{1,2})(?:\\s*(?:h|horas?)\\s*(\\d{2})?|[:.](\\d{2}))?(?:\\s+e\\s+(meia|\\d{1,2}))?(?:\\s*(?:h|horas?))?(?:\\s+da\\s+(manhã|tarde|noite))?'), (m, h, a, b, e, p) => hora(h, a || b || (e ? (/meia/i.test(e) ? 30 : e) : 0), p && !/manhã/i.test(p) ? 1 : undefined)],
         [rx('(?:ao|a)\\s+meio[- ]dia'), () => hora(12)], [rx('à meia[- ]noite'), ' a las 0:00 '],
@@ -1172,6 +1186,7 @@
       evento: /^(?!.*(?:speso|pagat|spend|pag)).*(?:riunione|appuntamento)/iu,
       tarea: /^\s*(?:per favore\s+)?(?:(?:aggiung(?:i|ere)|cre(?:a|are)|nuov[aoi]|segn(?:a|are)|annot(?:a|are)|mett(?:i|ere)|programm(?:a|are)|fiss(?:a|are)|inseris(?:ci|cire))\s+(?:un[ao']?\s*|l'|la\s+|il\s+)?(?:nuov[ao]\s+)?(?:(?:attività|compito|promemoria|evento)(?![\p{L}])\s*(?:di(?![\p{L}])|per(?![\p{L}])|:)?)?|ricorda(?:mi|rmi)\s+(?:di(?![\p{L}])|che(?![\p{L}]))?|(?:attività|promemoria|evento)(?![\p{L}])\s*(?:di(?![\p{L}])|per(?![\p{L}])|:)?|(?=(?:riunione|appuntamento)(?![\p{L}])))/iu,
       cuando: [
+        [rx("(?:dalle|dall'|da|tra le)\\s*(\\d{1,2})(?:[:.](\\d{2}))?\\s+(?:alle|all'|a|fino alle|e le)\\s*(\\d{1,2})(?:[:.](\\d{2}))?"), (m, a, x, b, y) => rango(a, x, b, y)],
         [rx('(?:per\\s+)?dopodomani'), ' pasado mañana '], [rx('domattina|domani mattina'), ' mañana' + M], [rx('domani pomeriggio'), ' mañana' + T], [rx('domani sera|domani notte'), ' mañana' + N],
         [rx('stamattina|stamani|questa mattina|oggi di mattina'), ' hoy' + M], [rx('stasera|questa sera|stanotte'), ' hoy' + N], [rx('questo pomeriggio|oggi pomeriggio'), ' hoy' + T],
         [rx("(?:alle|all'|ore|alle ore)\\s*(\\d{1,2}|una)(?:[:.](\\d{2}))?(?:\\s+e\\s+(mezza|mezzo|un quarto|\\d{1,2}))?(?:\\s+(?:del|di|della)\\s+(mattina|mattino|pomeriggio|sera|notte))?"), (m, h, a, e, p) => hora(/una/i.test(h) ? 1 : h, a || (e ? (/mezz/i.test(e) ? 30 : /quarto/i.test(e) ? 15 : e) : 0), p && !/mattin/i.test(p) ? 1 : undefined)],
@@ -1204,6 +1219,7 @@
       evento: /^(?!.*(?:dépens|pay)).*(?:réunion|rendez-vous|rdv)/iu,
       tarea: /^\s*(?:s'il (?:te|vous) pla[iî]t\s+)?(?:(?:ajout(?:e|er|ez)|cré(?:e|er|ez)|nouve(?:au|lle|l)|not(?:e|er|ez)|planifi(?:e|er|ez)|programm(?:e|er|ez)|mets?|mettre|prévo(?:is|ir))\s+(?:une?\s+|la\s+|le\s+|l')?(?:nouve(?:au|lle|l)\s+)?(?:(?:tâche|tache|rappel|événement|évènement)(?![\p{L}])\s*(?:de(?![\p{L}])|pour(?![\p{L}])|:)?)?|rappel(?:le|ez)-?\s?moi\s+(?:de\s+|d'|que\s+)?|(?:tâche|tache|rappel|événement|évènement)(?![\p{L}])\s*(?:de(?![\p{L}])|pour(?![\p{L}])|:)?|(?=(?:réunion|reunion|rendez-vous|rdv)(?![\p{L}])))/iu,
       cuando: [
+        [rx('(?:de|entre)\\s+(\\d{1,2})\\s*(?:(?:h|heures?)\\s*(\\d{2})?|[:.](\\d{2}))?\\s+(?:à|a|et|jusqu.à)\\s+(\\d{1,2})\\s*(?:(?:h|heures?)\\s*(\\d{2})?|[:.](\\d{2}))'), (m, a, x, y, b, z, w) => rango(a, x || y, b, z || w)],
         [rx('(?:pour\\s+)?après[- ]demain'), ' pasado mañana '],
         [rx("(?:à|a|vers)\\s+(\\d{1,2}|une)\\s*(?:(?:h|heures?)\\s*(\\d{2})?|[:.](\\d{2}))(?:\\s+et\\s+(demie?|quart))?(?:\\s+(du matin|de l'après-midi|de l'aprem|du soir))?"), (m, h, a, b, e, p) => hora(/une/i.test(h) ? 1 : h, a || b || (e ? (/demi/i.test(e) ? 30 : 15) : 0), p && !/matin/i.test(p) ? 1 : undefined)],
         [rx('à midi'), () => hora(12)], [rx('à minuit'), ' a las 0:00 '],
