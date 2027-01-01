@@ -487,7 +487,8 @@ const ESTILOS={base:{n:tr('Base'),c:null,sw:'linear-gradient(135deg,#000 50%,#ED
  brutal:{n:tr('Brutalista'),c:'#fff4d6',sw:'linear-gradient(135deg,#ff90e8 50%,#ffd166 50%)',f:'Space+Grotesk:wght@500;700',light:1}};
 const estilo=()=>{try{const e=localStorage.getItem('munin-estilo');return ESTILOS[e]?e:'base'}catch(x){return 'base'}};
 // En el teléfono, la hora y los íconos de arriba se ven claros u oscuros según el fondo de la app (DARK = íconos claros).
-function barraTel(claro){try{const B=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.SystemBars;if(B)B.setStyle({style:claro?'LIGHT':'DARK'}).catch(()=>{})}catch(e){}}
+// Con un WebView anterior al 140 esa zona la pinta Android con el tema del teléfono, así que ahí no se toca.
+function barraTel(claro){try{const B=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.SystemBars;if(B&&+((navigator.userAgent.match(/Chrome\/(\d+)/)||[])[1]||0)>=140)B.setStyle({style:claro?'LIGHT':'DARK'}).catch(()=>{})}catch(e){}}
 function applyTheme(){const {t,a}=prefs(),mq=window.matchMedia?matchMedia('(prefers-color-scheme: light)'):null,tono=TONOS[t]?t:'',light=!!tono||t==='light'||(t==='auto'&&mq&&mq.matches),r=document.documentElement,c=ACENT[a];if(!r)return;
   const es=estilo(),E=ESTILOS[es];
   barraTel(es!=='base'?!!E.light:light);
