@@ -5,12 +5,13 @@ permissions: { contents: read }
 jobs:
   abrir:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 9
     steps:
       - uses: actions/checkout@v4
       - name: Bajar
         env: { GH_TOKEN: '${{ github.token }}' }
         run: |
+          which convert || sudo apt-get install -y -qq imagemagick
           gh release download play-store -p '*.aab'
           gh release download -R google/bundletool -p '*.jar' -O bt.jar
           java -jar bt.jar build-apks --bundle=Rumbo-play.aab --output=u.apks --mode=universal --ks=app-android/android/app/debug-prueba.keystore --ks-pass=pass:android --ks-key-alias=androiddebugkey --key-pass=pass:android
@@ -23,7 +24,10 @@ jobs:
           target: google_apis
           arch: x86_64
           profile: pixel_6
-          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          cores: 3
+          ram-size: 4096M
+          disk-size: 6G
+          emulator-options: -no-window -gpu lavapipe -no-snapshot -camera-back emulated -camera-front none -noaudio -no-boot-anim
           script: bash prueba.sh
       - uses: actions/upload-artifact@v4
         if: always()
