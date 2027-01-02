@@ -63,7 +63,7 @@ async function cfInicio(){render();const p=cfP();try{const e=CF.e=await p.estado
  catch(x){CF.msg=tr('No se pudieron leer los datos protegidos. Cierra Rumbo y ábrela de nuevo.');render();return true}}
 // Si se perdió la marca (por ejemplo, al restaurar el teléfono) pero los datos cifrados están, se usan esos.
 async function cfRescata(hay){const p=cfP();if(!p||CF.on||CF.cerrado)return CF.cerrado;try{const e=await p.estado();if(!e.hay)return false;
-  if(hay&&(S.tasks.length||S.habits.length||S.tx.length)){await p.olvidar();return false} // quedó a medio activar o desactivar: valen los datos sin cifrar
+  if(hay&&!e.listo&&(S.tasks.length||S.habits.length||S.tx.length)){await p.olvidar();return false} // quedó a medio activar o desactivar: valen los datos sin cifrar
   cfMarca(1);CF.cerrado=true;await cfInicio();return true}catch(x){return false}}
 async function cfBio(){if(CF.va)return;CF.va=true;try{await cfDentro(await cfP().abrirBio({titulo:'Rumbo',sub:tr('Desbloquear Rumbo'),no:tr('Usar PIN')}))}
  catch(x){if(String(x&&x.code)==='cambio'){CF.bio=false;CF.msg=tr('Cambiaron las huellas del teléfono. Entra con tu PIN y activa la huella de nuevo.')}}finally{CF.va=false;if(CF.cerrado)render()}}
@@ -142,8 +142,9 @@ async function cfEnvia(k,d){const g=n=>String(d.get(n)||''),p=cfP();
    // Android escribe el archivo cifrado, lo vuelve a leer y lo compara. Recién entonces se borra lo que estaba sin cifrar.
    const antes=JSON.stringify(S),r=await p.crear({kek:kp,sal:ps,kekClave:kc,salClave:sal,it:SG.IT,json:antes});
    CF.fk=await SG.llave(SG.de64(r.fotos));CF.on=true;cfMarca(1);['rumbo-pin','rumbo-bio','rumbo-pin-f','rumbo-nd',K].forEach(x=>localStorage.removeItem(x));await MuninNative.borraClara();
-   CF.bio=false;CF.form=null;U.unl=true;U.last=Date.now();p.tocar({ms:lockMs()}).catch(()=>{});await cfFotos(true);save();await cfYa();await cfCopia(true);cfPantalla();await cfMide();toast(tr('Protección máxima activada.'))}
+   CF.bio=false;CF.form=null;U.unl=true;U.last=Date.now();p.tocar({ms:lockMs()}).catch(()=>{});await cfFotos(true);save();await cfYa();await p.listo();await cfCopia(true);cfPantalla();await cfMide();toast(tr('Protección máxima activada.'))}
   else if(k==='cla'){await p.cambiarClave({kek:kc,sal,it:SG.IT});CF.form=null;await cfCopia(true);toast(tr('Clave de recuperación cambiada.'))}
   else if(k==='off'){clearTimeout(cfT);await cfFotos(false);delete S.bor;const j=JSON.stringify(S);localStorage.setItem(K,j);if(localStorage.getItem(K)!==j)throw new Error('espacio');
-   await pinPone(g('o'));CF.on=false;CF.fk=null;CF.bio=false;cfMarca(0);await p.quitar();CF.form=null;cfPend=false;save();cfPantalla();toast(tr('Protección máxima desactivada.'))}
+   await pinPone(g('o'));await MuninNative.persistYa(j); // en disco antes de borrar lo cifrado
+   CF.on=false;CF.fk=null;CF.bio=false;cfMarca(0);await p.quitar();CF.form=null;cfPend=false;save();cfPantalla();toast(tr('Protección máxima desactivada.'))}
   render()}catch(x){if(k==='off'){try{localStorage.removeItem(K)}catch(y){}}mal(tr('No se pudo completar. Tus datos siguen como estaban.'))}}

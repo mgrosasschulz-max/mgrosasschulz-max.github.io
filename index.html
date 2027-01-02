@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-WzMnsrY3vN0IG5FxhstL2IFVe9YLGDpmt7DG3Ntuw94=' 'sha256-Hl7hdKpumN5TII2d48Xu7KPAPcu3QB0wvQEuXQ+Otkg=' 'sha256-TFII3NcwFZYzB/fo2zfkOq1wIK9iwlqWkgcpr7ZsRqY='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://dolarapi.com https://*.dolarapi.com https://open.er-api.com; frame-src 'none'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-WzMnsrY3vN0IG5FxhstL2IFVe9YLGDpmt7DG3Ntuw94=' 'sha256-5XORBnME94ODPlwCoW628ldmX8cwHiFMiHyiUhzJdBQ=' 'sha256-TFII3NcwFZYzB/fo2zfkOq1wIK9iwlqWkgcpr7ZsRqY='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://dolarapi.com https://*.dolarapi.com https://open.er-api.com; frame-src 'none'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#000000">
 <link rel="manifest" href="manifest.webmanifest">
@@ -965,11 +965,12 @@ const PIN_ESP=[30,60,300,900,3600];
 const pinBad=r=>r&&r.espera?tr('Demasiados intentos. Espera {0}.',cfTiempo(r.espera)):tr('PIN incorrecto.');
 async function tryPin(pin){pin=String(pin||'');
   if(CF.on){const r=await cfP().verificar({kek:SG.b64(await SG.deriva(pin,(await cfP().estado()).pinSal))});return r.ok?true:r}
+  const np=cfP();if(np){const r=await np.intento();if(r.espera)return r} // en Android se anota en el acto, aunque cierren la app de golpe
   let f={n:0,u:0};try{f=Object.assign(f,JSON.parse(localStorage.getItem('rumbo-pin-f')))}catch(e){}
   const q=Math.min(f.u-Date.now(),3600000);if(q>0)return{espera:q};
   f.n++;f.u=f.n>=5?Date.now()+PIN_ESP[Math.min(f.n-5,4)]*1000:0;localStorage.setItem('rumbo-pin-f',JSON.stringify(f));
   let ok=false;try{const o=JSON.parse(localStorage.getItem('rumbo-pin'));if(o&&o.v===2)ok=SG.b64(await SG.deriva(pin,o.s,o.it))===o.h;else if(o&&await pinHash(pin,o.s)===o.h){ok=true;await pinPone(pin)}}catch(e){}
-  if(ok)localStorage.removeItem('rumbo-pin-f');return ok}
+  if(ok){localStorage.removeItem('rumbo-pin-f');if(np)await np.intentoOk()}return ok}
 function wipeAll(){if(window.syApaga)syApaga();S={tasks:[],habits:[],tx:[],acc:[]};mig();U.nd=null;ndGuarda();save();IMG.clear();U.wp=false;U.bk='';U.rc=false;U.nc=U.nm=U.nf=U.nk=false;U.hn=null;U.rn=U.on=false;U.ed=null;U.fa=null;U.pm='';U.msg=tr('Se borraron todos los datos de este dispositivo.')}
 async function pinSubmit(k,d){
   const bad=pinBad;
