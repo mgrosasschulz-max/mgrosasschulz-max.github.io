@@ -1,0 +1,54 @@
+name: Prueba de seguridad en Android simulado
+# Temporal: compila, instala la 55, la actualiza y prueba. No publica nada; deja resultados en esta rama.
+on: { push: { branches: [claude/prueba-seguridad] } }
+permissions: { contents: write }
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy: { matrix: { v: [nueva, vieja] } }
+    steps:
+      - uses: actions/checkout@v4
+      - if: matrix.v == 'vieja'
+        run: git fetch -q --depth 1 origin claude/munin-android-capacitor && rm -rf app-android index.html i18n.js sync.js && git checkout -q FETCH_HEAD -- app-android index.html i18n.js sync.js && sed -i 's/"armeabi-v7a"/"armeabi-v7a", "x86_64"/' app-android/android/app/build.gradle
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm, cache-dependency-path: app-android/package-lock.json }
+      - uses: actions/setup-java@v5
+        with: { distribution: temurin, java-version: 21 }
+      - shell: bash
+        run: |
+          cd app-android && npm ci && npm run sync && cd android
+          GITHUB_RUN_NUMBER=${{ matrix.v == 'nueva' && 900 || 55 }} ./gradlew assembleDebug --no-daemon 2>&1 | tail -60
+          cp app/build/outputs/apk/debug/app-debug.apk ../../${{ matrix.v }}.apk
+      - uses: actions/upload-artifact@v4
+        with: { name: 'apk-${{ matrix.v }}', path: '*.apk', retention-days: 3 }
+  probar:
+    needs: apk
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy: { fail-fast: false, matrix: { api: [29, 34, 36] } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { pattern: 'apk-*', merge-multiple: true }
+      - run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        continue-on-error: true
+        env: { CONF: '${{ matrix.api }}' }
+        with:
+          api-level: ${{ matrix.api }}
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          cores: 3
+          ram-size: 4096M
+          disk-size: 6G
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          script: node prueba.mjs
+      - if: always()
+        run: |
+          git config user.name github-actions; git config user.email github-actions@github.com
+          git add seg-*; git commit -qm "Resultado [skip ci]" || true
+          for i in 1 2 3 4 5; do git pull -q --rebase && git push && break; sleep $((RANDOM%8+2)); done
