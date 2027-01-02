@@ -2,9 +2,37 @@ instalar 55 Performing Streamed Install
 Success
 webview Current WebView Update Service state
 versión versionCode=55
-emulador caido 2 total        used        free      shared  buff/cache   available
-Mem:           15983        1115       11431          47        3823       14867
-Swap:           3071           0        3071
-Filesystem      Size  Used Avail Use% Mounted on
-/dev/root       145G   66G   79G  46% /
-NO CONECTA
+copia que deja la 55: rumbo-respaldo-2027-01-02.json
+actualizar Performing Streamed Install
+Success
+BIEN al actualizar siguen los datos 
+BIEN y la foto 
+BIEN política de contenido activa 
+BIEN complementos de Android responden 
+BIEN PIN de 4 de la 55 entra 
+BIEN cuesta (ms) 
+MAL  bloqueo por intentos sigue tras cerrar la app "SIN RESPUESTA"
+MAL  Protección máxima activada "SIN RESPUESTA"
+MAL  mensaje "SIN RESPUESTA"
+MAL  archivo cifrado en el teléfono false
+MAL  sin copia clara interna false
+MAL  capturas bloqueadas false
+MAL  copia de hoy cifrada "ERR cat: /sdcard/Documents/Rumbo/rumbo-respaldo-SIN: No such file or directory\nc"
+MAL  la copia abre con la clave "SIN RESPUESTA"
+MAL  widget y avisos sin detalles false
+MAL  al abrir pide PIN y no muestra nada false
+MAL  PIN malo no abre false
+MAL  PIN bueno abre con todo false
+BIEN foto 
+MAL  bloqueo por intentos también tras cerrar false
+MAL  la clave de recuperación abre false
+MAL  vencida en segundo plano: bloquea false
+MAL  PIN nuevo abre false
+huella registrada en el simulador: true
+MAL  huella activada false
+MAL  huella abre Rumbo false
+MAL  desactivar devuelve todo false
+MAL  y sigue al reiniciar false
+BIEN sin datos en el registro de Android 
+BIEN foto al final 
+errores 
