@@ -13,16 +13,17 @@ let ws, n = 0, esp = {};
 async function conectar() {
   for (let i = 0; i < 30; i++) {
     if (!/\tdevice/.test(sh('adb devices'))) { log('emulador caido', sh('ps aux | grep -c qemu').trim(), sh('free -m; df -h /').trim()); return false }
-    const s = (sh('adb shell cat /proc/net/unix').match(/webview_devtools_remote_\d+/g) || []).pop();
+    const pid = sh(`adb shell pidof ${PK}`).trim(), todos = [...new Set(sh('adb shell cat /proc/net/unix').match(/webview_devtools_remote_\d+/g) || [])], s = todos.find(x => x === 'webview_devtools_remote_' + pid); if (todos.length > 1) log('otros webview abiertos', todos.length - 1);
     if (s) { sh(`adb forward tcp:9333 localabstract:${s}`);
-      try { const l = await (await fetch('http://127.0.0.1:9333/json')).json(), p = l.find(x => /localhost/.test(x.url)); if (p) { ws = new WebSocket(p.webSocketDebuggerUrl); await new Promise((ok, ko) => { ws.onopen = ok; ws.onerror = ko }); ws.onmessage = m => { const d = JSON.parse(m.data); if (esp[d.id]) { esp[d.id](d); delete esp[d.id] } }; return true } } catch (e) {} }
+      try { const l = await (await fetch('http://127.0.0.1:9333/json', { signal: AbortSignal.timeout(8000) })).json(), p = l.find(x => /localhost/.test(x.url)); if (p) { ws = new WebSocket(p.webSocketDebuggerUrl); await new Promise((ok, ko) => { ws.onopen = ok; ws.onerror = ko; setTimeout(() => ko(new Error('ws')), 8000) }); ws.onmessage = m => { const d = JSON.parse(m.data); if (esp[d.id]) { esp[d.id](d); delete esp[d.id] } }; return true } } catch (e) { log('reintento de conexión', i, String(e).slice(0, 80)) } }
     await wait(2000);
-  } return false;
+  } log('NO CONECTÓ', arriba()); foto('noconecto'); return false;
 }
 const js = (e, ms = 40000) => new Promise(r => { const id = ++n; const t = setTimeout(() => r('SIN RESPUESTA'), ms); esp[id] = d => { clearTimeout(t); r(d.result?.exceptionDetails ? 'EXC ' + (d.result.exceptionDetails.exception?.description || '') : d.result?.result?.value) }; ws.send(JSON.stringify({ id, method: 'Runtime.evaluate', params: { expression: e, awaitPromise: true, returnByValue: true, userGesture: true } })) });
 const d = n => `HB.add(today,${n})`;
 // registro continuo: si el simulador se cuelga, queda lo último que pasó
-const reg = spawn('sh', ['-c', `adb logcat -v time | grep --line-buffered -vi secreto > ${D}/registro.txt`]);
+const reg = spawn('sh', ['-c', `adb logcat -v time | grep --line-buffered -vi secreto > /tmp/registro.txt`]);
+setTimeout(() => { log('TIEMPO AGOTADO', arriba()); foto('tiempo'); process.exit(0) }, 14 * 60000);
 let mudo = 0; const pulso = () => { const r = sh('adb shell echo vivo', 8000); if (/^vivo/.test(r)) { mudo = 0; return } log('SIMULADOR NO CONTESTA', new Date().toISOString(), r.slice(0, 120)); if (++mudo >= 3) { log('CORTO: simulador colgado', sh('free -m').trim(), sh('ps aux --sort=-%cpu | head -5 | cut -c1-150')); process.exit(0) } };
 log('instalar 55', sh('adb install vieja.apk', 180000).trim().slice(-80));
 sh(`adb shell pm grant ${PK} android.permission.POST_NOTIFICATIONS`);
@@ -36,7 +37,8 @@ const priv = c => sh(`adb shell run-as ${PK} sh -c "'${c}'"`);
 const reabrir = async () => { log('reabrir', new Date().toISOString()); pulso(); try { ws.close() } catch (e) {} sh(`adb shell am force-stop ${PK}`); await wait(1500); pulso(); await abrir(); pulso(); pulso(); pulso(); return conectar() };
 const foco = () => sh('adb shell dumpsys window');
 await abrir(); if (!await conectar()) { log('NO CONECTA'); foto('noconecta'); process.exit(0) }
-await js(`(async()=>{localStorage.setItem('rumbo-idioma','es');localStorage.setItem('rumbo-tour','1');PICK=false;U.tour=null;S.pais='AR';S.tasks.push({id:'t1',t:'SecretoTarea',d:today,h:'23:58',done:false});S.tx.push({id:'x1',d:today,k:'out',a:777,c:'SecretoGasto',cur:'ARS',ac:'efe',im:1});await IMG.put('x1',new Blob(['fotosecreta'],{type:'image/jpeg'}));const s='abc';localStorage.setItem('rumbo-pin',JSON.stringify({s,h:await pinHash('1234',s)}));save();render();return 1})()`);
+for (let i = 0; i < 20 && await js(`document.readyState==='complete'&&typeof S==='object'&&!!S.tasks&&typeof IMG==='object'`) !== true; i++) await wait(1000);
+log('siembra', await js(`(async()=>{localStorage.setItem('rumbo-idioma','es');localStorage.setItem('rumbo-tour','1');PICK=false;U.tour=null;S.pais='AR';S.tasks.push({id:'t1',t:'SecretoTarea',d:today,h:'23:58',done:false});S.tx.push({id:'x1',d:today,k:'out',a:777,c:'SecretoGasto',cur:'ARS',ac:'efe',im:1});await IMG.put('x1',new Blob(['fotosecreta'],{type:'image/jpeg'}));const s='abc';localStorage.setItem('rumbo-pin',JSON.stringify({s,h:await pinHash('1234',s)}));save();render();return 1})()`));
 await wait(4000); log('copia que deja la 55:', sh('adb shell ls /sdcard/Documents/Rumbo').trim());
 
 ws.close(); log('actualizar', sh('adb install -r nueva.apk', 180000).trim().slice(-80)); sh('adb logcat -c'); await abrir(); await conectar();
