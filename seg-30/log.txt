@@ -1,0 +1,38 @@
+instalar 55 Performing Streamed Install
+Success
+webview Current WebView Update Service state
+versión versionCode=55
+copia que deja la 55: rumbo-respaldo-2027-01-02.json
+actualizar Performing Streamed Install
+Success
+BIEN al actualizar siguen los datos 
+BIEN y la foto 
+BIEN política de contenido activa 
+BIEN complementos de Android responden 
+BIEN PIN de 4 de la 55 entra 
+BIEN cuesta (ms) 
+BIEN bloqueo por intentos sigue tras cerrar la app 
+BIEN Protección máxima activada 
+BIEN mensaje 
+BIEN archivo cifrado en el teléfono 
+BIEN sin copia clara interna 
+BIEN capturas bloqueadas 
+BIEN copia de hoy cifrada 
+BIEN la copia abre con la clave 
+BIEN widget y avisos sin detalles 
+BIEN al abrir pide PIN y no muestra nada 
+BIEN PIN malo no abre 
+BIEN PIN bueno abre con todo 
+BIEN foto 
+BIEN bloqueo por intentos también tras cerrar 
+BIEN la clave de recuperación abre 
+BIEN vencida en segundo plano: bloquea 
+BIEN PIN nuevo abre 
+huella registrada en el simulador: true
+BIEN huella activada 
+BIEN huella abre Rumbo 
+BIEN desactivar devuelve todo 
+BIEN y sigue al reiniciar 
+MAL  sin datos en el registro de Android false
+BIEN foto al final 
+errores 
