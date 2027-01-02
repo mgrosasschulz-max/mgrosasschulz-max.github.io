@@ -39,7 +39,7 @@ P('al actualizar siguen los datos', await js(`S.tasks.length===1&&S.tx[0].a===77
 P('política de contenido activa', await js(`new Promise(r=>{const s=document.createElement('script');s.textContent='window.__malo=1';document.head.appendChild(s);setTimeout(()=>r(!window.__malo),300)})`));
 P('complementos de Android responden', await js(`Promise.all([Capacitor.Plugins.Filesystem.readdir({path:'',directory:'DATA'}),cfP().estado()]).then(r=>!r[1].hay)`));
 P('PIN de 4 de la 55 entra', await js(`tryPin('1234')`)); P('cuesta (ms)', await js(`(async()=>{const t=Date.now();await tryPin('1234');const d=Date.now()-t;return d>50?true:d})()`));
-for (let i = 0; i < 5; i++) await js(`tryPin('9999')`); await reabrir(); P('bloqueo por intentos sigue tras cerrar la app', await js(`tryPin('1234').then(r=>r.espera>0)`)); await js(`localStorage.removeItem('rumbo-pin-f')`);
+for (let i = 0; i < 5; i++) await js(`tryPin('9999')`); await reabrir(); P('bloqueo por intentos sigue tras cerrar la app', await js(`tryPin('1234').then(r=>r.espera>0)`)); await js(`(localStorage.removeItem('rumbo-pin-f'),cfP().intentoOk().then(()=>1))`);
 foto('1-seguridad');
 await js(`(U.v='cfg',U.cs='sec',render(),document.querySelector('[data-cf=on]').click(),1)`); await wait(500);
 const clave = await js(`document.querySelector('[name=c]').value`); foto('2-activar');
@@ -68,5 +68,5 @@ const av = await js(`MuninNative.bioAvail()`); log('huella registrada en el simu
 if (av) { js(`(U.bav=true,bioGo('on'),1)`); await wait(2500); sh('adb -e emu finger touch 1'); await wait(3000); P('huella activada', await js('CF.bio')); await reabrir(); await wait(2500); sh('adb -e emu finger touch 1'); await wait(5000); P('huella abre Rumbo', await js('!CF.cerrado&&S.tasks.length===2')) }
 if (await js('CF.cerrado')) { await pon('pin', { p: '730518' }); await wait(6000) }
 // desactivar
-await js(`(U.v='cfg',U.cs='sec',render(),document.querySelector('[data-cf=off]').click(),1)`); await wait(500); await pon('off', { o: '730518' }); await wait(7000); P('desactivar devuelve todo', await js(`!CF.on&&JSON.parse(localStorage['rumbo-v1']).tasks.length===2`)); await reabrir(); P('y sigue al reiniciar', await js(`!CF.on&&S.tasks.length===2&&S.tx.length===1`)); P('foto al final', await js(`IMG.get('x1').then(b=>b.text()).then(t=>t==='fotosecreta')`));
-foto('4-final'); log('errores', sh('adb logcat -d').split('\n').filter(l => /FATAL|RumboCofre|Capacitor\/Console.*(Error|Uncaught|Security)/.test(l)).slice(0, 15).join('\n')); process.exit(0);
+await js(`(U.v='cfg',U.cs='sec',render(),document.querySelector('[data-cf=off]').click(),1)`); await wait(500); await pon('off', { o: '730518' }); for (let i = 0; i < 60 && await js('CF.on'); i++) await wait(150); await wait(400); P('desactivar devuelve todo', await js(`!CF.on&&JSON.parse(localStorage['rumbo-v1']).tasks.length===2`)); await reabrir(); P('y sigue al reiniciar', await js(`!CF.on&&S.tasks.length===2&&S.tx.length===1`)); P('sin datos en el registro de Android', !/Secreto/.test(sh('adb logcat -d'))); P('foto al final', await js(`IMG.get('x1').then(b=>b.text()).then(t=>t==='fotosecreta')`));
+foto('4-final'); log('errores', sh('adb logcat -d').split('\n').filter(l => /FATAL|AndroidRuntime.*rumbo/.test(l)).slice(0, 15).join('\n')); process.exit(0);
