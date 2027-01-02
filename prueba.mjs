@@ -1,8 +1,8 @@
-import { execSync } from 'node:child_process';
+import { execSync, spawn } from 'node:child_process';
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 const D = 'seg-' + process.env.CONF; mkdirSync(D, { recursive: true });
 const out = []; const log = (...a) => { const s = a.map(x => typeof x === 'string' ? x : JSON.stringify(x)).join(' '); console.log(s); out.push(s); writeFileSync(D + '/log.txt', out.join('\n')) };
-const sh = (c, t = 60000) => { try { return execSync(c, { timeout: t, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 5e7 }) } catch (e) { return 'ERR ' + (e.stdout || '') + (e.stderr || e.message) } };
+const sh = (c, t = 20000) => { try { return execSync(c, { timeout: t, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 5e7 }) } catch (e) { return 'ERR ' + (e.stdout || '') + (e.stderr || e.message) } };
 const wait = ms => new Promise(r => setTimeout(r, ms));
 const PK = 'io.github.mgrosasschulz_max.rumbo';
 const foto = n => sh(`adb exec-out screencap -p > ${D}/${n}.png`);
@@ -21,6 +21,9 @@ async function conectar() {
 }
 const js = (e, ms = 40000) => new Promise(r => { const id = ++n; const t = setTimeout(() => r('SIN RESPUESTA'), ms); esp[id] = d => { clearTimeout(t); r(d.result?.exceptionDetails ? 'EXC ' + (d.result.exceptionDetails.exception?.description || '') : d.result?.result?.value) }; ws.send(JSON.stringify({ id, method: 'Runtime.evaluate', params: { expression: e, awaitPromise: true, returnByValue: true, userGesture: true } })) });
 const d = n => `HB.add(today,${n})`;
+// registro continuo: si el simulador se cuelga, queda lo último que pasó
+const reg = spawn('sh', ['-c', `adb logcat -v time | grep --line-buffered -vi secreto > ${D}/registro.txt`]);
+let mudo = 0; const pulso = () => { const r = sh('adb shell echo vivo', 8000); if (/^vivo/.test(r)) { mudo = 0; return } log('SIMULADOR NO CONTESTA', new Date().toISOString(), r.slice(0, 120)); if (++mudo >= 3) { log('CORTO: simulador colgado', sh('free -m').trim(), sh('ps aux --sort=-%cpu | head -5 | cut -c1-150')); process.exit(0) } };
 log('instalar 55', sh('adb install vieja.apk', 180000).trim().slice(-80));
 sh(`adb shell pm grant ${PK} android.permission.POST_NOTIFICATIONS`);
 log('webview', sh('adb shell dumpsys webviewupdate').match(/Current WebView.*/)?.[0]);
@@ -30,7 +33,7 @@ const vivo = () => sh(`adb shell pidof ${PK}`).trim();
 const abrir = async () => { for (let i = 0; i < 4; i++) { const r = sh(`adb shell monkey -p ${PK} -c android.intent.category.LAUNCHER 1`); await wait(9000); if (/^\d+$/.test(vivo()) && sh('adb shell dumpsys activity activities').split('\n').some(l => /ResumedActivity/.test(l) && l.includes(PK))) return; log('NO ABRIÓ', i, 'proceso:', vivo() || 'ninguno', r.trim().slice(-200)); log(sh('adb logcat -d -b crash').slice(-2500)); log(sh('adb logcat -d -b system,main').split('\n').filter(l => /ActivityTaskManager|ActivityManager|lowmemorykiller|Fatal signal/.test(l) && /rumbo|Fatal|lowmem/i.test(l)).slice(-15).map(l => l.slice(0, 260)).join('\n')) } };
 const P = (n, v) => log(v === true ? 'BIEN' : 'MAL ', n, v === true ? '' : JSON.stringify(v));
 const priv = c => sh(`adb shell run-as ${PK} sh -c "'${c}'"`);
-const reabrir = async () => { try { ws.close() } catch (e) {} sh(`adb shell am force-stop ${PK}`); await wait(1500); await abrir(); return conectar() };
+const reabrir = async () => { log('reabrir', new Date().toISOString()); pulso(); try { ws.close() } catch (e) {} sh(`adb shell am force-stop ${PK}`); await wait(1500); pulso(); await abrir(); pulso(); pulso(); pulso(); return conectar() };
 const foco = () => sh('adb shell dumpsys window');
 await abrir(); if (!await conectar()) { log('NO CONECTA'); foto('noconecta'); process.exit(0) }
 await js(`(async()=>{localStorage.setItem('rumbo-idioma','es');localStorage.setItem('rumbo-tour','1');PICK=false;U.tour=null;S.pais='AR';S.tasks.push({id:'t1',t:'SecretoTarea',d:today,h:'23:58',done:false});S.tx.push({id:'x1',d:today,k:'out',a:777,c:'SecretoGasto',cur:'ARS',ac:'efe',im:1});await IMG.put('x1',new Blob(['fotosecreta'],{type:'image/jpeg'}));const s='abc';localStorage.setItem('rumbo-pin',JSON.stringify({s,h:await pinHash('1234',s)}));save();render();return 1})()`);
