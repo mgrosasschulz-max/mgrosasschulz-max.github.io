@@ -2,6 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-WzMnsrY3vN0IG5FxhstL2IFVe9YLGDpmt7DG3Ntuw94=' 'sha256-Hl7hdKpumN5TII2d48Xu7KPAPcu3QB0wvQEuXQ+Otkg=' 'sha256-TFII3NcwFZYzB/fo2zfkOq1wIK9iwlqWkgcpr7ZsRqY='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://dolarapi.com https://*.dolarapi.com https://open.er-api.com; frame-src 'none'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#000000">
 <link rel="manifest" href="manifest.webmanifest">
@@ -408,7 +409,8 @@ body::after{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area-
 <div class="wrap"><div class="top"><div><h1 id="ttl"></h1><p class="sub" id="sub"></p></div><div id="act"></div></div><main id="app"></main></div>
 <nav id="nav"></nav>
 <script>window.RUMBO_WEB=1</script>
-<script src="i18n.js?v=54"></script>
+<script src="i18n.js?v=55"></script>
+<script src="seguro.js?v=1"></script>
 <script>
 // Idiomas. El español es el texto original: tr('texto') busca la traducción en i18n.js y, si falta, deja el español.
 // {0}, {1}… son los datos que se completan. El idioma se elige la primera vez que se abre la app y en Ajustes > Idioma.
@@ -428,7 +430,7 @@ function monNom(c,n){if(LANG==='es')return '';try{if(!n){const x=new Intl.Displa
 // Fecha corta: día/mes, o mes/día en Estados Unidos.
 const fD=(d,y)=>(S.pais==='US'?d.slice(5,7)+'/'+d.slice(8):d.slice(8)+'/'+d.slice(5,7))+(y?'/'+d.slice(0,4):'');
 const K='rumbo-v1';let S={tasks:[],habits:[],tx:[],acc:[]};
-let S_HAD=false;try{const r=localStorage.getItem(K);if(r){S=Object.assign(S,JSON.parse(r));S_HAD=true}}catch(e){}
+let S_HAD=false;try{const r=CF.cerrado?null:localStorage.getItem(K);if(r){S=Object.assign(S,JSON.parse(r));S_HAD=true}}catch(e){}
 // País y moneda principal. Cada país usa su moneda y sus propias fuentes de cotización.
 // [nombre, moneda, símbolo local, nombre del dólar paralelo, subdominio de DolarApi]
 const PAISES={AR:['Argentina','ARS','$','blue','ar'],BO:['Bolivia','BOB','Bs','paralelo','bo'],BR:['Brasil','BRL','R$','','br'],CL:['Chile','CLP','$','','cl'],CO:['Colombia','COP','$','','co'],CR:['Costa Rica','CRC','₡'],EC:['Ecuador','USD','$'],SV:['El Salvador','USD','$'],ES:['España','EUR','€'],US:['Estados Unidos','USD','$'],GT:['Guatemala','GTQ','Q'],HN:['Honduras','HNL','L'],MX:['México','MXN','$','','mx'],NI:['Nicaragua','NIO','C$'],PA:['Panamá','USD','$'],PY:['Paraguay','PYG','₲'],PE:['Perú','PEN','S/'],PR:['Puerto Rico','USD','$'],DO:['República Dominicana','DOP','RD$'],UY:['Uruguay','UYU','$','','uy'],VE:['Venezuela','VES','Bs.','paralelo','ve'],XX:['Otro país','','']};
@@ -458,7 +460,7 @@ function paisAplicar(){const p=PAISES[S.pais]||PAISES.AR;BASE=p[1]||S.mon||'USD'
   SYM={};CURS.concat(Object.keys(MONS)).forEach(c=>{SYM[c]=MONS[c]?MONS[c][2]:c+' '});SYM[BASE]=P.s}
 if(!S.pais){const d=(S.tx.length||S.acc.some(a=>a.c==='ARS'))?['AR']:paisDetect();S.pais=d[0];if(d[1])S.mon=d[1]}
 paisAplicar();
-const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}if(window.MuninNative&&MuninNative.persist)MuninNative.persist(S);natSync();calPronto();if(window.syPronto)syPronto()};
+const save=()=>{if(CF.cerrado)return;if(CF.on)cfGuarda();else{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}if(window.MuninNative&&MuninNative.persist)MuninNative.persist(S)}natSync();calPronto();if(window.syPronto)syPronto()};
 if(!S.acc.length){S.acc=[{id:'efe',n:tr('Efectivo'),t:'efectivo',c:BASE,ini:0},{id:'ban',n:tr('Banco'),t:'banco',c:BASE,ini:0}];S.tx.forEach(x=>{x.ac=x.ac||'efe';x.cur=x.cur||BASE});save()}
 // Montos: entiende el punto y la coma según el país (50.000 o 50,000 son cincuenta mil; 1,5 y 1.5, uno y medio).
 const decS=()=>{try{return (1.5).toLocaleString(LOC).includes(',')?',':'.'}catch(e){return ','}};
@@ -609,7 +611,7 @@ const MOOD=['😞','😕','😐','🙂','😄'];
 const MOODN=[tr('Mal'),tr('Regular'),tr('Normal'),tr('Bien'),tr('Muy bien')];
 // Notas sueltas: S.nl = [{id,ti,t,cr,up,p}] (p = fijada). U.nd es el borrador abierto; queda guardado en el teléfono hasta guardarlo o cancelarlo.
 function diaSeg(){return `<div class="seg">${[['d',tr('Diario')],['n',tr('Notas')]].map(([k,l])=>`<button class="${(U.dt||'d')===k?'on':''}" data-a="dt" data-v="${k}">${l}</button>`).join('')}</div>`}
-const ndGuarda=()=>{try{U.nd?localStorage.setItem('rumbo-nd',JSON.stringify(U.nd)):localStorage.removeItem('rumbo-nd')}catch(e){}};
+const ndGuarda=()=>{if(CF.on){if(U.nd)S.bor=U.nd;else delete S.bor;cfGuarda();return}try{U.nd?localStorage.setItem('rumbo-nd',JSON.stringify(U.nd)):localStorage.removeItem('rumbo-nd')}catch(e){}};
 try{const n=JSON.parse(localStorage.getItem('rumbo-nd')||'null');if(n&&typeof n.t==='string'&&typeof n.ti==='string'){U.nd=n;U.dt='n'}}catch(e){}
 function nlCambio(){const n=U.nd;if(!n)return false;const o=S.nl.find(x=>x.id===n.id)||{ti:'',t:''};return n.ti!==o.ti||n.t!==o.t}
 function vNotas(){const n=U.nd;
@@ -652,7 +654,7 @@ function balance(list){return list.reduce((a,x)=>a+(x.k==='in'?x.a:-x.a),0)}
 
 const GEAR='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>';
 function wipeHtml(){const set=pinSet();
- const pn=U.wp?`<div class="scrim" data-a="wx"></div><div class="panel float" role="dialog" aria-modal="true" aria-label="${tr('Borrar todos los datos')}"><button class="x cl" data-a="wx" aria-label="${tr('Cerrar')}">×</button><h2>${tr('Borrar todos los datos')}</h2>${set?`<div class="empty" style="padding:0 0 8px">${tr('Se van a borrar tareas, hábitos, cuentas y movimientos de este dispositivo. No se puede deshacer. Si quieres conservarlos, genera antes un respaldo. Ingresa tu PIN para confirmar.')}</div><form class="add" data-f="pw"><input type="password" name="p" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="PIN" required autofocus aria-label="PIN"><button class="main" style="background:var(--neg);color:#000">${tr('Borrar todo')}</button>${bioBtn('w')}<button type="button" class="chip" data-a="wx">${tr('Cancelar')}</button></form>${U.pm?`<div class="empty" style="padding:6px 0 0">${esc(U.pm)}</div>`:''}`:`<div class="empty" style="padding:0 0 8px">${tr('Para poder borrar los datos primero hay que crear un PIN. Solo quien lo conozca va a poder hacerlo.')}</div><div class="dots" style="gap:8px"><button class="chip on" data-a="wn">${tr('Crear PIN ahora')}</button><button class="chip" data-a="wx">${tr('Cancelar')}</button></div>`}</div>`:'';
+ const pn=U.wp?`<div class="scrim" data-a="wx"></div><div class="panel float" role="dialog" aria-modal="true" aria-label="${tr('Borrar todos los datos')}"><button class="x cl" data-a="wx" aria-label="${tr('Cerrar')}">×</button><h2>${tr('Borrar todos los datos')}</h2>${set?`<div class="empty" style="padding:0 0 8px">${tr('Se van a borrar tareas, hábitos, cuentas y movimientos de este dispositivo. No se puede deshacer. Si quieres conservarlos, genera antes un respaldo. Ingresa tu PIN para confirmar.')}</div><form class="add" data-f="pw"><input type="password" name="p" inputmode="numeric" autocomplete="off" maxlength="12" placeholder="PIN" required autofocus aria-label="PIN"><button class="main" style="background:var(--neg);color:#000">${tr('Borrar todo')}</button>${bioBtn('w')}<button type="button" class="chip" data-a="wx">${tr('Cancelar')}</button></form>${U.pm?`<div class="empty" style="padding:6px 0 0">${esc(U.pm)}</div>`:''}`:`<div class="empty" style="padding:0 0 8px">${tr('Para poder borrar los datos primero hay que crear un PIN. Solo quien lo conozca va a poder hacerlo.')}</div><div class="dots" style="gap:8px"><button class="chip on" data-a="wn">${tr('Crear PIN ahora')}</button><button class="chip" data-a="wx">${tr('Cancelar')}</button></div>`}</div>`:'';
  return `<h2>${tr('Borrar datos')}</h2><div class="empty" style="padding:0 0 8px">${tr('Elimina todo lo guardado en este dispositivo. Requiere el PIN.')}</div><div class="dots" style="gap:8px"><button class="chip" data-a="wp" style="border-color:var(--neg);color:var(--neg)">${tr('Borrar todos los datos')}</button></div>${U.msg&&!U.bk&&U.msg===tr('Se borraron todos los datos de este dispositivo.')?`<div class="empty" style="padding:6px 0 0">${esc(U.msg)}</div>`:''}${pn}`}
 function aprHtml(){const {t,a}=prefs(),bt=(k,v,l,on)=>`<button class="chip${on?' on':''}" data-a="${k}" data-v="${v}">${l}</button>`,np=typeof Notification!=='undefined'?Notification.permission:'na';
   const es=estilo();
@@ -670,7 +672,7 @@ function fxCuando(corto){const f=S.fx||{},p=n=>String(n).padStart(2,'0');if(f.at
 // Saca el precio de una respuesta de DolarApi (objeto o lista; "venta" en español, "venda" en Brasil, "promedio" en Venezuela, "valor" en la TRM de Colombia).
 function fxVal(j){if(Array.isArray(j)){const l=j.filter(x=>x&&typeof x==='object');j=l.find(x=>/oficial|banco central|ptax|bcch|fix/i.test([x.nombre,x.casa,x.nome].join(' ')))||l[0]}if(!j)return 0;return +(j.venta||j.venda||j.promedio||j.valor||j.fix||j.compra)||0}
 async function fxJson(u){const c=new AbortController(),t=setTimeout(()=>c.abort(),9000);try{const r=await fetch(u,{signal:c.signal,cache:'no-store'});return r.ok?await r.json():null}catch(e){return null}finally{clearTimeout(t)}}
-async function fxLoad(force){if(!force&&(!fxAuto()||(S.fx&&S.fx.src==='auto'&&S.fx.pais===S.pais&&Date.now()-(S.fx.at||0)<30*60000)))return false;if(window.__fxBusy)return false;window.__fxBusy=1;
+async function fxLoad(force){if(CF.cerrado)return false;if(!force&&(!fxAuto()||(S.fx&&S.fx.src==='auto'&&S.fx.pais===S.pais&&Date.now()-(S.fx.at||0)<30*60000)))return false;if(window.__fxBusy)return false;window.__fxBusy=1;
   try{const pais=S.pais,base=BASE,sp=FXS[P.api],url=sp?'https://'+(P.api==='ar'?'':P.api+'.')+'dolarapi.com/v1/':'',get=async e=>e?fxVal(await fxJson(url+e)):0;
     const otras=CURS.filter(c=>c!==base&&c!=='USD'),n={d:today,at:Date.now(),src:'auto',pais};
     if(sp){const sc=sp.c||{},v=await Promise.all([get(sp.ofi),get(sp.par),...otras.map(c=>get(sc[c]))]);n.ofi=v[0];if(sp.par)n.blue=v[1];otras.forEach((c,i)=>{if(v[i+2])n[c.toLowerCase()]=v[i+2]})}
@@ -730,14 +732,15 @@ const CFG_BODY={idi:()=>idiomaHtml(),reg:()=>regHtml(),sec:()=>secHtml(),apr:()=
 function vCfg(){const k=U.cs;
  if(k&&CFG_BODY[k])return `<button class="chip" data-a="cs" data-m="">‹ ${tr('Ajustes')}</button><div class="cfgsub">${CFG_BODY[k]()}</div>`;
  return `<button class="chip" data-a="cb">‹ ${tr('Volver')}</button><div class="sg cfgme"><img src="munin-192.png" alt="" width="52" height="52"><div><b>Rumbo</b><small>${tr('Tus datos se guardan en este dispositivo')}</small></div></div>${cfgSecs().map(g=>`<div class="sg">${g.map(([id,l,d])=>`<button class="si" data-a="cs" data-m="${id}">${cfgIc(id)}<span class="st"><b>${l}</b><small>${esc(d)}</small></span><span class="chev" aria-hidden="true">›</span></button>`).join('')}</div>`).join('')}`}
-const lockMs=()=>{try{const m=+localStorage.getItem('rumbo-lockmin');return [5,10,15].includes(m)?m*60000:300000}catch(e){return 300000}},LOCK='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
-const pinSet=()=>{try{return !!localStorage.getItem('rumbo-pin')}catch(e){return false}};
+const lockMs=()=>{try{const m=+localStorage.getItem('rumbo-lockmin');return [1,5,10,15].includes(m)?m*60000:300000}catch(e){return 300000}},LOCK='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
+const pinSet=()=>{if(CF.on||CF.cerrado)return true;try{return !!localStorage.getItem('rumbo-pin')}catch(e){return false}};
 const locked=()=>pinSet()&&!(U.unl&&Date.now()-U.last<=lockMs());
-const lockNow=()=>{U.unl=false;U.bk='';U.pp=false;U.bauto=false};
+const lockNow=()=>{if(CF.on)return cfCierra();U.unl=false;U.bk='';U.pp=false;U.bauto=false};
 const bioCan=()=>!!(window.MuninNative&&MuninNative.bioVerify)&&U.bav===true;
-const bioOn=()=>{if(!bioCan()||!pinSet())return false;try{return localStorage.getItem('rumbo-bio')==='1'}catch(e){return false}};
+const bioOn=()=>{if(!bioCan()||!pinSet())return false;if(CF.on)return CF.bio;try{return localStorage.getItem('rumbo-bio')==='1'}catch(e){return false}};
 async function bioGo(k){
-  if(U.bbusy)return;U.bbusy=true;let ok=false;
+  if(U.bbusy)return;if(k==='on'&&CF.on){U.bbusy=true;try{await cfP().bioOn({titulo:'Rumbo',sub:tr('Confirmá tu huella para activarla'),no:tr('Cancelar')});CF.bio=true;U.pm=tr('Huella activada.')}catch(e){U.pm=tr('No se activó la huella.')}U.bbusy=false;return render()}
+  U.bbusy=true;let ok=false;
   try{await MuninNative.bioVerify(k==='w'?tr('Confirma para borrar todos los datos'):k==='on'?tr('Confirmá tu huella para activarla'):tr('Desbloquear Rumbo'));ok=true}catch(e){}
   U.bbusy=false;
   if(!ok){U.pm=k==='on'?tr('No se activó la huella.'):tr('No se pudo verificar la huella. Usa tu PIN.');return render()}
@@ -836,7 +839,7 @@ function mailJuntar(L){const o=L.filter(x=>x&&x.a>0).map(x=>({...x})).sort((x,y)
     else if(x.k==='out'&&y.k==='in'&&x.propia&&x.tipo==='transf'&&(y.tipo==='transf'||y.tipo==='debin')&&(!x.ent2||x.ent2===y.e)){x.tf=1;x.ent2=y.e;x.junto=1;fuera.add(j)}}});
   return o.filter((x,i)=>!fuera.has(i))}
 function bqDup(r){return S.tx.some(x=>Math.abs(x.a-r.a)<0.01&&x.d===r.d&&(!r.e||!x.e||x.e===r.e))}
-async function bqLoad(){if(!(window.MuninNative&&MuninNative.canBanco&&MuninNative.canBanco()))return;try{const o=await MuninNative.bancoPend(),old=JSON.stringify((U.bq||[]).map(x=>x.id));
+async function bqLoad(){if(CF.cerrado)return;if(!(window.MuninNative&&MuninNative.canBanco&&MuninNative.canBanco()))return;try{const o=await MuninNative.bancoPend(),old=JSON.stringify((U.bq||[]).map(x=>x.id));
   U.bqOn=!!o.on;U.bq=(o.items||[]).map(x=>({...x,r:bqParse(x)})).filter(x=>x.r.a>0).sort((a,b)=>b.at-a.at);const ign=(o.items||[]).filter(x=>!(bqParse(x).a>0)).map(x=>x.id);if(ign.length)MuninNative.bancoClear(ign);
   if(old!==JSON.stringify(U.bq.map(x=>x.id))||U.v==='cfg')bgRender()}catch(e){}}
 function bqHtml(){const L=U.bq||[];if(!L.length)return '';
@@ -885,7 +888,7 @@ function calArma(){const mios=new Set(S.tasks.filter(t=>t.gc&&!t.gc.x&&t.gc.dv==
   EXT=out}
 // Al restaurar una copia, los eventos se vuelven a unir por su identificador de Google; los que no estén allá se conservan en Rumbo.
 function calSuelta(){delete S.gdel;S.tasks.forEach(t=>{if(t.gc)t.gc.dv='-'})}
-async function calLoad(){if(!(calNat()&&calOn()))return;if(U.calBusy){U.calOtra=true;return}U.calBusy=true;
+async function calLoad(){if(CF.cerrado)return;if(!(calNat()&&calOn()))return;if(U.calBusy){U.calOtra=true;return}U.calBusy=true;
   try{const st=await MuninNative.calStatus();if(!st.on){U.calNo=true;return}U.calNo=false;U.calDv=st.dv||'';U.calW=!!st.w;
     const antes=JSON.stringify([EXT,S.tasks]),leer=async()=>{let z=HB.add(today,62);if(calDest())S.tasks.forEach(t=>{if(t.ev&&!t.gc&&!t.gl&&CAL.va(t)&&t.d>=z)z=HB.add(t.d,1)});EXTR=await MuninNative.calEventos(new Date(HB.add(today,-31)+'T00:00').getTime(),new Date(z+'T00:00').getTime())};
     U.calL=await MuninNative.calLista();await leer();if(U.calW&&calUsa()&&await calSync())await leer();
@@ -954,33 +957,41 @@ function ocrFill(f,r){if(r.k&&f.elements.k.value!=='tf'){f.elements.k.value=r.k}
   // Con una segunda foto se cambia lo que completó la primera, pero no lo que escribió la persona.
   const pon=(n,v)=>{const el=f.elements[n];if(el.value&&el.value!==el.dataset.o)return;el.value=v||'';el.dataset.o=v||''};pon('c',r.c);if(r.e||f.elements.e.dataset.o){pon('e',r.e);entFilter(f)}
   if(r.e||r.usd){const want=S.acc.filter(liq).find(a=>(!r.e||(a.e||'').toLowerCase()===r.e.toLowerCase()||a.n.toLowerCase().includes(r.e.toLowerCase()))&&(!r.usd||a.c==='USD'));if(want)f.elements.ac.value=want.id}}
+// PIN: se guarda estirado con PBKDF2 (v:2). Los de versiones anteriores se pasan solos la primera vez que se usan.
+// Los intentos fallidos quedan anotados: cerrar la app no los reinicia.
 async function pinHash(pin,salt){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(salt+':'+pin));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
-async function tryPin(pin){
-  if(Date.now()<(U.until||0))return 'wait';
-  try{const o=JSON.parse(localStorage.getItem('rumbo-pin'));if(o&&await pinHash(String(pin||''),o.s)===o.h){U.fails=0;return true}}catch(e){}
-  U.fails=(U.fails||0)+1;if(U.fails>=5){U.until=Date.now()+30000;U.fails=0}return false}
+async function pinPone(pin){const s=SG.b64(SG.azar(16));localStorage.setItem('rumbo-pin',JSON.stringify({v:2,s,it:SG.IT,h:SG.b64(await SG.deriva(pin,s))}))}
+const PIN_ESP=[30,60,300,900,3600];
+const pinBad=r=>r&&r.espera?tr('Demasiados intentos. Espera {0}.',cfTiempo(r.espera)):tr('PIN incorrecto.');
+async function tryPin(pin){pin=String(pin||'');
+  if(CF.on){const r=await cfP().verificar({kek:SG.b64(await SG.deriva(pin,(await cfP().estado()).pinSal))});return r.ok?true:r}
+  let f={n:0,u:0};try{f=Object.assign(f,JSON.parse(localStorage.getItem('rumbo-pin-f')))}catch(e){}
+  const q=Math.min(f.u-Date.now(),3600000);if(q>0)return{espera:q};
+  f.n++;f.u=f.n>=5?Date.now()+PIN_ESP[Math.min(f.n-5,4)]*1000:0;localStorage.setItem('rumbo-pin-f',JSON.stringify(f));
+  let ok=false;try{const o=JSON.parse(localStorage.getItem('rumbo-pin'));if(o&&o.v===2)ok=SG.b64(await SG.deriva(pin,o.s,o.it))===o.h;else if(o&&await pinHash(pin,o.s)===o.h){ok=true;await pinPone(pin)}}catch(e){}
+  if(ok)localStorage.removeItem('rumbo-pin-f');return ok}
 function wipeAll(){if(window.syApaga)syApaga();S={tasks:[],habits:[],tx:[],acc:[]};mig();U.nd=null;ndGuarda();save();IMG.clear();U.wp=false;U.bk='';U.rc=false;U.nc=U.nm=U.nf=U.nk=false;U.hn=null;U.rn=U.on=false;U.ed=null;U.fa=null;U.pm='';U.msg=tr('Se borraron todos los datos de este dispositivo.')}
 async function pinSubmit(k,d){
-  const bad=r=>r==='wait'?tr('Demasiados intentos. Espera 30 segundos.'):tr('PIN incorrecto.');
+  const bad=pinBad;
   try{
     if(k==='pw'){const r=await tryPin(d.get('p'));if(r!==true){U.pm=bad(r);return render()}
       wipeAll()}
     else if(k==='pu'){const r=await tryPin(d.get('p'));if(r===true){U.unl=true;U.last=Date.now();U.pm='';U.pp=false}else U.pm=bad(r)}
     else{const m=U.sp;
       if(m!=='new'){const r=await tryPin(d.get('o'));if(r!==true){U.pm=bad(r);return render()}}
-      if(m==='del'){localStorage.removeItem('rumbo-pin');localStorage.removeItem('rumbo-bio');lockNow();U.sp=null;U.pm=tr('PIN eliminado.')}
+      if(m==='del'){localStorage.removeItem('rumbo-pin');localStorage.removeItem('rumbo-bio');lockNow();cfPantalla();U.sp=null;U.pm=tr('PIN eliminado.')}
       else{const a=d.get('a')||'',b=d.get('b')||'';
-        if(!/^\d{4,8}$/.test(a)){U.pm=tr('El PIN debe tener de 4 a 8 números.');return render()}
+        if(!PINOK(a)){U.pm=pinMal();return render()}
         if(a!==b){U.pm=tr('Los PIN no coinciden.');return render()}
-        const sl=Math.random().toString(36).slice(2)+Date.now();localStorage.setItem('rumbo-pin',JSON.stringify({s:sl,h:await pinHash(a,sl)}));
-        U.unl=true;U.last=Date.now();U.sp=null;U.pm=tr('PIN guardado.')}}
+        if(CF.on){const sal=SG.b64(SG.azar(16));await cfP().cambiarPin({kek:SG.b64(await SG.deriva(a,sal)),sal})}else await pinPone(a);
+        U.unl=true;U.last=Date.now();U.sp=null;U.pm=tr('PIN guardado.');cfPantalla();cfMide()}}
   }catch(e){U.pm=tr('No se pudo guardar el PIN en este navegador.')}
   render()}
-function pinForm(){return `<form class="add" data-f="pu"><input type="password" name="p" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="PIN" required autofocus aria-label="PIN"><button class="main">${tr('Desbloquear')}</button>${bioBtn('u')}</form>${U.pm?`<div class="empty" style="padding:6px 0 0">${esc(U.pm)}</div>`:''}`}
+function pinForm(){return `<form class="add" data-f="pu"><input type="password" name="p" inputmode="numeric" autocomplete="off" maxlength="12" placeholder="PIN" required autofocus aria-label="PIN"><button class="main">${tr('Desbloquear')}</button>${bioBtn('u')}</form>${U.pm?`<div class="empty" style="padding:6px 0 0">${esc(U.pm)}</div>`:''}`}
 function lockHtml(){if(bioOn()&&!U.bauto){U.bauto=true;setTimeout(()=>bioGo('u'),300)}return `<div class="panel" style="margin-top:12px"><h2>${tr('Finanzas protegido')}</h2><div class="empty" style="padding:0 0 8px">${tr('Ingresa tu PIN para continuar.')}</div>${pinForm()}</div>`}
-function secHtml(){const set=pinSet(),m=U.sp,pi=(n,ph)=>`<input type="password" name="${n}" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="${ph}" required aria-label="${ph}">`;
- const f=m?`<div class="scrim" data-a="sx"></div><div class="panel float" role="dialog" aria-modal="true" aria-label="PIN"><button class="x cl" data-a="sx" aria-label="${tr('Cerrar')}">×</button><h2>${m==='new'?tr('Crear PIN'):m==='chg'?tr('Cambiar PIN'):tr('Quitar PIN')}</h2><form class="add" data-f="pn">${m!=='new'?pi('o',tr('PIN actual')):''}${m!=='del'?pi('a',tr('Nuevo PIN (4 a 8 números)'))+pi('b',tr('Repite el PIN')):''}<button class="main">${m==='del'?tr('Quitar'):tr('Guardar')}</button><button type="button" class="chip" data-a="sx">${tr('Cancelar')}</button></form>${U.pm?`<div class="empty" style="padding:6px 0 0">${esc(U.pm)}</div>`:''}</div>`:'';
- return `<h2>${tr('Seguridad')}</h2><div class="empty" style="padding:0 0 8px">${set?tr('PIN activo: protege Finanzas, el patrimonio de Hoy y el respaldo. Se bloquea tras {0} minutos sin usar la app, también si la dejas en segundo plano.',lockMs()/60000):tr('Protege Finanzas y el patrimonio con un PIN. Se guarda solo en este dispositivo.')}${U.pm&&!m?' '+esc(U.pm):''}</div>${f}<div class="dots" style="gap:8px">${set?`<button class="chip" data-a="sp" data-m="chg">${tr('Cambiar PIN')}</button><button class="chip" data-a="sp" data-m="del">${tr('Quitar PIN')}</button>${locked()?'':`<button class="chip" data-a="pk">${tr('Bloquear ahora')}</button>`}`:`<button class="chip" data-a="sp" data-m="new">${tr('Crear PIN')}</button>`}</div>${set?`<div class="dots" style="gap:8px;margin-top:10px"><small style="align-self:center">${tr('Bloqueo automático:')}</small>${[5,10,15].map(n=>`<button class="chip${lockMs()===n*60000?' on':''}" data-a="lm" data-m="${n}">${n} min</button>`).join('')}</div>`:''}${bioCan()?(set?`<div class="dots" style="gap:8px;margin-top:10px"><small style="align-self:center">${tr('Desbloquear con huella:')}</small><button class="chip${bioOn()?' on':''}" data-a="bt" aria-pressed="${bioOn()}">${bioOn()?tr('Activada'):tr('Activar')}</button></div>`:`<div class="empty" style="padding:8px 0 0">${tr('Crea un PIN para poder desbloquear también con tu huella.')}</div>`):''}`}
+function secHtml(){const set=pinSet(),m=U.sp,pi=(n,ph)=>`<input type="password" name="${n}" inputmode="numeric" autocomplete="off" maxlength="12" placeholder="${ph}" required aria-label="${ph}">`;
+ const f=m?`<div class="scrim" data-a="sx"></div><div class="panel float" role="dialog" aria-modal="true" aria-label="PIN"><button class="x cl" data-a="sx" aria-label="${tr('Cerrar')}">×</button><h2>${m==='new'?tr('Crear PIN'):m==='chg'?tr('Cambiar PIN'):tr('Quitar PIN')}</h2><form class="add" data-f="pn">${m!=='new'?pi('o',tr('PIN actual')):''}${m!=='del'?pi('a',tr('Nuevo PIN (6 a 12 números)'))+pi('b',tr('Repite el PIN')):''}<button class="main">${m==='del'?tr('Quitar'):tr('Guardar')}</button><button type="button" class="chip" data-a="sx">${tr('Cancelar')}</button></form>${U.pm?`<div class="empty" style="padding:6px 0 0">${esc(U.pm)}</div>`:''}</div>`:'';
+ return `<h2>${tr('Seguridad')}</h2><div class="empty" style="padding:0 0 8px">${CF.on?tr('Rumbo se bloquea entera tras {0} minutos sin usarla, también si la dejas en segundo plano.',lockMs()/60000):set?tr('PIN activo: protege Finanzas, el patrimonio de Hoy y el respaldo. Se bloquea tras {0} minutos sin usar la app, también si la dejas en segundo plano.',lockMs()/60000):tr('Protege Finanzas y el patrimonio con un PIN. Se guarda solo en este dispositivo.')}${U.pm&&!m?' '+esc(U.pm):''}</div>${f}<div class="dots" style="gap:8px">${set?`<button class="chip" data-a="sp" data-m="chg">${tr('Cambiar PIN')}</button>${CF.on?'':`<button class="chip" data-a="sp" data-m="del">${tr('Quitar PIN')}</button>`}${locked()?'':`<button class="chip" data-a="pk">${tr('Bloquear ahora')}</button>`}`:`<button class="chip" data-a="sp" data-m="new">${tr('Crear PIN')}</button>`}</div>${set?`<div class="dots" style="gap:8px;margin-top:10px"><small style="align-self:center">${tr('Bloqueo automático:')}</small>${[1,5,10,15].map(n=>`<button class="chip${lockMs()===n*60000?' on':''}" data-a="lm" data-m="${n}">${n} min</button>`).join('')}</div>`:''}${bioCan()?(set?`<div class="dots" style="gap:8px;margin-top:10px"><small style="align-self:center">${tr('Desbloquear con huella:')}</small><button class="chip${bioOn()?' on':''}" data-a="bt" aria-pressed="${bioOn()}">${bioOn()?tr('Activada'):tr('Activar')}</button></div>`:`<div class="empty" style="padding:8px 0 0">${tr('Crea un PIN para poder desbloquear también con tu huella.')}</div>`):''}${cfHtml()}`}
 document.addEventListener('keydown',e=>{if(PICK)return;if(e.key==='Escape'&&U.qm){U.qm=false;render();return}if(e.key==='Escape'&&U.as&&U.as.open){U.as.open=false;U.as.listening=false;asCorta()}if(e.key==='Escape'&&(U.tour!==null&&U.tour!==undefined)){U.tour=null;tourDone();render();return}if(e.key==='Escape'&&(U.nc||U.nm||U.nf||U.nk||U.gn||U.hn||U.rn||U.on||U.ed||U.sp||U.pp||U.wp)){U.gn=false;U.wp=false;U.nc=U.nm=U.nf=U.nk=false;U.hn=null;U.rn=U.on=false;U.ed=null;U.sp=null;U.pp=false;render()}});
 document.addEventListener('scroll',e=>{if(e.target&&e.target.classList&&e.target.classList.contains('gw'))U.gsx=e.target.scrollLeft},true);
 // Redibujar borra lo que haya en los formularios. Lo que se redibuja solo (al volver a la app, al llegar cotizaciones…) pasa por
@@ -1044,9 +1055,12 @@ const liq=a=>a.t==='efectivo'||a.t==='banco';
 const accBal=a=>liq(a)?(a.ini||0)+S.tx.filter(x=>x.ac===a.id).reduce((s,x)=>s+(x.k==='in'?x.a:-x.a),0):a.v;
 const ENT=['Galicia','Santander','BBVA','Macro','Mercado Pago','Ualá','Brubank','Naranja X','Balanz','IOL','Cocos','PPI','Binance','Lemon','Buenbit'];
 const entOpts=()=>[...new Set([...ENT,...S.acc.map(a=>a.e),...S.tx.map(x=>x.e)].filter(Boolean))].map(e=>`<option value="${esc(e)}">`).join('');
+// Reemplaza los datos por los de un respaldo ya abierto. Lo que viene de un archivo se limpia antes de mostrarse.
+function respPone(o){if(!o||!['tasks','habits','tx','acc'].every(q=>Array.isArray(o[q]))||!o.acc.length)return false;
+  S=SG.limpia(o);delete S.bor;calSuelta();mig();if(window.syRestaura)syRestaura();U.rc=false;U.bk='';U.msg=tr('Datos restaurados.');save();return true}
 function bkHtml(){
-  return `<h2>${tr('Respaldo de datos')}</h2><div class="sub" style="margin:0 0 4px;text-transform:none">${tr('Genera el respaldo, cópialo y guárdalo en tus notas. Para restaurar, pégalo aquí o abre un archivo de respaldo.')}${window.MuninNative&&MuninNative.persist?` ${tr('En el teléfono, Rumbo además guarda una copia automática por día en la carpeta Documentos/Rumbo.')}`:''}</div>
-  <form class="add" data-f="bk"><textarea name="j" rows="4" aria-label="${tr('Respaldo')}" placeholder="${tr('Aquí aparece el respaldo, o pega uno para restaurar')}">${esc(U.bk||'')}</textarea><button type="button" class="chip" data-a="bs">${tr('Generar respaldo')}</button><button type="button" class="chip" data-a="bc">${tr('Copiar')}</button><label class="chip" style="cursor:pointer">${tr('Abrir archivo')}<input type="file" accept=".json,application/json,text/plain" data-bkf hidden></label><button class="main">${U.rc?tr('Toca de nuevo para confirmar'):tr('Restaurar')}</button></form>${U.msg?`<div class="empty" style="padding:6px 0 0">${esc(U.msg)}</div>`:''}`;
+  return `<h2>${tr('Respaldo de datos')}</h2><div class="sub" style="margin:0 0 4px;text-transform:none">${tr('Genera el respaldo, cópialo y guárdalo en tus notas. Para restaurar, pégalo aquí o abre un archivo de respaldo.')}${window.MuninNative&&MuninNative.persist?` ${CF.on?tr('En el teléfono, Rumbo además guarda una copia cifrada por día en la carpeta Documentos/Rumbo. Se abre con tu clave de recuperación.'):pinSet()?tr('Como tienes PIN, Rumbo no deja copias sin cifrar en Documentos/Rumbo. Para tener una copia diaria cifrada, activa Protección máxima en Ajustes > Seguridad.'):tr('En el teléfono, Rumbo además guarda una copia automática por día en la carpeta Documentos/Rumbo.')}`:''}</div>
+  <form class="add" data-f="bk"><textarea name="j" rows="4" aria-label="${tr('Respaldo')}" placeholder="${tr('Aquí aparece el respaldo, o pega uno para restaurar')}">${esc(U.bk||'')}</textarea><button type="button" class="chip" data-a="bs">${tr('Generar respaldo')}</button><button type="button" class="chip" data-a="bc">${tr('Copiar')}</button><label class="chip" style="cursor:pointer">${tr('Abrir archivo')}<input type="file" accept=".json,application/json,text/plain" data-bkf hidden></label><button class="main">${U.rc?tr('Toca de nuevo para confirmar'):tr('Restaurar')}</button></form>${U.msg?`<div class="empty" style="padding:6px 0 0">${esc(U.msg)}</div>`:''}${rkHtml()}`;
 }
 function edHtml(id){const E=U.ed;if(!E||E.id!==id)return '';
   const a=S.acc.find(x=>x.id===id),t=S.tx.find(x=>x.id===id);let f='';
@@ -1186,7 +1200,8 @@ function vFin(){
 /* ---- Comprobantes (IndexedDB, solo en este dispositivo) ---- */
 const IMG={db:null,open(){return this.db||(this.db=new Promise((res,rej)=>{try{const r=indexedDB.open('rumbo-img',1);r.onupgradeneeded=()=>r.result.createObjectStore('f');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}}))},
   run(m,fn){return this.open().then(db=>new Promise((res,rej)=>{const t=db.transaction('f',m),r=fn(t.objectStore('f'));t.oncomplete=()=>res(r&&r.result);t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error)}))},
-  put(id,b){return this.run('readwrite',s=>s.put(b,id))},get(id){return this.run('readonly',s=>s.get(id))},
+  pone(id,b){return this.run('readwrite',s=>s.put(b,id))},crudo(id){return this.run('readonly',s=>s.get(id))},
+  async put(id,b){return this.pone(id,CF.fk?await cfSello(b):b)},async get(id){const b=await this.crudo(id);return b&&!(b instanceof Blob)?cfFoto(b):b},
   del(id){return this.run('readwrite',s=>s.delete(id)).catch(()=>{})},clear(){return this.run('readwrite',s=>s.clear()).catch(()=>{})},keys(){return this.run('readonly',s=>s.getAllKeys())}};
 function imgLoad(b){return new Promise((res,rej)=>{const u=URL.createObjectURL(b),im=new Image();im.onload=()=>{URL.revokeObjectURL(u);res(im)};im.onerror=()=>{URL.revokeObjectURL(u);rej(new Error('img'))};im.src=u})}
 // Achica una imagen y la pasa a JPEG. Si el navegador no la puede abrir (HEIC), primero la convierte Android.
@@ -1197,7 +1212,8 @@ async function imgJpg(file,M,q){let im;try{im=await imgLoad(file)}catch(e){if(!(
 const imgShrink=file=>imgJpg(file,1280,.72);
 function imgAttach(id,file){if(!file||!file.size)return;if(file.type&&!/^image\//.test(file.type)){toast(tr('El comprobante debe ser una imagen.'));return}
   imgShrink(file).then(b=>IMG.put(id,b)).then(()=>{const t=S.tx.find(x=>x.id===id);if(t){t.im=1;save();bgRender();toast(tr('Comprobante guardado.'))}}).catch(()=>toast(tr('No se pudo guardar el comprobante en este dispositivo.'))).then(()=>{if(window.MuninNative&&MuninNative.limpiarFotos&&!U.nm&&!U.ed)MuninNative.limpiarFotos()})}
-function imgGC(){IMG.keys().then(ks=>(ks||[]).forEach(k=>{if(!S.tx.some(x=>x.id===k))IMG.del(k)})).catch(()=>{})}
+function imgGC(){if(CF.cerrado||!S.tx.length)return; // sin movimientos no se borra nada: puede que los datos todavía no se hayan recuperado
+ IMG.keys().then(ks=>(ks||[]).forEach(k=>{if(!S.tx.some(x=>x.id===k))IMG.del(k)})).catch(()=>{})}
 function ivClose(){if(U.iv)try{URL.revokeObjectURL(U.iv.url)}catch(e){}U.iv=null;U.cf=null}
 function ivHtml(){const v=U.iv;if(!v)return '';const t=S.tx.find(x=>x.id===v.id)||{};
   return `<div class="scrim" data-a="ivc"></div><div class="panel float iv" role="dialog" aria-modal="true" aria-label="${tr('Comprobante')}"><button class="x cl" data-a="ivc" aria-label="${tr('Cerrar')}">×</button><h2>${esc(t.c||tr('Comprobante'))}</h2><img src="${v.url}" alt="${tr('Comprobante del movimiento')}"><div class="dots" style="gap:8px;margin-top:10px;justify-content:center"><button class="chip" data-a="ivx">${U.cf==='iv'?tr('Toca de nuevo para quitar'):tr('Quitar comprobante')}</button><button class="chip" data-a="ivc">${tr('Cerrar')}</button></div></div>`}
@@ -1268,7 +1284,7 @@ async function saveFile(name,text,mime){
   if(window.MuninNative&&MuninNative.saveFile){try{await MuninNative.saveFile(name,blob);return}catch(e){}}
   try{if(window.claude&&claude.use){const d=await claude.use('downloads');if(d){try{await d.save({filename:name,data:blob});toast(`${tr('Archivo listo:')} ${name}`);return}catch(e){if(e&&e.code==='declined')return}}}}catch(e){}
   try{const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),3000);toast(`${tr('Descargando')} ${name}`)}catch(e){toast(tr('No se pudo descargar el archivo en este navegador.'))}}
-function runRec(){let ch=false;const cm=today.slice(0,7);(S.rec||[]).forEach(r=>{const a=S.acc.find(x=>x.id===r.ac);if(!a)return;
+function runRec(){if(CF.cerrado)return;let ch=false;const cm=today.slice(0,7);(S.rec||[]).forEach(r=>{const a=S.acc.find(x=>x.id===r.ac);if(!a)return;
   let [y,m]=r.last.split('-').map(Number);
   for(;;){m++;if(m>12){m=1;y++}const mk=y+'-'+String(m).padStart(2,'0');if(mk>cm)break;
     const dim=new Date(y,m,0).getDate(),dt=mk+'-'+String(Math.min(r.day,dim)).padStart(2,'0');if(dt>today)break;
@@ -1804,7 +1820,7 @@ function borPone({B,fo}){document.querySelectorAll('#app form[data-f]').forEach(
     ['ty','k','t'].forEach(n=>{const x=f.elements[n];if(x&&x.tagName==='SELECT'&&L.some(o=>o.n===n))x.dispatchEvent(new Event('change',{bubbles:true}))});
     L.forEach(o=>{const x=f.elements[o.i];if(x&&x.tagName==='SELECT'&&x.name===o.n&&[...x.options].some(q=>q.value===o.v))x.value=o.v});
     if(fo&&fo.k===k){const x=f.elements[fo.n];if(x&&x.focus){x.focus({preventScroll:true});try{x.setSelectionRange(fo.s,fo.e)}catch(e){}}}})}
-function render(){const bor=borToma(),sem=U.v==='cal'&&U.cvw==='s'&&ANCHO.matches,wb=document.querySelector('.wgb');if(wb)U.wsc=wb.scrollTop;document.body.classList.toggle('ancha',sem);
+function render(){if(CF.cerrado)return cfPinta();const bor=borToma(),sem=U.v==='cal'&&U.cvw==='s'&&ANCHO.matches,wb=document.querySelector('.wgb');if(wb)U.wsc=wb.scrollTop;document.body.classList.toggle('ancha',sem);
   $('#ttl').textContent={hoy:tr('Hoy'),hab:tr('Hábitos'),fin:tr('Finanzas'),cal:tr('Calendario'),dia:tr('Diario'),cfg:tr('Ajustes')}[U.v];
   $('#sub').textContent=new Date().toLocaleDateString(DL,{weekday:'long',day:'numeric',month:'long'});
   const qIt=U.v==='hab'?`<button role="menuitem" data-a="qi" data-k="hn">+ ${tr('Hábito')}</button>`:`<button role="menuitem" data-a="qi" data-k="nc">+ ${tr('Cuenta')}</button><button role="menuitem" data-a="qi" data-k="nm">+ ${tr('Movimiento')}</button><button role="menuitem" data-a="qi" data-k="nf">${tr('Cotizaciones')}</button><button role="menuitem" data-a="qi" data-k="nk">${tr('Calculadora')}</button>`,qLb=U.v==='hab'?tr('Agregar hábito'):tr('Cuentas, movimientos, cotizaciones y calculadora');
@@ -1904,7 +1920,7 @@ document.addEventListener('click',e=>{
   else if(a==='wn'){U.wp=false;U.cs='sec';U.sp='new';U.pm=''}
   else if(a==='pk')lockNow();
   else if(a==='bio')bioGo(b.dataset.m);
-  else if(a==='bt'){if(bioOn()){try{localStorage.removeItem('rumbo-bio')}catch(x){}U.pm=tr('Huella desactivada.')}else bioGo('on')}
+  else if(a==='bt'){if(bioOn()){if(CF.on){CF.bio=false;cfP().bioOff().catch(()=>{})}try{localStorage.removeItem('rumbo-bio')}catch(x){}U.pm=tr('Huella desactivada.')}else bioGo('on')}
   else if(a==='pl'){U.pp=!U.pp;U.pm=''}
   else if(a==='bqc'){const x=(U.bq||[]).find(q=>q.id===b.dataset.id);if(x){U.nc=U.nf=U.nk=false;U.nm=true;U.bqSel=x.id;render();const f=document.querySelector('form[data-f="tx"]');if(f){f.elements.e.value='';ocrFill(f,x.r);f.elements.d.value=x.r.d;const st=document.getElementById('ocr-st');if(st){st.hidden=false;st.textContent=tr('Completé los datos del aviso de {0}. Revisa cuenta y categoría antes de agregar.',x.app||tr('tu banco'))}}return}}
   else if(a==='bqx'){MuninNative.bancoClear([b.dataset.id]);U.bq=(U.bq||[]).filter(x=>x.id!==b.dataset.id)}
@@ -2013,9 +2029,10 @@ document.addEventListener('submit',e=>{
   if(k==='fx'){S.fx={ofi:BASE==='USD'?1:num(d.get('ofi'))||0,blue:P.par?num(d.get('blue'))||0:0,d:today,at:Date.now(),src:'man',pais:S.pais};CURS.filter(c=>c!==BASE&&c!=='USD').forEach(c=>{S.fx[c.toLowerCase()]=num(d.get(c.toLowerCase()))||0});U.nf=false;if(fxAuto()){localStorage.setItem('rumbo-fx-auto','0');toast(tr('Guardé tus valores. La actualización automática quedó apagada; la puedes volver a activar en Cotizaciones.'))}}
   if(k==='bk'&&locked()){U.bk=d.get('j');U.msg=tr('El respaldo está protegido: desbloquea con tu PIN en Finanzas.');render();return}
   if(k==='bk'){const t=d.get('j').trim();U.bk=t;let o;try{o=JSON.parse(t)}catch(x){}
+    if(SG.cifrado(o)){U.rc=false;U.bk='';U.msg='';CF.ra={o};render();return}
     if(!o||!['tasks','habits','tx','acc'].every(q=>Array.isArray(o[q]))||!o.acc.length){U.rc=false;U.msg=tr('El respaldo no es válido.');render();return}
     if(!U.rc){U.rc=true;U.msg=tr('Esto reemplaza todos los datos actuales. Toca de nuevo para confirmar.');render();return}
-    S=o;calSuelta();mig();if(window.syRestaura)syRestaura();U.rc=false;U.bk='';U.msg=tr('Datos restaurados.')}
+    respPone(o)}
   if(k==='ed'){const E=U.ed;if(!E)return;const a=S.acc.find(x=>x.id===E.id),t=S.tx.find(x=>x.id===E.id);
     if(E.k==='ae'){const wl=liq(a),b0=accBal(a);a.n=d.get('n').trim()||a.n;a.e=(d.get('e')||'').trim();a.t=d.get('t');a.c=d.get('c');
       if(wl&&!liq(a)){a.v=b0;a.inv=b0;a.q=1;a.p=b0;a.hist=[{d:today,p:b0}];delete a.ini}else if(!wl&&liq(a)){a.ini=b0;delete a.v;delete a.inv;delete a.q;delete a.p;delete a.hist}else if(!wl&&d.get('q')!==null){const q=num(d.get('q')),i=num(d.get('i'));if(q>=0)a.q=q;if(i>=0)a.inv=i;a.v=a.q*a.p}
@@ -2055,7 +2072,7 @@ window.rumboAtras=()=>{const x=[...document.querySelectorAll('.panel.float .x.cl
   if(U.v!=='hoy'){U.v='hoy';render();scrollTo(0,0);return true}
   return false};
 // APK: manda al teléfono el widget (próximos 7 días) y los avisos programados (próximos 30 días).
-function natSync(){if(!(window.MuninNative&&MuninNative.sync))return;clearTimeout(window.__natT);window.__natT=setTimeout(()=>{try{
+function natSync(){if(CF.cerrado)return;if(!(window.MuninNative&&MuninNative.sync))return;clearTimeout(window.__natT);window.__natT=setTimeout(()=>{if(CF.cerrado)return;try{
   const items=[],notifs=[],now=Date.now();
   for(let i=0;i<31;i++){const d=HB.add(today,i);tview(d).forEach(t=>{
     if(i<7)items.push({d,h:t.h||'',he:t.he||'',t:t.t,ev:!!t.ev,done:!!t.done});
@@ -2070,17 +2087,18 @@ function natSync(){if(!(window.MuninNative&&MuninNative.sync))return;clearTimeou
   debtInfo().forEach(x=>{if(x.done||!x.nx)return;[1,0].forEach(k=>{const d=HB.add(x.nx,-k),at=new Date(+d.slice(0,4),+d.slice(5,7)-1,+d.slice(8),9).getTime();if(at<=now||at>now+31*864e5)return;
     const cu=k?tr('vence mañana'):tr('vence hoy');notifs.push({key:'deu|'+x.d.id+'|'+d,at,title:pinSet()?'Rumbo':x.d.n,body:pinSet()?tr('Tienes una cuota que {0}.',cu):tr('Cuota {0} de {1}: {2} ({3})',x.d.pg+1,x.d.nc,cu,money(x.d.mc,x.d.cur))})})});
   if(U.por&&U.poe>now)notifs.push({key:'enfoque',at:U.poe,title:tr('Enfoque'),body:U.pom==='w'?tr('Bloque de enfoque terminado. Descansa {0} min.',poBreak()):tr('Descanso terminado.')});
+  // Con Protección máxima, lo que se ve sin abrir Rumbo no dice de qué se trata.
+  if(CF.on){items.length=0;notifs.forEach(n=>{if(n.key==='enfoque'||n.key.startsWith('deu|'))return;n.title='Rumbo';n.body=n.key.startsWith('hab|')?tr('Es la hora de un hábito.'):n.key.startsWith('resumen|')?tr('Mira lo que tienes para hoy.'):tr('Tienes algo en tu agenda. Abre Rumbo para verlo.')})}
   items.sort((a,b)=>(a.d+(a.h||'99')).localeCompare(b.d+(b.h||'99')));notifs.sort((a,b)=>a.at-b.at);
-  MuninNative.sync({items:items.slice(0,40),loc:DL,md:S.pais==='US',tx:{hoy:tr('Hoy'),dia:tr('Todo el día'),ok:tr('al día'),p1:tr('pendiente'),pn:tr('pendientes'),no:tr('Nada pendiente. ¡Todo al día!')}},notifs.slice(0,400))}catch(e){}},1500)}
+  MuninNative.sync({items:items.slice(0,40),loc:DL,md:S.pais==='US',tx:{hoy:tr('Hoy'),dia:tr('Todo el día'),ok:CF.on?'🔒':tr('al día'),p1:tr('pendiente'),pn:tr('pendientes'),no:CF.on?tr('Rumbo está protegida'):tr('Nada pendiente. ¡Todo al día!')}},notifs.slice(0,400))}catch(e){}},1500)}
 natSync();document.addEventListener('visibilitychange',()=>{if(document.hidden)natSync();else{bqLoad();calLoad();exVer()}});setTimeout(()=>{bqLoad();calLoad()},800);
 // APK: si el almacenamiento del navegador interno está vacío, recupera la copia guardada por Android
 if(window.MuninNative&&MuninNative.restore){
-  if(S_HAD)MuninNative.persist(S);
-  else window.__rest=MuninNative.restore().then(j=>{if(!j)return;const o=JSON.parse(j);if(!o||!['tasks','habits','tx','acc'].every(q=>Array.isArray(o[q])))return;if(!(o.tasks.length||o.habits.length||o.tx.length||o.acc.length))return;S=Object.assign({tasks:[],habits:[],tx:[],acc:[]},o);calSuelta();mig();save();render();toast(tr('Recuperé tus datos guardados en el teléfono.'))}).catch(()=>{})}
+  window.__rest=(CF.cerrado?cfInicio():cfRescata(S_HAD)).then(c=>{if(c)return null;cfPantalla();cfMide();if(pinSet()&&!localStorage.getItem('rumbo-av-copia')){localStorage.setItem('rumbo-av-copia','1');toast(tr('Con PIN, Rumbo ya no deja copias sin cifrar en Documentos. Mira Ajustes > Seguridad.'))}if(S_HAD){MuninNative.persist(S);return null}return MuninNative.restore()}).then(j=>{if(!j)return;const o=JSON.parse(j);if(SG.cifrado(o)){CF.ra={o};U.v='cfg';U.cs='bk';U.pv='hoy';render();return}if(!o||!['tasks','habits','tx','acc'].every(q=>Array.isArray(o[q])))return;if(!(o.tasks.length||o.habits.length||o.tx.length||o.acc.length))return;S=Object.assign({tasks:[],habits:[],tx:[],acc:[]},SG.limpia(o));calSuelta();mig();save();render();toast(tr('Recuperé tus datos guardados en el teléfono.'))}).catch(()=>{})}
 if(window.MuninNative&&MuninNative.limpiarFotos)MuninNative.limpiarFotos();
 if(window.MuninNative&&MuninNative.bioAvail)MuninNative.bioAvail().then(v=>{U.bav=!!v;render()}).catch(()=>{});
 </script>
-<script src="sync.js?v=1"></script>
+<script src="sync.js?v=2"></script>
 <script>if('serviceWorker' in navigator&&location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
 </body>
 </html>

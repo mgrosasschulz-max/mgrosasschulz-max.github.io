@@ -8,6 +8,7 @@ on:
       - 'index.html'
       - 'i18n.js'
       - 'sync.js'
+      - 'seguro.js'
       - 'privacidad.html'
       - 'munin-*.png'
       - 'est/**'
@@ -26,15 +27,15 @@ jobs:
       run:
         working-directory: app-android
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: 24
           cache: npm
           cache-dependency-path: app-android/package-lock.json
 
-      - uses: actions/setup-java@v5
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
         with:
           distribution: temurin
           java-version: 21
@@ -57,7 +58,7 @@ jobs:
       - name: Renombrar
         run: cp android/app/build/outputs/apk/debug/app-debug.apk Rumbo-debug.apk
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: Rumbo-apk
           path: app-android/Rumbo-debug.apk
@@ -96,17 +97,17 @@ jobs:
         run: |
           if [ -n "$RUMBO_UPLOAD_PASSWORD" ]; then echo "ok=1" >> "$GITHUB_OUTPUT"; else echo "::notice::Falta el secreto RUMBO_UPLOAD_PASSWORD: no se arma el paquete para Play Store."; fi
 
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         if: steps.llave.outputs.ok == '1'
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         if: steps.llave.outputs.ok == '1'
         with:
           node-version: 24
           cache: npm
           cache-dependency-path: app-android/package-lock.json
 
-      - uses: actions/setup-java@v5
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
         if: steps.llave.outputs.ok == '1'
         with:
           distribution: temurin

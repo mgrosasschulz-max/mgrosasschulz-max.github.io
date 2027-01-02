@@ -12,7 +12,7 @@ const SY={
  LISTAS:['tasks','habits','tx','acc','bud','rec','goals','debt','rut','obj','nl'],
  SOLO:{tasks:['gc','gl'],tx:['im']},          // datos que valen solo en este aparato
  SUB:{habits:'log',tasks:'dn'},               // mapas por día: cada día se sincroniza por separado
- NO:['gdel','dic','tts'],VIEJO:400*864e5,
+ NO:['gdel','dic','tts','bor'],VIEJO:400*864e5,
  hash(s){let a=0xdeadbeef,b=0x41c6ce57;for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);a=Math.imul(a^c,2654435761);b=Math.imul(b^c,1597334677)}
   a=Math.imul(a^(a>>>16),2246822507)^Math.imul(b^(b>>>13),3266489909);b=Math.imul(b^(b>>>16),2246822507)^Math.imul(a^(a>>>13),3266489909);return (4294967296*(2097151&b)+(a>>>0)).toString(36)},
  h(v){return v===undefined?'':this.hash(JSON.stringify(v))},
@@ -99,7 +99,7 @@ if(typeof window!=='undefined'&&DRIVE_CID)(()=>{
  const borra=id=>api(`drive/v3/files/${id}`,{method:'DELETE'}).catch(e=>{if(e.code!=='nohay')throw e});
  // --- cambios de este aparato
  const vivos=()=>S.tasks.length+S.habits.length+S.tx.length+(S.nl||[]).length+Object.keys(S.notes||{}).length;
- function sellar(ini){clearTimeout(tSel);tSel=0;const F=SY.plano(S);
+ function sellar(ini){clearTimeout(tSel);tSel=0;if(CF.cerrado)return{};const F=SY.plano(S);
   // Si de golpe no queda nada y nadie lo borró a propósito, es que el aparato perdió los datos: se recuperan de Drive.
   if(ini===undefined&&!vivos()&&Object.keys(M).filter(k=>!M[k].x&&/^(l\/(tasks|habits|tx|nl)|m)\//.test(k)).length>3){M={};ini=1;vacio=true}
   if(SY.sella(M,F,Date.now(),ini)){C.d=1;guardaC();pone('rumbo-sync-m',M)}return F}
@@ -110,7 +110,7 @@ if(typeof window!=='undefined'&&DRIVE_CID)(()=>{
   pone('rumbo-sync-m',M);aplica=true;try{save()}finally{aplica=false}
   if(pais!==[S.pais,S.mon].join()&&!enUso()){location.reload();return}bgRender()}
  const poneEst=e=>{if(est===e)return;est=e;if(U.v==='cfg'||e==='pausa'||e==='')bgRender()};
- async function sincro(){if(!C.on)return;if(ocupado){otra=true;return}if(!navigator.onLine)return poneEst('red');ocupado=true;
+ async function sincro(){if(!C.on||CF.cerrado)return;if(ocupado){otra=true;return}if(!navigator.onLine)return poneEst('red');ocupado=true;
   try{if(!llave)llave=await DB('readonly',s=>s.get('llave'));if(!llave)throw err('clave');
    await token(false);if(U.v==='cfg')poneEst('va');
    for(let vuelta=0;vuelta<4;vuelta++){

@@ -15,7 +15,9 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(RumboVozPlugin.class);
         registerPlugin(RumboImagenPlugin.class);
         registerPlugin(RumboDrivePlugin.class);
+        registerPlugin(RumboCofrePlugin.class);
         super.onCreate(savedInstanceState);
+        RumboCofrePlugin.aplicaPantalla(this);
         EdgeToEdge.enable(this);
         // Atrás: primero cierra lo que esté abierto en Rumbo (rumboAtras, en index.html). Si no hay nada, la app pasa a segundo plano.
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {

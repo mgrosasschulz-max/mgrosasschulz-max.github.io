@@ -14,6 +14,7 @@
   var tPersist = 0;
   function hoy() { var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
   async function copiaDelDia(json) {
+    if (localStorage.getItem('rumbo-pin')) return; // con PIN no se deja una copia que cualquiera pueda leer
     // Una copia por día en Documentos/Rumbo: sobrevive aunque se desinstale la app.
     var fs = P().Filesystem; if (!fs) return;
     var d = hoy();
@@ -25,8 +26,9 @@
   function idDe(k) { var h = 0; for (var i = 0; i < k.length; i++) { h = (h * 31 + k.charCodeAt(i)) | 0; } return (Math.abs(h) % 2000000000) + 1; }
   async function canal() {
     if (canalListo) return; var ln = P().LocalNotifications;
-    try { await ln.createChannel({ id: 'agenda', name: tx('Agenda'), description: tx('Avisos de tareas y eventos'), importance: 4, visibility: 1, vibration: true }); } catch (e) {}
-    try { await ln.createChannel({ id: 'habitos', name: tx('Hábitos'), description: tx('Avisos de tus hábitos'), importance: 4, visibility: 1, vibration: true }); } catch (e) {}
+    try { await ln.createChannel({ id: 'agenda2', name: tx('Agenda'), description: tx('Avisos de tareas y eventos'), importance: 4, visibility: 0, vibration: true }); } catch (e) {}
+    try { await ln.createChannel({ id: 'habitos2', name: tx('Hábitos'), description: tx('Avisos de tus hábitos'), importance: 4, visibility: 0, vibration: true }); } catch (e) {}
+    for (var v of ['agenda', 'habitos']) { try { await ln.deleteChannel({ id: v }); } catch (e) {} }
     canalListo = true;
   }
   async function permisoAvisos(pedir) {
@@ -108,6 +110,21 @@
         var vacio = !(S.tasks.length || S.habits.length || S.tx.length || S.acc.some(function (a) { return (a.id !== 'efe' && a.id !== 'ban') || a.ini; }));
         if (!vacio) { try { await copiaDelDia(json); } catch (e) {} }
       }, 800);
+    },
+    // Protección máxima: borra lo que esté sin cifrar dentro de la app, y guarda o lista las copias de Documentos/Rumbo.
+    borraClara: async function () { clearTimeout(tPersist); try { await P().Filesystem.deleteFile({ path: 'munin-datos.json', directory: 'DATA' }); } catch (e) {} },
+    copiaTexto: async function (d, t) { await P().Filesystem.writeFile({ path: 'Rumbo/rumbo-respaldo-' + d + '.json', data: t, directory: 'DOCUMENTS', encoding: 'utf8', recursive: true }); },
+    copiasClaras: async function () {
+      var fs = P().Filesystem, out = []; if (!fs) return out;
+      for (var dir of ['Rumbo', 'Munin']) { try {
+        var l = await fs.readdir({ path: dir, directory: 'DOCUMENTS' });
+        for (var f of l.files || []) { var n = typeof f === 'string' ? f : f.name; if (!/^(rumbo|munin)-respaldo-[\d-]+\.json$/.test(n)) continue;
+          try { var x = await fs.readFile({ path: dir + '/' + n, directory: 'DOCUMENTS', encoding: 'utf8' }); if (!/^\{"rumbo":2,/.test(String(x.data))) out.push(dir + '/' + n); } catch (e) {} }
+      } catch (e) {} }
+      return out;
+    },
+    borraCopiasClaras: async function () {
+      var n = 0; for (var p of await this.copiasClaras()) { try { await P().Filesystem.deleteFile({ path: p, directory: 'DOCUMENTS' }); n++; } catch (e) {} } return n;
     },
     // Devuelve la última copia guardada: primero la interna, si no la más nueva de Documentos/Rumbo (o Munin).
     restore: async function () {
@@ -193,7 +210,7 @@
           if (!ok || !notifs.length) return;
           await canal(); var ex = await hayExacto();
           await ln.schedule({ notifications: notifs.map(function (x) {
-            return { id: idDe(x.key), title: x.title, body: x.body, channelId: x.ch || 'agenda', smallIcon: 'ic_stat_rumbo', isExactNotification: ex, schedule: { at: new Date(x.at), allowWhileIdle: true } };
+            return { id: idDe(x.key), title: x.title, body: x.body, channelId: (x.ch || 'agenda') + '2', smallIcon: 'ic_stat_rumbo', isExactNotification: ex, schedule: { at: new Date(x.at), allowWhileIdle: true } };
           }) });
         } catch (e) {}
       }, 300);
@@ -208,7 +225,7 @@
       var ln = P().LocalNotifications; if (!ln) return false;
       if (!(await permisoAvisos(true))) return false;
       await canal();
-      await ln.schedule({ notifications: [{ id: 2147000000, title: 'Rumbo', body: tx('Así te van a llegar los avisos de tus tareas y eventos.'), channelId: 'agenda', smallIcon: 'ic_stat_rumbo', isExactNotification: await hayExacto(), schedule: { at: new Date(Date.now() + 5000), allowWhileIdle: true } }] });
+      await ln.schedule({ notifications: [{ id: 2147000000, title: 'Rumbo', body: tx('Así te van a llegar los avisos de tus tareas y eventos.'), channelId: 'agenda2', smallIcon: 'ic_stat_rumbo', isExactNotification: await hayExacto(), schedule: { at: new Date(Date.now() + 5000), allowWhileIdle: true } }] });
       return true;
     },
     // Movimientos del banco leídos de las notificaciones del teléfono.

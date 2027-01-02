@@ -17,7 +17,7 @@ ul{padding-left:20px}hr{border:0;border-top:1px solid var(--line);margin:24px 0}
 <body>
 <main>
 <h1>Política de privacidad de Rumbo</h1>
-<p class="mut">Última actualización: 1 de enero de 2027</p>
+<p class="mut">Última actualización: 2 de enero de 2027</p>
 
 <p>Rumbo es una aplicación personal de productividad, finanzas, hábitos y calendario. Esta política explica qué información usa la aplicación y qué control tienes sobre ella.</p>
 
@@ -26,7 +26,7 @@ ul{padding-left:20px}hr{border:0;border-top:1px solid var(--line);margin:24px 0}
 
 <h2>Qué datos guarda la aplicación</h2>
 <p>Lo que cargas en Rumbo (tareas, eventos, hábitos, notas y entradas del diario, cuentas, movimientos, presupuestos, metas, cotizaciones y preferencias) se guarda <strong>en tu dispositivo</strong>, en el almacenamiento local de la aplicación o del navegador. El desarrollador no recibe, no ve y no almacena esa información en ningún servidor propio.</p>
-<p><strong>Copia de seguridad de Android:</strong> si la tienes activada en tu teléfono, Android puede guardar una copia de los datos de Rumbo en tu propia cuenta de Google, para restaurarlos si cambias de teléfono o reinstalas la aplicación. La hace Android, no Rumbo, y el desarrollador no tiene acceso a ella. Puedes desactivarla o borrarla desde los ajustes de copia de seguridad de tu teléfono.</p>
+<p><strong>Copia de seguridad de Android:</strong> si la tienes activada en tu teléfono, Android puede guardar una copia de los datos de Rumbo en tu propia cuenta de Google, solo si puede cifrarla con el bloqueo de pantalla de tu teléfono, para restaurarlos si cambias de teléfono o reinstalas la aplicación. La hace Android, no Rumbo, y el desarrollador no tiene acceso a ella. Puedes desactivarla o borrarla desde los ajustes de copia de seguridad de tu teléfono.</p>
 
 <h2>Lo que no hacemos</h2>
 <ul>
@@ -46,7 +46,7 @@ ul{padding-left:20px}hr{border:0;border-top:1px solid var(--line);margin:24px 0}
 Rumbo no envía tus eventos a ningún servidor propio. Si el calendario es de una cuenta, como Google, el teléfono sincroniza los cambios con esa cuenta, según la política de ese servicio.</li>
 <li><strong>Cámara e imágenes de comprobantes:</strong> solo si usas «Foto» o «Captura» (la flechita junto a «Nuevo movimiento») al cargar un movimiento. En la app de Android el texto de la imagen se lee en el propio teléfono, sin enviar la imagen ni el texto a ningún servidor; la imagen queda guardada en tu dispositivo como comprobante.</li>
 <li><strong>Notificaciones:</strong> solo si las activas, para recordatorios de tareas y hábitos.</li>
-<li><strong>Archivos:</strong> cuando exportas un archivo (CSV o calendario .ics), importas un archivo que tú eliges, o en Android cuando la app guarda una copia diaria de respaldo en la carpeta Documentos/Rumbo de tu teléfono.</li>
+<li><strong>Archivos:</strong> cuando exportas un archivo (CSV o calendario .ics), importas un archivo que tú eliges, o en Android cuando la app guarda una copia diaria de respaldo en la carpeta Documentos/Rumbo de tu teléfono (cifrada si activas la Protección máxima; si solo usas PIN, esa copia no se crea).</li>
 </ul>
 
 <h2>Servicios de terceros</h2>
@@ -58,7 +58,9 @@ Rumbo no envía tus eventos a ningún servidor propio. Si el calendario es de un
 </ul>
 
 <h2>Seguridad</h2>
-<p>Puedes proteger Finanzas y el respaldo con un PIN, que se guarda en tu dispositivo como huella (hash), nunca en texto. Es un bloqueo de la interfaz: los datos almacenados en el dispositivo no están cifrados, por lo que quien tenga acceso al dispositivo desbloqueado o a su almacenamiento podría acceder a ellos.</p>
+<p>Puedes proteger Finanzas y el respaldo con un PIN, que se guarda en tu dispositivo transformado (hash), nunca en texto. Con el PIN solo, es un bloqueo de la interfaz: los datos del dispositivo no quedan cifrados por Rumbo y quien tenga acceso a su almacenamiento podría leerlos.</li>
+<li>En la app para Android puedes activar la «Protección máxima»: cifra en tu teléfono lo que guardas en Rumbo, también las fotos de comprobantes y la copia diaria, y pide tu PIN o tu huella para abrir la app. Al activarla recibes una clave de recuperación. Si pierdes el PIN y esa clave, nadie puede recuperar los datos, tampoco nosotros.</li>
+<li>Puedes crear un respaldo cifrado con una clave que eliges tú. Rumbo no guarda ni envía esa clave.</p>
 <p>En la app para Android puedes desbloquear también con tu huella o el reconocimiento facial del teléfono. La verificación la hace Android: la aplicación nunca recibe ni guarda tu huella, solo el resultado «verificado» o «no verificado».</p>
 <p>Los comprobantes (fotos) que adjuntes a un movimiento se reducen de tamaño y se guardan en el almacenamiento de tu dispositivo; no se envían a ningún servidor y no se incluyen en el respaldo de texto.</p>
 

@@ -22,8 +22,8 @@ function mundo() {
   const ls = new Map([['rumbo-cal-tel', '1'], ['rumbo-cal-dest', '1']]), avisos = [], S = { tasks: [] }, U = {};
   const HB = { add(d, k) { const x = new Date(d + 'T12:00Z'); x.setUTCDate(x.getUTCDate() + k); return x.toISOString().slice(0, 10); } };
   const addMin = (h, m) => { const v = (+h.slice(0, 2) * 60 + +h.slice(3) + m) % 1440; return String(v / 60 | 0).padStart(2, '0') + ':' + String(v % 60).padStart(2, '0'); };
-  const api = new Function('S', 'U', 'HB', 'today', 'addMin', 'tr', 'toast', 'save', 'render', 'window', 'MuninNative', 'localStorage', 'document', 'natSync',
-    code + ';return {calLoad,calExt,calBorrado,calSuelta,CAL,tview,ext:()=>EXT}')(S, U, HB, HOY, addMin, (x, ...a) => a.reduce((q, v, i) => q.replace('{' + i + '}', v), x), x => avisos.push(x), () => {}, () => {}, { MuninNative: N }, N, { getItem: k => ls.has(k) ? ls.get(k) : null, setItem: (k, v) => ls.set(k, v) }, {}, () => {});
+  const api = new Function('CF', 'S', 'U', 'HB', 'today', 'addMin', 'tr', 'toast', 'save', 'render', 'window', 'MuninNative', 'localStorage', 'document', 'natSync',
+    code + ';return {calLoad,calExt,calBorrado,calSuelta,CAL,tview,ext:()=>EXT}')({ cerrado: false, on: false }, S, U, HB, HOY, addMin, (x, ...a) => a.reduce((q, v, i) => q.replace('{' + i + '}', v), x), x => avisos.push(x), () => {}, () => {}, { MuninNative: N }, N, { getItem: k => ls.has(k) ? ls.get(k) : null, setItem: (k, v) => ls.set(k, v) }, {}, () => {});
   const ts = (d, h) => new Date(d + 'T' + h).getTime();
   const pone = (o) => { const id = ++n; tel.set(id, { id, sy: 's' + id, cal: 1, gu: 0, w: true, lu: '', rr: '', ad: false, ...o }); return id; };
   return { ...api, S, U, N, tel, avisos, ls, ts, pone, ev: (o) => { const t = { id: 't' + S.tasks.length, ev: 1, d: '2026-06-12', done: false, ...o }; S.tasks.push(t); return t; }, borra(t) { api.calBorrado(t); S.tasks = S.tasks.filter(x => x !== t); } };

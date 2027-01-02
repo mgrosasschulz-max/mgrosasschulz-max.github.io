@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 12 o más: la copia en la nube solo se hace si queda cifrada de punta a punta (teléfono con bloqueo de pantalla). -->
+<data-extraction-rules>
+    <cloud-backup disableIfNoEncryptionCapabilities="true">
+        <include domain="root" path="." />
+        <include domain="file" path="." />
+        <include domain="sharedpref" path="." />
+        <include domain="database" path="." />
+    </cloud-backup>
+</data-extraction-rules>
