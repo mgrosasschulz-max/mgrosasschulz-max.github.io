@@ -11,28 +11,28 @@ BIEN política de contenido activa
 BIEN complementos de Android responden 
 BIEN PIN de 4 de la 55 entra 
 BIEN cuesta (ms) 
-MAL  bloqueo por intentos sigue tras cerrar la app "SIN RESPUESTA"
-MAL  Protección máxima activada "SIN RESPUESTA"
-MAL  mensaje "SIN RESPUESTA"
-MAL  archivo cifrado en el teléfono false
-MAL  sin copia clara interna false
-MAL  capturas bloqueadas false
-MAL  copia de hoy cifrada "ERR cat: /sdcard/Documents/Rumbo/rumbo-respaldo-SIN: No such file or directory\nc"
-MAL  la copia abre con la clave "SIN RESPUESTA"
-MAL  widget y avisos sin detalles false
-MAL  al abrir pide PIN y no muestra nada false
-MAL  PIN malo no abre false
-MAL  PIN bueno abre con todo false
+BIEN bloqueo por intentos sigue tras cerrar la app 
+BIEN Protección máxima activada 
+BIEN mensaje 
+BIEN archivo cifrado en el teléfono 
+BIEN sin copia clara interna 
+BIEN capturas bloqueadas 
+BIEN copia de hoy cifrada 
+BIEN la copia abre con la clave 
+BIEN widget y avisos sin detalles 
+BIEN al abrir pide PIN y no muestra nada 
+BIEN PIN malo no abre 
+BIEN PIN bueno abre con todo 
 BIEN foto 
-MAL  bloqueo por intentos también tras cerrar false
-MAL  la clave de recuperación abre false
-MAL  vencida en segundo plano: bloquea false
-MAL  PIN nuevo abre false
+BIEN bloqueo por intentos también tras cerrar 
+BIEN la clave de recuperación abre 
+BIEN vencida en segundo plano: bloquea 
+BIEN PIN nuevo abre 
 huella registrada en el simulador: true
-MAL  huella activada false
-MAL  huella abre Rumbo false
-MAL  desactivar devuelve todo false
-MAL  y sigue al reiniciar false
+BIEN huella activada 
+BIEN huella abre Rumbo 
+BIEN desactivar devuelve todo 
+BIEN y sigue al reiniciar 
 BIEN sin datos en el registro de Android 
 BIEN foto al final 
 errores 
