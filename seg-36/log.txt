@@ -20,3 +20,7 @@ BIEN capturas bloqueadas
 BIEN copia de hoy cifrada 
 BIEN la copia abre con la clave 
 BIEN widget y avisos sin detalles 
+MAL  al abrir pide PIN y no muestra nada "SIN RESPUESTA"
+MAL  PIN malo no abre "SIN RESPUESTA"
+MAL  PIN bueno abre con todo "SIN RESPUESTA"
+MAL  foto "SIN RESPUESTA"
