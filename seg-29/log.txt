@@ -1,0 +1,51 @@
+instalar 55 Performing Streamed Install
+Success
+webview Current WebView Update Service state
+versión versionCode=55
+copia que deja la 55: ERR ls: /sdcard/Documents/Rumbo: No such file or directory
+actualizar Performing Streamed Install
+Success
+MAL  al actualizar siguen los datos "EXC ReferenceError: S is not defined\n    at <anonymous>:1:1"
+MAL  y la foto "EXC ReferenceError: IMG is not defined\n    at <anonymous>:1:1"
+BIEN política de contenido activa 
+BIEN complementos de Android responden 
+MAL  PIN de 4 de la 55 entra "EXC ReferenceError: tryPin is not defined\n    at <anonymous>:1:1"
+MAL  cuesta (ms) "EXC "
+MAL  bloqueo por intentos sigue tras cerrar la app "EXC ReferenceError: tryPin is not defined\n    at <anonymous>:1:1"
+MAL  Protección máxima activada false
+BIEN mensaje 
+MAL  archivo cifrado en el teléfono false
+BIEN sin copia clara interna 
+BIEN capturas bloqueadas 
+MAL  copia de hoy cifrada "ERR cat: /sdcard/Documents/Rumbo/rumbo-respaldo-EXC: No such file or directory\nc"
+MAL  la copia abre con la clave "EXC SyntaxError: missing ) after argument list"
+BIEN widget y avisos sin detalles 
+MAL  al abrir pide PIN y no muestra nada false
+MAL  PIN malo no abre false
+MAL  PIN bueno abre con todo "EXC ReferenceError: S is not defined\n    at <anonymous>:1:14"
+MAL  foto "EXC ReferenceError: IMG is not defined\n    at <anonymous>:1:1"
+MAL  bloqueo por intentos también tras cerrar false
+MAL  la clave de recuperación abre "EXC ReferenceError: S is not defined\n    at <anonymous>:1:14"
+MAL  vencida en segundo plano: bloquea false
+MAL  PIN nuevo abre "EXC ReferenceError: S is not defined\n    at <anonymous>:1:14"
+huella registrada en el simulador: true
+MAL  huella activada false
+MAL  huella abre Rumbo "EXC ReferenceError: S is not defined\n    at <anonymous>:1:14"
+MAL  desactivar devuelve todo "EXC SyntaxError: Unexpected token u in JSON at position 0\n    at JSON.parse (<anonymous>)\n    at <anonymous>:1:14"
+MAL  y sigue al reiniciar "EXC ReferenceError: S is not defined\n    at <anonymous>:1:9"
+MAL  foto al final "EXC ReferenceError: IMG is not defined\n    at <anonymous>:1:1"
+errores 01-02 01:20:58.874  3984  3984 E Capacitor/Console: File: https://localhost/ - Line 808 - Msg: SyntaxError: Unexpected token ?
+01-02 01:20:58.874  3984  3984 E Capacitor/Console: File: https://localhost/ - Line 2016 - Msg: Uncaught SyntaxError: Unexpected token ?
+01-02 01:21:03.362  3984  3984 E Capacitor/Console: File: https://localhost/ - Line 1 - Msg: Uncaught (in promise) ReferenceError: U is not defined
+01-02 01:21:10.626  4809  4809 D Capacitor: Registering plugin instance: RumboCofre
+01-02 01:21:13.700  4809  4809 E Capacitor/Console: File: https://localhost/ - Line 808 - Msg: SyntaxError: Unexpected token ?
+01-02 01:21:13.831  4809  4809 E Capacitor/Console: File: https://localhost/ - Line 2090 - Msg: Uncaught SyntaxError: Unexpected token ?
+01-02 01:21:18.229  4809  4809 E Capacitor/Console: File:  - Line 1 - Msg: Refused to execute inline script because it violates the following Content Security Policy directive: "script-src 'self' 'sha256-WzMnsrY3vN0IG5FxhstL2IFVe9YLGDpmt7DG3Ntuw94=' 'sha256-Hl7hdKpumN5TII2d48Xu7KPAPcu3QB0wvQEuXQ+Otkg=' 'sha256-TFII3NcwFZYzB/fo2zfkOq1wIK9iwlqWkgcpr7ZsRqY='". Either the 'unsafe-inline' keyword, a hash ('sha256-dPxGr+XB3p0kgZeOPt3K4WSSbfuprfiA2KD+D+fQ3As='), or a nonce ('nonce-...') is required to enable inline execution.
+01-02 01:21:18.542  4809  4924 V Capacitor/Plugin: To native (Capacitor plugin): callbackId: 71019683, pluginId: RumboCofre, methodName: estado
+01-02 01:21:18.542  4809  4924 V Capacitor: callback: 71019683, pluginId: RumboCofre, methodName: estado, methodData: {}
+01-02 01:21:18.678  4809  4809 E Capacitor/Console: File: https://localhost/ - Line 1 - Msg: Uncaught (in promise) ReferenceError: tryPin is not defined
+01-02 01:21:21.572  5387  5387 D Capacitor: Registering plugin instance: RumboCofre
+01-02 01:21:23.828  5387  5387 E Capacitor/Console: File: https://localhost/ - Line 808 - Msg: SyntaxError: Unexpected token ?
+01-02 01:21:23.829  5387  5387 E Capacitor/Console: File: https://localhost/ - Line 2090 - Msg: Uncaught SyntaxError: Unexpected token ?
+01-02 01:22:01.003  6891  6891 D Capacitor: Registering plugin instance: RumboCofre
+01-02 01:22:01.683  6891  6891 E Capacitor/Console: File: https://localhost/ - Line 808 - Msg: SyntaxError: Unexpected token ?
