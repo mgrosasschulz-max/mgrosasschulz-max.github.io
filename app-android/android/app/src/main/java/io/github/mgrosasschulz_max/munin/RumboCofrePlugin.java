@@ -143,7 +143,7 @@ public class RumboCofrePlugin extends Plugin {
             boolean h = hay();
             r.put("hay", h); r.put("abierto", h && abierto());
             r.put("pin", sp().contains("pin_ct") && llavero().containsAlias(K_PIN)); r.put("pinSal", sp().getString("pin_sal", ""));
-            r.put("bio", sp().contains("bio_ct") && llavero().containsAlias(K_BIO)); r.put("espera", espera());
+            r.put("bio", sp().contains("bio_ct") && llavero().containsAlias(K_BIO)); r.put("espera", espera()); r.put("listo", sp().getBoolean("listo", false));
             if (h) { JSONObject o = new JSONObject(lee()); r.put("sal", o.getString("sal")); r.put("it", o.getInt("it")); }
             call.resolve(r);
         } catch (Exception e) { call.reject("estado", e); }
@@ -168,14 +168,32 @@ public class RumboCofrePlugin extends Plugin {
         } catch (Exception e) { borraTodo(); call.reject("crear", e); }
     }
 
+    /** Se cuenta antes de probar y queda en disco en el acto: cerrar la app de golpe no lo evita. */
+    private void anotaIntento() throws Exception {
+        int n = sp().getInt("fallos", 0) + 1;
+        long h = n >= 5 ? System.currentTimeMillis() + ESPERA[Math.min(n - 5, 4)] * 1000 : 0;
+        if (!sp().edit().putInt("fallos", n).putLong("hasta", h).commit()) throw new Exception("disco");
+    }
+
+    /* Los mismos límites para el PIN común, el que protege solo Finanzas. */
+    @PluginMethod
+    public void intento(PluginCall call) {
+        try { JSObject r = new JSObject(); long q = espera(); if (q > 0) r.put("espera", q); else anotaIntento(); call.resolve(r); } catch (Exception e) { call.reject("intento", e); }
+    }
+
+    @PluginMethod
+    public void intentoOk(PluginCall call) { sp().edit().putInt("fallos", 0).putLong("hasta", 0).commit(); call.resolve(); }
+
+    /** La activación terminó: desde acá valen los datos cifrados aunque haya quedado algo viejo sin cifrar. */
+    @PluginMethod
+    public void listo(PluginCall call) { sp().edit().putBoolean("listo", true).commit(); call.resolve(); }
+
     private JSObject prueba(PluginCall call, boolean abrir) throws Exception {
         JSObject r = new JSObject();
         r.put("ok", false);
         long q = espera();
         if (q > 0) { r.put("espera", q); return r; }
-        int n = sp().getInt("fallos", 0) + 1;
-        long h = n >= 5 ? System.currentTimeMillis() + ESPERA[Math.min(n - 5, 4)] * 1000 : 0;
-        if (!sp().edit().putInt("fallos", n).putLong("hasta", h).commit()) throw new Exception("disco");
+        anotaIntento();
         byte[] m = conChip(de64(call.getString("kek")), false);
         if (m == null) { r.put("llave", true); return r; }
         byte[] k;

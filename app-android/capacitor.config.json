@@ -3,6 +3,7 @@
   "appName": "Rumbo",
   "webDir": "www",
   "backgroundColor": "#000000",
+  "loggingBehavior": "none",
   "android": {
     "backgroundColor": "#000000"
   },

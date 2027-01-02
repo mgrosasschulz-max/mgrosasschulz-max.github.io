@@ -111,6 +111,7 @@
         if (!vacio) { try { await copiaDelDia(json); } catch (e) {} }
       }, 800);
     },
+    persistYa: async function (json) { await P().Filesystem.writeFile({ path: 'munin-datos.json', data: json, directory: 'DATA', encoding: 'utf8' }); },
     // Protección máxima: borra lo que esté sin cifrar dentro de la app, y guarda o lista las copias de Documentos/Rumbo.
     borraClara: async function () { clearTimeout(tPersist); try { await P().Filesystem.deleteFile({ path: 'munin-datos.json', directory: 'DATA' }); } catch (e) {} },
     copiaTexto: async function (d, t) { await P().Filesystem.writeFile({ path: 'Rumbo/rumbo-respaldo-' + d + '.json', data: t, directory: 'DOCUMENTS', encoding: 'utf8', recursive: true }); },
